@@ -396,17 +396,36 @@ acts(document.getElementById('r-procesos'),[
     items:[{t:'Tiene su propia memoria, que otro no puede tocar',b:'p'},{t:'Comparte la memoria con los demás de su mismo grupo',b:'h'},{t:'Es un programa en ejecución',b:'p'},{t:'Es una tarea dentro de un programa en ejecución',b:'h'},
       {t:'Si falla, puede tumbar a todos sus compañeros',b:'h'},{t:'Cada pestaña de Chrome suele ser uno',b:'p'},{t:'El corrector ortográfico de Word',b:'h'},{t:'Tiene un PID en la pestaña Detalles',b:'p'}]})},
   {label:'Test',render:el=>quiz(el,{questions:[
-    {q:'¿Qué es un **proceso**?',o:['Un programa en ejecución','Un fichero .exe en el disco','Una carpeta del sistema'],a:0},
-    {q:'Abres dos ventanas de CMD. ¿Cuántos procesos **cmd.exe** hay?',o:['Dos','Uno','Ninguno'],a:0,why:'Un programa, dos procesos.'},
-    {q:'¿Qué es el **PID**?',o:['El número que identifica a un proceso','La prioridad del proceso','La memoria del proceso'],a:0},
-    {q:'¿Qué diferencia hay entre **listo** y **bloqueado**?',o:['Listo espera la CPU; bloqueado espera otra cosa (disco, teclado, red)','Ninguna','Bloqueado espera la CPU; listo espera el disco'],a:0},
-    {q:'Un proceso bloqueado recibe lo que esperaba. ¿Adónde va?',o:['A listo','A en ejecución','A terminado'],a:0,why:'Nunca va directo a ejecución.'},
-    {q:'¿Desde qué estado se puede pasar a **bloqueado**?',o:['Solo desde en ejecución','Desde listo','Desde nuevo'],a:0},
-    {q:'¿Qué comparten los **hilos** de un mismo proceso?',o:['La memoria y los recursos del proceso','Nada','El PID de otros procesos'],a:0},
-    {q:'¿Qué es la **multitarea apropiativa**?',o:['El sistema le quita la CPU al proceso cuando se acaba su turno','Cada proceso cede la CPU cuando quiere','Solo se ejecuta un programa'],a:0},
-    {q:'¿Cómo se abre el Administrador de tareas?',o:['Ctrl + Mayús + Esc','Ctrl + C','Windows + D'],a:0},
-    {q:'¿Qué orden de CMD lista los procesos?',o:['tasklist','ipconfig','dir'],a:0},
-    {q:'¿Cómo se llama guardar los datos del proceso que sale y cargar los del que entra?',o:['Cambio de contexto','Formateo','Paginación'],a:0}]})}
+    {q:'¿Qué es un **proceso**?',o:['Un programa que se está ejecutando','Un fichero .exe guardado en el disco','Una carpeta del sistema operativo'],a:0},
+    {q:'Abres dos ventanas de **Símbolo del sistema**. ¿Qué tienes?',o:['Un programa y dos procesos','Dos programas y un proceso','Dos programas y dos procesos'],a:0,why:'Un solo programa (cmd.exe) y dos procesos: cada ventana es uno.'},
+    {q:'¿Qué es el **PID**?',o:['El número que identifica al proceso','El nivel de prioridad del proceso','La memoria que ocupa el proceso en la RAM'],a:0},
+    {q:'¿Cómo se llama la ficha que guarda el sistema de cada proceso?',o:['Bloque de control (PCB)','Tabla de páginas','Tabla de asignación (FAT)'],a:0},
+    {q:'¿Qué dato **no** guarda el sistema en el PCB de un proceso?',o:['El modelo de la placa base','La prioridad del proceso','Por qué instrucción iba el proceso'],a:0},
+    {q:'¿Para qué le sirve al sistema el PCB cuando para un proceso?',o:['Para seguir luego por donde iba','Para borrar su memoria al momento','Para darle más prioridad al volver'],a:0,why:'Es como un marcapáginas: guarda por dónde iba.'},
+    {q:'¿Qué diferencia hay entre **listo** y **bloqueado**?',o:['Listo espera la CPU; bloqueado, otra cosa','Bloqueado espera la CPU; listo, el disco','Listo ya ha terminado; bloqueado no ha empezado'],a:0,why:'Bloqueado espera al disco, al teclado o a la red. Aunque la CPU esté libre, no puede seguir.'},
+    {q:'El navegador espera a que llegue la página de Internet. ¿En qué estado está?',o:['Bloqueado','Listo','En ejecución'],a:0},
+    {q:'El antivirus lo tiene todo preparado, pero la CPU está con otro proceso. ¿Estado?',o:['Listo','Bloqueado','Nuevo'],a:0},
+    {q:'El juego está calculando **ahora mismo** la posición de los personajes. ¿Estado?',o:['En ejecución','Listo','Bloqueado (en espera)'],a:0},
+    {q:'Un proceso bloqueado recibe lo que esperaba. ¿Adónde pasa?',o:['A listo','A en ejecución','A terminado'],a:0,why:'Nunca va directo a ejecución: vuelve a la cola de listos y espera su turno.'},
+    {q:'¿Desde qué estado se puede pasar a **bloqueado**?',o:['Solo desde en ejecución','Desde listo o desde nuevo','Desde cualquier estado del proceso'],a:0,why:'Para pedir algo, el proceso tiene que estar ejecutando la instrucción que lo pide.'},
+    {q:'Se le acaba el turno (quantum) a un proceso. ¿Qué cambio de estado hace?',o:['De ejecución a listo','De ejecución a bloqueado','De listo a terminado'],a:0,why:'Tiene todo lo que necesita salvo la CPU: vuelve a listo.'},
+    {q:'Pulsas **Guardar** y el disco empieza a escribir. ¿En qué estado queda el procesador de textos?',o:['Bloqueado','Listo','En ejecución'],a:0,why:'Espera al disco, que es mucho más lento que la CPU.'},
+    {q:'Mientras un proceso está bloqueado esperando al disco, ¿qué hace la CPU?',o:['Ejecuta otros procesos','Se queda parada esperando','Ayuda al disco a escribir'],a:0},
+    {q:'¿En qué estado pasan la mayor parte del tiempo casi todos los programas que usas?',o:['Bloqueados','En ejecución','Terminados'],a:0,why:'Están esperando al usuario: una tecla, un clic…'},
+    {q:'¿Qué es un **hilo**?',o:['Una tarea dentro de un proceso','Un proceso con su propia memoria','Un cable entre la CPU y la memoria'],a:0},
+    {q:'¿Cómo llama Windows en español a los hilos?',o:['Subprocesos','Servicios','Tareas programadas'],a:0},
+    {q:'¿Qué comparten los hilos de un mismo proceso?',o:['La memoria y los recursos','El PID de otros procesos','Nada, cada uno tiene lo suyo'],a:0},
+    {q:'Si falla un hilo, ¿qué puede pasar?',o:['Que se caiga todo el proceso','Que se apague el ordenador','Que se cierren los demás procesos'],a:0},
+    {q:'¿Por qué los navegadores ponen cada pestaña en un proceso distinto?',o:['Si una se cuelga, no cae el resto','Para gastar menos memoria RAM','Porque los hilos no pueden mostrar webs'],a:0},
+    {q:'¿Qué es la **multitarea**?',o:['Varios procesos en marcha a la vez','Tener varios procesadores en la placa','Ejecutar un programa en varios PC'],a:0},
+    {q:'Con **un solo núcleo**, ¿se ejecutan dos procesos a la vez de verdad?',o:['No, se alternan muy rápido','Sí, cada uno usa medio núcleo','Sí, si tienen la misma prioridad'],a:0,why:'Como un malabarista: solo toca una pelota cada vez, pero las alterna tan rápido que parecen a la vez.'},
+    {q:'¿Cómo se llama guardar los datos del proceso que sale y cargar los del que entra?',o:['Cambio de contexto','Cambio de prioridad','Hiperpaginación del proceso'],a:0},
+    {q:'¿Qué es la multitarea **apropiativa**?',o:['El sistema quita la CPU al acabar el turno','Cada proceso cede la CPU cuando quiere','El usuario elige qué proceso va primero en la CPU'],a:0,why:'Es la de Windows, Linux, macOS y Android: un programa colgado no bloquea el sistema.'},
+    {q:'¿Qué problema tiene la multitarea **cooperativa**?',o:['Un programa que no cede cuelga todo','Gasta el doble de memoria que la otra','Solo funciona con varios núcleos'],a:0},
+    {q:'¿Cómo se abre el Administrador de tareas?',o:['Ctrl + Mayús + Esc','Ctrl + Alt + Supr + C','Windows + Mayús + T'],a:0},
+    {q:'¿En qué pestaña del Administrador de tareas ves el **PID** de cada proceso?',o:['En Detalles','En Rendimiento','En Historial de aplicaciones'],a:0},
+    {q:'¿Qué orden de CMD lista los procesos con su PID?',o:['tasklist','processlist','ipconfig'],a:0},
+    {q:'En el Administrador de tareas, ¿qué significa el estado **En ejecución**?',o:['Que el proceso está vivo y funcionando','Que está usando la CPU justo en ese instante','Que tiene la prioridad más alta de todas'],a:0,why:'No es el «en ejecución» del modelo teórico: solo dice que el proceso está vivo.'}]})}
 ]);
 })();
 
@@ -442,43 +461,42 @@ acts(document.getElementById('r-cpu'),[
     items:[{t:'Como la cola del supermercado',b:'f'},{t:'Un proceso largo al principio hace esperar a todos (efecto convoy)',b:'f'},{t:'Consigue la menor espera media',b:'s'},{t:'Tiene que adivinar cuánto durará cada proceso',b:'s'},
       {t:'Cada proceso tiene un quantum',b:'r'},{t:'Si no termina en su turno, vuelve al final de la cola',b:'r'},{t:'Se evita la inanición con envejecimiento',b:'p'},{t:'Como urgencias de un hospital',b:'p'}]})},
   {label:'Test',render:el=>quiz(el,{questions:[
-    {q:'¿Qué es la **multiprogramación**?',o:['Tener varios programas en memoria para que la CPU no se quede parada','Tener varios núcleos','Programar en varios lenguajes'],a:0},
-    {q:'¿Qué es el **multiprocesamiento**?',o:['Tener varios procesadores o núcleos','Tener varios programas en memoria','Abrir muchas ventanas'],a:0},
-    {q:'¿Qué hace el **planificador**?',o:['Elige qué proceso listo pasa a ejecución','Borra procesos','Reparte el disco'],a:0},
-    {q:'¿Qué es el **quantum**?',o:['El turno de CPU de cada proceso en Round Robin','La memoria de un proceso','La prioridad máxima'],a:0},
-    {q:'¿Qué algoritmo da la **menor espera media**?',o:['SJF','FCFS','Round Robin'],a:0},
-    {q:'¿Qué es la **inanición**?',o:['Que un proceso no llegue a ejecutarse nunca','Que la CPU se apague','Que falte memoria'],a:0},
-    {q:'¿Cómo se evita la inanición en la planificación por prioridades?',o:['Con envejecimiento','Apagando el equipo','Con más RAM'],a:0},
-    {q:'¿Qué pasa si el quantum es **muy pequeño**?',o:['Se pierde mucho tiempo en cambios de contexto','Se parece a FCFS','Nada'],a:0},
-    {q:'En Windows, ¿dónde se cambia la prioridad de un proceso?',o:['Administrador de tareas → Detalles → Establecer prioridad','Panel de control → Sonido','Explorador de archivos'],a:0},
-    {q:'¿Qué hace **start /low notepad**?',o:['Abre el Bloc de notas con prioridad Baja','Cierra el Bloc de notas','Abre el Bloc de notas en pantalla pequeña'],a:0},
-    {q:'¿Por qué es peligroso poner un proceso en **Tiempo real**?',o:['Puede quitarle la CPU a todo lo demás, incluido el ratón','Borra el disco','No es peligroso'],a:0}]})}
+    {q:'¿Qué es la **multiprogramación**?',o:['Varios programas en memoria a la vez','Varios procesadores en la misma placa','Programar en varios lenguajes a la vez'],a:0},
+    {q:'¿Qué es el **multiprocesamiento**?',o:['Tener varios procesadores o núcleos','Tener varios programas en memoria','Abrir muchas ventanas del mismo programa'],a:0},
+    {q:'Con **monoprogramación**, si el programa espera al disco…',o:['La CPU se queda parada','La CPU pasa a otro programa','El disco se pone a ejecutarlo'],a:0,why:'Solo hay un programa en memoria: no hay nadie más a quien darle la CPU.'},
+    {q:'¿Qué sistema usaba **monoprogramación**?',o:['MS-DOS','Windows 11','Android'],a:0},
+    {q:'¿Qué hace el **planificador**?',o:['Elige qué proceso listo pasa a ejecutarse','Reparte el espacio libre del disco duro','Ordena los archivos de cada carpeta del disco'],a:0},
+    {q:'¿Qué busca el planificador con la **equidad**?',o:['Que ningún proceso espere para siempre','Que los procesos largos vayan los primeros','Que el procesador descanse de vez en cuando'],a:0},
+    {q:'¿Qué es el **tiempo de espera** de un proceso?',o:['Lo que pasa en la cola de listos','Lo que tarda en usar la CPU entera','Lo que tarda en abrirse su ventana'],a:0},
+    {q:'¿Qué es la **ráfaga** de un proceso?',o:['El tiempo de CPU que necesita','El tiempo que pasa en la cola','El tiempo desde que llega hasta que acaba'],a:0},
+    {q:'¿Cómo se calcula el **tiempo de retorno**?',o:['Espera + ráfaga','Ráfaga − espera','Espera × quantum'],a:0},
+    {q:'¿Cómo funciona **FCFS**?',o:['Por orden de llegada','Primero el más corto','Por turnos de un quantum'],a:0},
+    {q:'¿Qué algoritmo sufre el **efecto convoy**?',o:['FCFS','SJF','Round Robin'],a:0},
+    {q:'¿Qué es el **efecto convoy**?',o:['Un proceso largo delante retrasa a los cortos','Muchos procesos cortos que bloquean el disco duro','Un proceso que cambia de estado sin parar'],a:0,why:'Como un camión lento en una carretera de un carril.'},
+    {q:'¿Qué algoritmo consigue la **menor espera media**?',o:['SJF','FCFS','Round Robin'],a:0},
+    {q:'¿Qué inconveniente tiene **SJF**?',o:['Hay que adivinar cuánto durará cada uno','Los procesos cortos esperan muchísimo','No se puede usar con más de tres procesos'],a:0},
+    {q:'¿Qué es el **quantum**?',o:['El turno fijo de CPU de cada proceso','La memoria que ocupa cada proceso','El número máximo de procesos en la cola'],a:0},
+    {q:'En Round Robin, un proceso no termina en su quantum. ¿Qué pasa?',o:['Va al final de la cola de listos','Sigue hasta acabar, sin pausas','Pasa a terminado aunque no haya acabado'],a:0},
+    {q:'En Round Robin, ¿qué pasa si el quantum es **muy pequeño**?',o:['Se pierde tiempo en cambios de contexto','Se parece a FCFS y responde peor','Los procesos largos no acaban nunca jamás'],a:0},
+    {q:'En Round Robin, ¿qué pasa si el quantum es **muy grande**?',o:['Se parece a FCFS','Se parece a SJF','Hay inanición segura'],a:0},
+    {q:'¿Es apropiativo **Round Robin**?',o:['Sí: quita la CPU al acabar el turno','No: cada proceso cede la CPU cuando quiere','Solo si el equipo tiene más de un núcleo'],a:0},
+    {q:'¿Qué es la **inanición**?',o:['Que un proceso no llegue a ejecutarse','Que la CPU se quede sin trabajo que hacer','Que un proceso gaste toda la memoria RAM'],a:0},
+    {q:'¿Cómo se evita la inanición en la planificación por prioridades?',o:['Con envejecimiento','Con más memoria RAM','Bajando la prioridad a los viejos'],a:0,why:'El envejecimiento sube la prioridad de un proceso cuanto más tiempo lleva esperando.'},
+    {q:'En la planificación por prioridades, ¿qué se usa entre procesos con la **misma** prioridad?',o:['Round Robin','Primero el más corto (SJF)','FCFS'],a:0},
+    {q:'A (8 ms), B (4 ms) y C (2 ms) llegan a la vez, en ese orden. Con **FCFS**, ¿cuánto espera C?',o:['12 ms','10 ms','14 ms'],a:0,why:'C espera a que acaben A y B: 8 + 4 = 12 ms.'},
+    {q:'A (8 ms), B (4 ms) y C (2 ms) llegan a la vez. ¿En qué orden los ejecuta **SJF**?',o:['C, B, A','A, B, C','B, C, A'],a:0,why:'Primero el más corto.'},
+    {q:'Con **SJF**, las esperas son C = 0, B = 2 y A = 6. ¿Cuál es la espera media?',o:['2,67 ms','6,67 ms','5,33 ms'],a:0,why:'(0 + 2 + 6) / 3 = 2,67 ms.'},
+    {q:'Round Robin con quantum 2: A (3 ms) y B (1 ms) llegan a la vez, en ese orden. ¿Cuánto espera A?',o:['1 ms','0 ms','2 ms'],a:0,why:'A ejecuta de 0 a 2, B de 2 a 3 y A de 3 a 4. Espera de A = 4 − 3 = 1 ms.'},
+    {q:'En Windows, ¿dónde cambias la prioridad de un proceso?',o:['Administrador de tareas → Detalles','Configuración → Sistema → Energía y batería','Panel de control → Programas'],a:0},
+    {q:'¿Qué hace **start /low notepad**?',o:['Abre el Bloc de notas con prioridad Baja','Abre el Bloc de notas en una ventana pequeña','Cierra el Bloc de notas que estaba abierto'],a:0},
+    {q:'¿Por qué es peligroso poner un proceso en **Tiempo real**?',o:['Le quita la CPU a todo, incluso al ratón','Borra los archivos temporales del disco','Desactiva el antivirus mientras se ejecuta'],a:0},
+    {q:'¿Qué prioridad tienen la mayoría de los procesos en Windows?',o:['Normal','Alta','Por debajo de lo normal'],a:0}]})}
 ]);
 })();
 
 /* ================= S3 · GESTIÓN DE MEMORIA ================= */
 (function(){
 const {h,acts,sort,order,quiz,msg}=K;
-function trad(root){
-  root.append(h('p',{class:'lead',html:'<b>Ampliación (opcional).</b> Las páginas son de <b>100 bytes</b> (en la realidad, 4096; con 100 es más fácil de calcular). Traduce la dirección del proceso a la dirección real en la RAM. Si la página está en el disco, marca <b>Fallo de página</b>.'}));
-  const tb=h('div'),q=h('div',{class:'k-q'});root.append(h('div',{class:'k-two'},tb,q));
-  const fl=h('input',{type:'checkbox',id:'so-fallo'});
-  const mk=lab=>h('input',{type:'number',min:0,'aria-label':lab,style:'font:600 18px var(--f-mono);width:6em;padding:6px 8px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)'});
-  const ip=mk('Página'),id=mk('Desplazamiento'),ir=mk('Dirección real');
-  root.append(h('div',{class:'row',style:'gap:14px;align-items:end'},...[['Página',ip],['Desplazamiento',id],['Dirección real',ir]].map(([l,i])=>h('label',{class:'lbl',style:'display:flex;flex-direction:column;gap:4px'},l,i)),h('label',{class:'lbl',style:'display:flex;gap:6px;align-items:center'},fl,'Fallo de página')));
-  const m=h('div',{class:'k-msg',role:'status','aria-live':'polite'}),sc=h('div',{class:'k-score'});
-  root.append(h('div',{class:'row',style:'margin-top:12px'},h('button',{class:'btn',onclick:chk},'Comprobar'),h('button',{class:'btn alt',onclick:sol},'Ver solución'),h('button',{class:'btn alt',onclick:nuevo},'Otra dirección')),sc,m);
-  let T,A,ok=0,tot=0;
-  function nuevo(){const fr=[0,1,2,3,4,5,6,7,8,9].sort(()=>Math.random()-.5);T=[0,1,2,3].map(i=>fr[i]);T[Math.floor(Math.random()*4)]=null;A=Math.floor(Math.random()*400);
-    tb.innerHTML='<table style="border-collapse:collapse;font:600 16px var(--f-mono)"><tr><th style="border:1px solid var(--line);padding:6px 14px;background:var(--chip)">Página</th><th style="border:1px solid var(--line);padding:6px 14px;background:var(--chip)">Marco</th></tr>'+T.map((f,i)=>`<tr><td style="border:1px solid var(--line);padding:6px 14px;text-align:center">${i}</td><td style="border:1px solid var(--line);padding:6px 14px;text-align:center">${f===null?'En disco':f}</td></tr>`).join('')+'</table>';
-    q.innerHTML=`<div class="qn">El proceso pide la dirección</div><div class="qt" style="font-family:var(--f-mono);font-size:34px">${A}</div>`;[ip,id,ir].forEach(i=>{i.value='';i.style.borderColor=''});fl.checked=false;msg(m,'','Página = dirección ÷ 100 (cociente); desplazamiento = el resto.')}
-  function chk(){const p=Math.floor(A/100),d=A%100,f=T[p];tot++;let good=+ip.value===p&&ip.value!==''&&+id.value===d&&id.value!=='';ip.style.borderColor=+ip.value===p?'var(--good)':'var(--bad)';id.style.borderColor=+id.value===d?'var(--good)':'var(--bad)';
-    if(f===null){good=good&&fl.checked;msg(m,good?'good':'bad',good?'✓ Correcto: la página '+p+' está en el disco. <b>Fallo de página</b>: el proceso queda bloqueado hasta que el sistema la trae a un marco libre.':'✗ Mira bien la tabla: ¿dónde está la página '+p+'?')}
-    else{const r=f*100+d,gr=+ir.value===r&&!fl.checked;ir.style.borderColor=gr?'var(--good)':'var(--bad)';good=good&&gr;msg(m,good?'good':'bad',good?`✓ Correcto: ${f} × 100 + ${d} = <b>${r}</b>.`:'✗ Revisa los marcados en rojo. Real = marco × 100 + desplazamiento.')}
-    if(good)ok++;sc.innerHTML=`<span>Aciertos: <b>${ok}/${tot}</b></span>`}
-  function sol(){const p=Math.floor(A/100),d=A%100,f=T[p];msg(m,'warn',`Página = ${A} ÷ 100 = ${p}; desplazamiento = ${d}. `+(f===null?'La página '+p+' está en el disco → fallo de página.':`Página ${p} → marco ${f}. Real = ${f} × 100 + ${d} = ${f*100+d}.`))}
-  nuevo();
-}
 acts(document.getElementById('r-memoria'),[
   {label:'Jerarquía',render:el=>order(el,{intro:'Ordena las memorias de la **más rápida** a la **más lenta**.',top:'Más rápida, cara y pequeña',bottom:'Más lenta, barata y grande',
     items:[{t:'Registros',d:'Dentro del procesador: en la mano'},{t:'Caché L1',d:'Dentro de cada núcleo'},{t:'Caché L3',d:'Compartida entre núcleos: encima de la mesa'},{t:'RAM',d:'Memoria principal: la estantería'},{t:'SSD',d:'Almacenamiento: el trastero'},{t:'Disco duro (HDD)',d:'Mecánico: el trastero del sótano'}],done:'Cuanto más cerca del procesador, más rápida.'})},
@@ -486,18 +504,36 @@ acts(document.getElementById('r-memoria'),[
     buckets:[{id:'p',name:'Paginación'},{id:'s',name:'Segmentación'}],
     items:[{t:'Trozos de tamaño fijo',b:'p'},{t:'Trozos de tamaño variable',b:'s'},{t:'Se divide en código, datos y pila',b:'s'},{t:'Usa marcos de 4 KB',b:'p'},{t:'Produce fragmentación interna',b:'p'},{t:'Produce fragmentación externa',b:'s'},{t:'Es la que usan Windows y Linux',b:'p'}]})},
   {label:'Test',render:el=>quiz(el,{questions:[
-    {q:'¿Qué memoria es la más rápida?',o:['Los registros','La RAM','El SSD'],a:0},
-    {q:'¿Qué significa que la RAM es **volátil**?',o:['Se borra al apagar','Es muy rápida','Se puede quitar'],a:0},
-    {q:'¿Qué es un **acierto** de caché?',o:['El dato que busca la CPU está en la caché','El dato está en el disco','La caché está llena'],a:0},
-    {q:'¿Qué es la **memoria virtual**?',o:['Usar parte del disco como si fuera RAM','La memoria de la tarjeta gráfica','Memoria en la nube'],a:0},
-    {q:'¿Cómo se llama el archivo de memoria virtual de Windows?',o:['pagefile.sys','swap','boot.ini'],a:0},
-    {q:'¿Qué es la **hiperpaginación**?',o:['El sistema pasa casi todo el tiempo moviendo datos entre RAM y disco','Muchas pestañas en el navegador','Un tipo de caché'],a:0},
-    {q:'En paginación, la RAM se divide en…',o:['Marcos','Páginas','Segmentos'],a:0},
-    {q:'¿Qué guarda la **tabla de páginas**?',o:['Qué marco ocupa cada página','Los procesos abiertos','Las contraseñas'],a:0},
-    {q:'¿Cuándo se produce un **fallo de página**?',o:['El proceso necesita una página que está en el disco','El dato no está en la caché','El disco está lleno'],a:0},
-    {q:'¿En qué estado queda un proceso durante un **fallo de página**?',o:['Bloqueado','Listo','Terminado'],a:0},
-    {q:'¿Qué protege el sistema operativo?',o:['Que un proceso no toque la memoria de otro','Que no se apague la pantalla','Que no se llene el disco'],a:0}]})},
-  {label:'Ampliación: traduce direcciones',render:trad}
+    {q:'¿Qué memoria es la más rápida?',o:['Los registros','La memoria RAM','El disco SSD'],a:0},
+    {q:'Ordena de la más rápida a la más lenta:',o:['Registros, caché, RAM, disco','Caché, registros, disco, RAM','RAM, caché, registros, disco'],a:0},
+    {q:'¿Dónde está la memoria **caché**?',o:['Dentro del procesador','En los módulos de la memoria RAM','En el disco SSD'],a:0},
+    {q:'¿Qué significa que la RAM es **volátil**?',o:['Se borra al apagar','Es más rápida que la caché','Se puede sacar de la placa base'],a:0},
+    {q:'¿Por qué los ficheros se guardan en el disco y no en la RAM?',o:['Porque la RAM se borra al apagar','Porque el disco es más rápido que la RAM','Porque la RAM solo guarda programas'],a:0},
+    {q:'Un proceso intenta escribir en la memoria de otro. ¿Qué hace el sistema?',o:['Lo detiene','Le deja hacerlo','Le da más memoria a los dos'],a:0,why:'El sistema protege la memoria de cada proceso. En Windows verás que el programa «ha dejado de funcionar».'},
+    {q:'Cuando un proceso termina, ¿qué hace el sistema con su memoria?',o:['La libera para otros','La guarda en el disco duro','La reserva para cuando vuelva'],a:0},
+    {q:'¿Qué guarda la caché?',o:['Copia de lo que la CPU más usa','Los archivos que borras del disco','Las contraseñas de los usuarios'],a:0},
+    {q:'¿Qué es un **acierto** de caché?',o:['El dato buscado está en la caché','El dato hay que ir a buscarlo al disco','La caché está llena del todo'],a:0},
+    {q:'Hay un **fallo** de caché. ¿Qué hace el procesador?',o:['Va a buscar el dato a la RAM','Cambia la caché por una nueva entera','Termina el proceso que lo pidió'],a:0},
+    {q:'¿Qué dice la localidad **temporal**?',o:['Un dato usado se volverá a usar pronto','Los datos más antiguos se borran de la caché','La caché está cerca del procesador'],a:0},
+    {q:'¿Qué dice la localidad **espacial**?',o:['Se usarán también los datos de al lado','El dato está físicamente cerca de la CPU','La caché ocupa poco espacio en el chip'],a:0},
+    {q:'¿Qué es la **memoria virtual**?',o:['Usar parte del disco como si fuera RAM','La memoria propia de la tarjeta gráfica del PC','Memoria que se guarda en la nube'],a:0},
+    {q:'¿Cómo se llama el archivo de memoria virtual de Windows?',o:['pagefile.sys','hiberfil.sys','memory.dmp'],a:0},
+    {q:'¿Cómo se llama la memoria virtual en **Linux**?',o:['swap','pagefile','cache'],a:0},
+    {q:'¿Qué inconveniente tiene la memoria virtual?',o:['El disco es mucho más lento que la RAM','Ocupa todo el sitio de la caché del procesador','Borra los programas que no se usan'],a:0},
+    {q:'¿Qué es la **hiperpaginación**?',o:['Pasar más tiempo moviendo datos que trabajando','Tener demasiadas pestañas abiertas en el navegador','Un tipo de caché muy rápida del procesador'],a:0},
+    {q:'¿Cuál es la solución a la hiperpaginación?',o:['Cerrar programas o poner más RAM','Hacer más grande el archivo de paginación','Desfragmentar el disco duro'],a:0,why:'Tocar el archivo de paginación no lo arregla: falta RAM.'},
+    {q:'PC de 4 GB de RAM con 30 pestañas abiertas: va lentísimo y el disco no para. ¿Qué le pasa?',o:['Hiperpaginación','Fragmentación externa','Fallo de caché'],a:0},
+    {q:'En paginación, la memoria de cada **proceso** se divide en…',o:['Páginas','Marcos','Segmentos'],a:0},
+    {q:'En paginación, la **RAM** se divide en…',o:['Marcos','Páginas','Sectores'],a:0},
+    {q:'¿Qué tamaño tienen normalmente las páginas en Windows y Linux?',o:['4 KB','4 MB','64 KB'],a:0},
+    {q:'¿Qué guarda la **tabla de páginas**?',o:['Qué marco ocupa cada página','Qué procesos están abiertos ahora mismo','Cuánta RAM tiene el equipo'],a:0},
+    {q:'¿Tienen que ir seguidas en la RAM las páginas de un proceso?',o:['No, van en cualquier marco libre','Sí, siempre en marcos seguidos','Solo si el proceso es del sistema operativo'],a:0},
+    {q:'¿Cuándo se produce un **fallo de página**?',o:['La página que necesita está en el disco','El dato no está en la caché del procesador','El disco duro está lleno del todo'],a:0},
+    {q:'¿En qué estado queda un proceso durante un **fallo de página**?',o:['Bloqueado','Listo','Terminado'],a:0,why:'Espera a que el sistema traiga la página del disco.'},
+    {q:'¿Qué desperdicio produce la **paginación**?',o:['Fragmentación interna','Fragmentación externa','Hiperpaginación segura'],a:0,why:'La última página casi nunca se llena entera.'},
+    {q:'Con **segmentación**, ¿en qué se divide la memoria de un proceso?',o:['Código, datos y pila','Páginas de 4 KB','Marcos y páginas iguales'],a:0},
+    {q:'¿Qué técnica usan hoy Windows y Linux?',o:['Paginación','Segmentación','Monoprogramación'],a:0},
+    {q:'¿Dónde ves la RAM en uso, disponible y en caché en Windows 11?',o:['Rendimiento → Memoria','Detalles → Memoria virtual','Historial de aplicaciones'],a:0}]})}
 ]);
 })();
 
