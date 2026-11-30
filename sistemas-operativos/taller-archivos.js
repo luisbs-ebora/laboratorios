@@ -1,4 +1,4 @@
-// taller-archivos.js — Taller «Archivos y permisos» (SO monopuesto, UD3, RA1 CE d, e, f, g).
+// taller-archivos.js — Taller de SO, apartado del Tema 3 «Archivos y permisos» (SO monopuesto, UD3, RA1 CE d, e, f, g). La página es taller.html?tema=3.
 // Genera una tanda distinta por semilla: sistemas de archivos, permisos rwx y rutas, atributos y journaling.
 
 export function azar(semilla) {

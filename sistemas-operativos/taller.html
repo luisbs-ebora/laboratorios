@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Taller · Sistemas operativos monopuesto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&family=Poppins:wght@600;700&display=swap">
+<link rel="stylesheet" href="../estilos.css">
+<style>
+  .temas{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+  .temas a{display:grid;gap:2px;padding:10px 16px;border:2px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);text-decoration:none;min-width:220px;flex:1 1 220px}
+  .temas a b{font:600 1rem Poppins,system-ui,sans-serif}
+  .temas a span{color:var(--muted);font-size:.88rem}
+  .temas a[aria-current]{border-color:var(--ink);box-shadow:inset 0 -4px 0 #E8A33D}
+  .barra{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 16px}
+  .chip{display:inline-block;background:var(--chip);color:var(--accent-ink);font-weight:600;font-size:.85rem;padding:4px 12px;border-radius:999px}
+  .chip.ok{background:#D9F2E2;color:#17663A}
+  button.bt{font:600 .95rem "Open Sans",system-ui,sans-serif;padding:9px 16px;border-radius:10px;border:2px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer}
+  button.bt.sec{background:var(--surface);color:var(--ink)}
+  button.bt:focus-visible,select:focus,input:focus{outline:3px solid var(--accent);outline-offset:1px}
+  section.bloque{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:0 0 18px}
+  section.bloque h2{margin:0 0 8px}
+  .campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin:10px 0}
+  .campo{display:grid;gap:5px;align-content:start;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg)}
+  .campo label{font-weight:600}
+  .campo small{color:var(--muted)}
+  .campo select,.campo input{font:600 1rem ui-monospace,Consolas,monospace;padding:8px 10px;border:2px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);max-width:100%}
+  .campo{min-width:0}
+  .campo select{font-family:"Open Sans",system-ui,sans-serif;font-size:.95rem;width:100%;min-width:0}
+  .campo.ok{border-color:#2E9E5B;background:#E7F6EC}
+  .campo.ko{border-color:#C2462F;background:#FBE9E5}
+  .pista{margin:2px 0 0;font-size:.92rem}
+  pre.linea{font:600 1rem/1.5 ui-monospace,Consolas,monospace;background:var(--ink);color:#E8F2F7;padding:12px 14px;border-radius:10px;overflow-x:auto;margin:8px 0}
+  code{font:600 .95em ui-monospace,Consolas,monospace;background:var(--chip);padding:1px 6px;border-radius:5px}
+
+  /* Administrador de tareas simulado (Windows 11) */
+  .tm{border:1px solid #9AA8B6;border-radius:10px;overflow:hidden;background:#F3F3F3;color:#1B1B1B;font:13px/1.35 "Segoe UI","Open Sans",system-ui,sans-serif;box-shadow:0 8px 24px rgba(14,27,50,.14)}
+  .tm-titulo{display:flex;align-items:center;gap:8px;padding:7px 12px;background:#EAEAEA;border-bottom:1px solid #D0D0D0;font-weight:600}
+  .tm-titulo i{width:14px;height:14px;border-radius:3px;background:linear-gradient(135deg,#2F7FD8,#29B37A)}
+  .tm-titulo .ctl{margin-left:auto;letter-spacing:12px;color:#555}
+  .tm-cuerpo{display:grid;grid-template-columns:168px minmax(0,1fr);min-height:420px}
+  .tm-menu{display:flex;flex-direction:column;gap:2px;padding:8px 6px;background:#EDEDED;border-right:1px solid #DADADA}
+  .tm-menu button{all:unset;cursor:pointer;padding:8px 10px;border-radius:6px;font-weight:600;color:#333}
+  .tm-menu button[aria-selected=true]{background:#DCE6F3;box-shadow:inset 3px 0 0 #2F6FD0}
+  .tm-menu button:focus-visible{outline:2px solid #2F6FD0}
+  .tm-pane{background:#fff;overflow:auto;max-height:470px}
+  .tm-pane h3{margin:0;padding:10px 12px 6px;font:600 15px "Segoe UI","Open Sans",sans-serif}
+  .tm table{border-collapse:collapse;width:100%;min-width:560px}
+  .tm th,.tm td{padding:4px 10px;border-bottom:1px solid #F0F0F0;text-align:left;white-space:nowrap}
+  .tm th{position:sticky;top:0;background:#fff;font-weight:600;color:#444;border-bottom:1px solid #DDD;cursor:pointer;user-select:none}
+  .tm th.num,.tm td.num{text-align:right}
+  .tm th small{display:block;font-weight:600;color:#1B1B1B;font-size:13px}
+  .tm tr.grupo td{font-weight:600;color:#555;background:#FAFAFA}
+  .tm td.calor1{background:#FFF4D6}.tm td.calor2{background:#FFDCA8}.tm td.calor3{background:#FFB36B}
+  .tm-rend{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;padding:12px}
+  .tm-rend div{padding:8px 10px;border:1px solid #E4E4E4;border-radius:8px}
+  .tm-rend b{display:block;font-size:20px;font-weight:600}
+  .tm-rend span{color:#666}
+  .tm-graf{margin:0 12px 6px;height:90px;border:1px solid #9FC0E8;background:repeating-linear-gradient(90deg,#fff 0 30px,#F2F7FD 30px 31px)}
+  .tm-nota{margin:0;padding:6px 12px 10px;color:#555}
+  .consola{font:600 .9rem/1.45 ui-monospace,Consolas,monospace;background:#0C0C0C;color:#CCCCCC;padding:12px 14px;border-radius:10px;overflow-x:auto;margin:8px 0;white-space:pre}
+  .consola.linux{background:#300A24;color:#EEE}
+  @media (max-width:640px){.tm-cuerpo{grid-template-columns:minmax(0,1fr)}.tm-menu{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid #DADADA}.temas a{min-width:0}}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <a class="volver" href="./">← Sistemas operativos monopuesto</a>
+  <p class="ciclo">1.º SMR · Sistemas operativos monopuesto</p>
+  <h1>Taller de Sistemas operativos</h1>
+  <p>Elige el tema. Cada vez sale una tanda distinta; al corregir verás la respuesta y el porqué. No se guarda nada y no tiene nota.</p>
+</div></header>
+<main>
+  <nav class="temas" aria-label="Temas del taller">
+    <a href="?tema=2" data-tema="2"><b>Tema 2 · Procesos</b><span>El Administrador de tareas, estados y prioridades</span></a>
+    <a href="?tema=3" data-tema="3"><b>Tema 3 · Archivos y permisos</b><span>Sistemas de archivos, permisos rwx, rutas y atributos</span></a>
+  </nav>
+  <div class="barra"><span class="chip" id="num"></span><span class="chip" id="marcador">Sin corregir</span>
+    <button class="bt" type="button" id="corregir">Corregir</button><button class="bt sec" type="button" id="otra">Otra tanda</button></div>
+  <div id="cuerpo"></div>
+  <div class="barra"><button class="bt" type="button" id="corregir2">Corregir</button><span class="chip" id="marcador2" hidden></span></div>
+</main>
+<footer>Si no ves los últimos cambios, recarga la página con Ctrl + F5.</footer>
+<script type="module">
+import * as T3 from './taller-archivos.js';
+import * as T2 from './taller-procesos.js';
+const $ = id => document.getElementById(id);
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const lista = (id, ops) => `<select id="f-${id}"><option value="">Elige…</option>${ops.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join('')}</select>`;
+const texto = (id, ancho) => `<input id="f-${id}" type="text" autocomplete="off" spellcheck="false" inputmode="${ancho < 8 ? 'numeric' : 'text'}" style="width:${ancho}ch">`;
+const campo = (id, etiqueta, control, ayuda = '') => `<div class="campo" data-id="${id}"><label for="f-${id}">${etiqueta}</label>${control}${ayuda ? `<small>${ayuda}</small>` : ''}<p class="pista" hidden></p></div>`;
+const siNo = id => lista(id, [['si', 'Sí'], ['no', 'No']]);
+const params = new URLSearchParams(location.search);
+let tema = params.get('tema') === '3' ? 3 : 2, tanda;
+
+/* ---------- Tema 2 · Procesos en el Administrador de tareas ---------- */
+const mb = v => v >= 1024 ? (v / 1024).toFixed(1).replace('.', ',') + ' GB' : v.toFixed(1).replace('.', ',') + ' MB';
+const pc = v => v.toFixed(1).replace('.', ',') + ' %';
+const calor = v => v >= 50 ? 'calor3' : v >= 10 ? 'calor2' : v >= 1 ? 'calor1' : '';
+function administrador(t) {
+  // Procesos: las apps agrupadas por nombre (Chrome sale como «Google Chrome (n)»), como en Windows 11
+  const grupos = new Map();
+  for (const f of t.filas) { const g = grupos.get(f.app) || { app: f.app, tipo: f.tipo, n: 0, cpu: 0, mem: 0, disco: 0 }; g.n++; g.cpu += f.cpu; g.mem += f.mem; g.disco += f.disco; grupos.set(f.app, g); }
+  const filaP = g => `<tr><td>${esc(g.app)}${g.n > 1 ? ` (${g.n})` : ''}</td><td class="num ${calor(g.cpu)}">${pc(g.cpu)}</td><td class="num ${g.mem > 1000 ? 'calor3' : g.mem > 300 ? 'calor1' : ''}">${mb(g.mem)}</td><td class="num">${g.disco.toFixed(1).replace('.', ',')} MB/s</td><td class="num">0 Mbps</td></tr>`;
+  const apps = [...grupos.values()].filter(g => g.tipo === 'app'), fondo = [...grupos.values()].filter(g => g.tipo !== 'app');
+  const memTotal = Math.round(t.filas.reduce((s, f) => s + f.mem, 0) / 81.92);   // % de 8 GB
+  const procesos = `<table><thead><tr><th>Nombre</th><th class="num"><small>${t.usoCpu} %</small>CPU</th><th class="num"><small>${memTotal} %</small>Memoria</th><th class="num"><small>2 %</small>Disco</th><th class="num"><small>0 %</small>Red</th></tr></thead>
+    <tbody><tr class="grupo"><td colspan="5">Aplicaciones (${apps.length})</td></tr>${apps.map(filaP).join('')}
+    <tr class="grupo"><td colspan="5">Procesos en segundo plano (${fondo.length})</td></tr>${fondo.map(filaP).join('')}</tbody></table>`;
+  const detalles = `<table data-ordenable><thead><tr><th>Nombre</th><th class="num">PID</th><th>Estado</th><th class="num">CPU</th><th class="num">Memoria</th><th class="num">Subprocesos</th><th>Prioridad base</th></tr></thead>
+    <tbody>${t.filas.map(f => `<tr><td>${esc(f.exe)}</td><td class="num">${f.pid}</td><td>${f.estado}</td><td class="num">${String(Math.round(f.cpu)).padStart(2, '0')}</td><td class="num">${(f.mem * 1024).toLocaleString('es-ES')} K</td><td class="num">${f.sub}</td><td>${f.prioridad}</td></tr>`).join('')}</tbody></table>`;
+  const rendimiento = `<h3>CPU</h3><div class="tm-graf" aria-hidden="true"></div>
+    <div class="tm-rend"><div><span>Uso</span><b>${t.usoCpu} %</b></div><div><span>Velocidad</span><b>3,42 GHz</b></div><div><span>Procesos</span><b>${t.totalProcesos}</b></div><div><span>Subprocesos</span><b>${t.totalSub.toLocaleString('es-ES')}</b></div><div><span>Tiempo activo</span><b>0:02:41:09</b></div></div>`;
+  return `<div class="tm" role="region" aria-label="Administrador de tareas simulado">
+    <div class="tm-titulo"><i></i>Administrador de tareas<span class="ctl">–▢✕</span></div>
+    <div class="tm-cuerpo"><div class="tm-menu" role="tablist">
+      <button role="tab" data-p="procesos" aria-selected="true">Procesos</button><button role="tab" data-p="rendimiento" aria-selected="false">Rendimiento</button><button role="tab" data-p="detalles" aria-selected="false">Detalles</button></div>
+      <div class="tm-pane" data-p="procesos"><h3>Procesos</h3>${procesos}</div>
+      <div class="tm-pane" data-p="rendimiento" hidden>${rendimiento}</div>
+      <div class="tm-pane" data-p="detalles" hidden><h3>Detalles</h3><p class="tm-nota">Ya están añadidas las columnas <b>Subprocesos</b> y <b>Prioridad base</b> (clic derecho en los títulos → Seleccionar columnas). Pulsa un título para ordenar.</p>${detalles}</div>
+    </div></div>`;
+}
+function pintar2() {
+  const t = tanda;
+  const apps = [...new Set(t.filas.filter(f => f.tipo === 'app').map(f => f.app))].sort((a, b) => a.localeCompare(b));
+  const exes = [...new Set(t.filas.map(f => f.exe))].sort((a, b) => a.localeCompare(b));
+  const prios = T2.PRIORIDADES.map(p => [p, p]);
+  const tl = ['Nombre de imagen               PID Nombre de sesión  Núm. de ses Uso de memoria', '========================= ======== ================ =========== ==============',
+    ...t.tl.map(f => `${f.exe.padEnd(25)} ${String(f.pid).padStart(8)} ${(f.tipo === 'fondo' ? 'Services' : 'Console').padEnd(16)} ${String(f.tipo === 'fondo' ? 0 : 1).padStart(11)} ${((f.mem * 1024).toLocaleString('es-ES') + ' KB').padStart(14)}`)].join('\n');
+  const ps = ['    PID STAT COMMAND', ...t.ps.map(p => `${String(p.pid).padStart(7)} ${p.stat.padEnd(4)} ${p.comm}`)].join('\n');
+  $('cuerpo').innerHTML = `
+  <section class="bloque"><h2>1 · El equipo de ${esc(t.persona)} va lento</h2>
+    <p>${esc(t.persona)} dice que su ordenador va «a tirones». Ha abierto el <strong>Administrador de tareas</strong> (<code>Ctrl + Mayús + Esc</code>) y esto es lo que se ve. Muévete por <strong>Procesos</strong>, <strong>Rendimiento</strong> y <strong>Detalles</strong> para contestar los apartados 1, 2 y 3.</p>
+    ${administrador(t)}
+    <div class="campos">
+      ${campo('cpu', '¿Qué aplicación tiene el procesador (CPU) ocupado?', lista('cpu', apps.map(a => [a, a])))}
+      ${campo('ram', '¿Qué aplicación usa más memoria?', lista('ram', apps.map(a => [a, a])))}
+      ${campo('prio', `${esc(t.persona)} quiere que <strong>${esc(t.cpu.app)}</strong> siga trabajando, pero que el resto del equipo responda. ¿Qué prioridad le pondrías en Detalles → Establecer prioridad?`, lista('prio', prios))}
+    </div></section>
+  <section class="bloque"><h2>2 · En la pestaña Detalles</h2>
+    <div class="campos">
+      ${campo('pid', `¿Qué PID tiene <code>${esc(t.preguntaPid.exe)}</code>?`, texto('pid', 7))}
+      ${campo('programas', '<code>chrome.exe</code> sale varias veces. ¿Cuántos <strong>programas</strong> son?', texto('programas', 4))}
+      ${campo('procesos', 'Y ¿cuántos <strong>procesos</strong> de <code>chrome.exe</code> hay?', texto('procesos', 4))}
+      ${campo('hilos', '¿Qué proceso tiene más subprocesos (hilos)?', lista('hilos', exes.map(e => [e, e])))}
+      ${campo('prioridad', `¿Qué prioridad base tiene <code>${esc(t.preguntaPrio.exe)}</code>?`, lista('prioridad', prios))}
+      ${campo('suspendido', `<code>${esc(t.suspendido.exe)}</code> está «Suspendido». ¿Qué quiere decir?`, lista('suspendido', T2.OPCIONES_SUSPENDIDO))}
+      ${campo('ejecucion', `<code>${esc(t.enEjecucion.exe)}</code> está «En ejecución». ¿Quiere decir que usa el procesador en este instante?`, lista('ejecucion', T2.OPCIONES_EJECUCION))}
+    </div></section>
+  <section class="bloque"><h2>3 · En la pestaña Rendimiento</h2>
+    <div class="campos">${campo('total', '¿Cuántos procesos hay en total en el equipo?', texto('total', 6))}</div></section>
+  <section class="bloque"><h2>4 · Desde la consola</h2>
+    <p>${esc(t.persona)} abre <strong>CMD</strong> y escribe <code>tasklist</code>:</p>
+    <pre class="consola">C:\\Users\\alumno&gt;tasklist\n\n${esc(tl)}</pre>
+    <div class="campos">
+      ${campo('tasklist', `Según <code>tasklist</code>, ¿qué PID tiene <code>${esc(t.tlPregunta.exe)}</code>?`, texto('tasklist', 7))}
+      ${campo('powershell', '¿Qué orden de <strong>PowerShell</strong> muestra los procesos con su Id (el PID)?', lista('powershell', T2.OPCIONES_ORDEN_PS))}
+      ${campo('start', '¿Qué orden de CMD abre el Bloc de notas con prioridad <strong>Baja</strong>?', lista('start', T2.OPCIONES_START))}
+    </div>
+    <p>En un equipo con <strong>Linux</strong>, la orden <code>ps -eo pid,stat,comm</code> muestra esto:</p>
+    <pre class="consola linux">alumno@aula:~$ ps -eo pid,stat,comm\n${esc(ps)}</pre>
+    <div class="campos">${t.psPreg.map((p, i) => campo('ps' + i, `¿En qué estado del modelo teórico está <code>${esc(p.comm)}</code>?`, lista('ps' + i, T2.OPCIONES_STAT), 'Mira la primera letra de STAT')).join('')}</div></section>
+  <section class="bloque"><h2>5 · Los estados de un proceso</h2>
+    <p>Di en qué estado está cada proceso (nuevo, listo, en ejecución, bloqueado o terminado).</p>
+    <div class="campos">${t.situaciones.map((s, i) => campo('est' + i, esc(s[0]), lista('est' + i, T2.ESTADOS.map(e => [e, e])))).join('')}</div></section>`;
+  // pestañas del Administrador de tareas
+  const tm = $('cuerpo').querySelector('.tm');
+  tm.querySelectorAll('.tm-menu button').forEach(b => b.addEventListener('click', () => {
+    tm.querySelectorAll('.tm-menu button').forEach(x => x.setAttribute('aria-selected', String(x === b)));
+    tm.querySelectorAll('.tm-pane').forEach(p => { p.hidden = p.dataset.p !== b.dataset.p; });
+  }));
+  // ordenar Detalles pulsando un título
+  const tabla = tm.querySelector('table[data-ordenable]');
+  tabla.querySelectorAll('th').forEach((th, c) => th.addEventListener('click', () => {
+    const asc = th.dataset.orden !== 'asc'; tabla.querySelectorAll('th').forEach(x => delete x.dataset.orden); th.dataset.orden = asc ? 'asc' : 'desc';
+    const filas = [...tabla.tBodies[0].rows], val = tr => { const s = tr.cells[c].textContent.replace(/\./g, '').replace(/[^\d]/g, ''); return th.classList.contains('num') ? Number(s) : tr.cells[c].textContent; };
+    filas.sort((a, b) => (val(a) > val(b) ? 1 : val(a) < val(b) ? -1 : 0) * (asc ? 1 : -1)).forEach(tr => tabla.tBodies[0].append(tr));
+  }));
+}
+
+/* ---------- Tema 3 · Archivos y permisos (el taller de siempre) ---------- */
+function pintar3() {
+  const p = tanda.permisos;
+  $('cuerpo').innerHTML = `
+  <section class="bloque"><h2>1 · ¿Qué sistema de archivos pondrías?</h2>
+    <p>Cuatro encargos. Elige el sistema de archivos con el que formatearías cada uno.</p>
+    <div class="campos">${tanda.clientes.map((c, i) => campo('cli' + i, esc(c.texto), lista('cli' + i, T3.SISTEMAS.map(s => [s, s])))).join('')}</div></section>
+  <section class="bloque"><h2>2 · Permisos</h2>
+    <p>En un equipo con Linux, la orden <code>ls -l</code> muestra esto. La propietaria es <strong>ana</strong> y el grupo es <strong>ventas</strong>, al que también pertenece <strong>luis</strong>. <strong>marta</strong> no está en ese grupo.</p>
+    <pre class="linea">${esc(p.linea)}</pre>
+    <div class="campos">
+      ${campo('octal', 'Escribe esos permisos en números', texto('octal', 6), 'Tres cifras, como 644')}
+      ${p.preguntas.map((q, i) => campo('puede' + i, `¿Puede <strong>${q.quien}</strong> ${q.accion} <code>${esc(p.nombre)}</code>?`, siNo('puede' + i))).join('')}
+      ${campo('inverso', `Y al revés: escribe con letras los permisos <code>${p.inverso}</code>`, texto('inverso', 12), 'Nueve caracteres, como rw-r--r--')}
+    </div></section>
+  <section class="bloque"><h2>3 · Rutas, atributos y diario</h2>
+    <div class="campos">
+      ${campo('ruta', `La ruta <code>${esc(tanda.ruta[0])}</code> es…`, lista('ruta', [['absoluta', 'Absoluta'], ['relativa', 'Relativa']]))}
+      ${campo('atributo', esc(tanda.atributo[0]) + ' ¿Qué atributo tiene?', lista('atributo', [['Solo lectura', 'Solo lectura (R)'], ['Oculto', 'Oculto (H)'], ['Sistema', 'Sistema (S)'], ['Archivo', 'Listo para archivar (A)']]))}
+      ${campo('diario', `¿Lleva <strong>${tanda.diario[0]}</strong> registro por diario (journaling)?`, siNo('diario'))}
+    </div></section>`;
+}
+
+/* ---------- Común ---------- */
+const motor = () => tema === 2 ? T2 : T3;
+function pintar() {
+  $('num').textContent = 'Tanda ' + tanda.semilla;
+  for (const id of ['marcador', 'marcador2']) { $(id).textContent = 'Sin corregir'; $(id).className = 'chip'; }
+  $('marcador2').hidden = true;
+  document.querySelectorAll('.temas a').forEach(a => a.toggleAttribute('aria-current', Number(a.dataset.tema) === tema));
+  document.title = (tema === 2 ? 'Taller · Tema 2 · Procesos' : 'Taller · Tema 3 · Archivos y permisos') + ' · Sistemas operativos monopuesto';
+  tema === 2 ? pintar2() : pintar3();
+}
+function comprobar() {
+  const resp = {};
+  for (const c of document.querySelectorAll('.campo')) resp[c.dataset.id] = $('f-' + c.dataset.id).value;
+  const r = motor().corregir(tanda, resp);
+  for (const x of r.lista) {
+    const c = document.querySelector(`.campo[data-id="${x.id}"]`), pista = c.querySelector('.pista');
+    c.classList.toggle('ok', x.ok); c.classList.toggle('ko', !x.ok);
+    pista.hidden = false; pista.innerHTML = (x.ok ? 'Bien. ' : `<strong>Correcto: ${esc(x.correcta)}.</strong> `) + esc(x.porque);
+  }
+  for (const id of ['marcador', 'marcador2']) { $(id).textContent = `${r.aciertos} de ${r.total}`; $(id).className = 'chip' + (r.aciertos === r.total ? ' ok' : ''); }
+  $('marcador2').hidden = false;
+}
+function nueva(semilla) {
+  tanda = motor().crearTanda(semilla ?? 1000 + Math.floor(Math.random() * 9000));
+  history.replaceState(null, '', `?tema=${tema}&tanda=${tanda.semilla}`);
+  pintar();
+}
+$('corregir').onclick = $('corregir2').onclick = comprobar;
+$('otra').onclick = () => { nueva(); scrollTo({ top: 0 }); };
+document.querySelectorAll('.temas a').forEach(a => a.addEventListener('click', ev => { ev.preventDefault(); tema = Number(a.dataset.tema); nueva(); }));
+const pedida = Number(params.get('tanda'));
+nueva(Number.isInteger(pedida) && pedida > 0 ? pedida : undefined);
+</script>
+</body>
+</html>
