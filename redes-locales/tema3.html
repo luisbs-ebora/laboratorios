@@ -389,15 +389,15 @@ const T3=(function(){
         return {html:`<div class="qn">Planta de oficinas</div><div class="qt">${area} m² · la toma más lejana quedaría a ${lejos?r(95,120):r(55,85)} m de cable de un armario en el centro</div>`,
           ans:[arm,tom],sol:`Superficie: ${area} m² → ${Math.ceil(area/1000)} armario${Math.ceil(area/1000)>1?'s':''}${lejos?'; además hay tomas a más de 90 m, así que hacen falta al menos 2':''}. <b>${arm}</b> armario${arm>1?'s':''}. Puestos: ${area} ÷ 10 = ${area/10}; tomas: ${area/10} × 2 = <b>${tom}</b>.`}}})},
     {label:'Test',render:el=>quiz(el,{questions:[
-      {q:'¿Qué topología tiene un cableado estructurado?',o:['Estrella jerárquica (estrella de estrellas)','Bus','Anillo'],a:0},
-      {q:'¿Qué une el **troncal de edificio** (cableado vertical)?',o:['El cuarto de equipos con el armario de cada planta','El armario de planta con cada toma','La toma con el ordenador'],a:0},
+      {q:'¿Qué topología tiene un cableado estructurado?',o:['Estrella jerárquica','Bus con terminadores','Anillo con doble cable'],a:0,why:'Es una estrella de estrellas: cada armario de planta es el centro de la suya.'},
+      {q:'¿Qué une el **troncal de edificio** (cableado vertical)?',o:['El cuarto de equipos y los armarios de planta','El armario de planta y las tomas de sus puestos','La toma de la pared y el ordenador del puesto'],a:0},
       {q:'¿Cuántos metros de **cable fijo** puede tener como mucho un enlace horizontal?',o:['90 m','100 m','10 m'],a:0,why:'90 m de enlace permanente + 10 m de latiguillos = 100 m de canal.'},
-      {q:'El **canal** es…',o:['El enlace permanente más los latiguillos','Solo el cable de la pared','La canaleta por donde va el cable'],a:0},
+      {q:'El **canal** es…',o:['El enlace permanente más los latiguillos','El cable de la pared sin los latiguillos','La canaleta por la que va el cable fijo'],a:0},
       {q:'¿Qué medio se usa para unir **dos edificios**?',o:['Fibra óptica','Par trenzado UTP','Cable coaxial'],a:0,why:'La fibra no conduce la electricidad: no le afectan los rayos ni las diferencias de tierra entre edificios.'},
       {q:'Una planta de **1500 m²** con todas las tomas a menos de 90 m. ¿Cuántos armarios como mínimo?',o:['2','1','3'],a:0,why:'Pasa de 1000 m²: hace falta otro armario.'},
       {q:'¿Cuántas tomas se ponen como mínimo en cada puesto de trabajo?',o:['Dos','Una','Cuatro'],a:0},
       {q:'¿Qué norma regula el **etiquetado**?',o:['TIA-606','TIA-568','TIA-607'],a:0},
-      {q:'¿Qué normas se aplican en España y Europa?',o:['EN 50173 y EN 50174','TIA-942','IEEE 802.11'],a:0}
+      {q:'¿Cuáles son las normas **europeas** del cableado estructurado?',o:['EN 50173 y EN 50174','ISO/IEC 11801 y TIA-568','TIA-606 y TIA-607'],a:0,why:'Las TIA son de Estados Unidos y la ISO/IEC 11801 es internacional.'}
     ]})}
   ]);
 })();
@@ -423,14 +423,14 @@ const T3=(function(){
       items:[{t:'Tira del cable despacio, con un compañero soltándolo desde la bobina',b:'b'},{t:'Desenrolla el cable tirando en espiral',b:'m',why:'El cable se retuerce.'},{t:'Dobla el cable en ángulo recto para meterlo en la canaleta',b:'m',why:'Radio de curvatura: como mínimo 4 veces el diámetro.'},{t:'Sujeta los mazos con velcro',b:'b'},{t:'Aprieta las bridas hasta que el cable se deforma',b:'m'},{t:'Deja 3 m de reserva en el armario',b:'b'},{t:'Corta el cable justo a la medida de la toma',b:'m',why:'Faltan unos 30 cm de reserva.'},{t:'Mete el cable de red en el mismo tubo que los enchufes',b:'m'},{t:'Cruza un cable eléctrico en ángulo recto',b:'b'},{t:'Sella con espuma cortafuegos el agujero de la pared',b:'b'},{t:'Tira con todas sus fuerzas porque el cable se ha enganchado',b:'m',why:'Como mucho 110 N: si se estira, los pares se destrenzan.'}]})},
     {label:'Test',render:el=>quiz(el,{questions:[
       {q:'¿Qué canalización eliges para un aula ya pintada, **sin obra**?',o:['Canaleta','Tubo empotrado','Suelo técnico'],a:0},
-      {q:'¿Cuánto se puede llenar un **tubo** como mucho?',o:['El 40 % de su sección','El 100 %','El 75 %'],a:0},
-      {q:'¿Qué fuerza de tiro máxima aguanta un cable UTP de 4 pares?',o:['110 N (unos 11 kg)','1100 N','11 N'],a:0},
-      {q:'Radio de curvatura mínimo de un UTP de 6 mm ya instalado:',o:['24 mm (4 × 6)','6 mm','1 mm'],a:0},
-      {q:'¿Cuánta reserva de cable se deja en el armario?',o:['Unos 3 m','Nada','30 m'],a:0},
-      {q:'Un cable de datos tiene que cruzar uno eléctrico. ¿Cómo?',o:['En ángulo recto (90°)','En paralelo, pegados','Por el mismo tubo'],a:0},
-      {q:'¿Qué se hace antes de taladrar la pared?',o:['Pasar el detector de cables y tuberías','Cerrar la tapa de la canaleta','Etiquetar el armario'],a:0},
-      {q:'¿Para qué sirve sellar con cortafuegos el agujero de una pared?',o:['Para que el fuego y el humo no pasen de una sala a otra','Para sujetar el cable','Para que no entre polvo en la canaleta'],a:0},
-      {q:'Un tubo «de 32»…',o:['Mide 32 mm por fuera; por dentro, menos','Mide 32 mm por dentro','Lleva 32 cables'],a:0}
+      {q:'¿Qué parte de su sección se puede llenar en un **tubo** como mucho?',o:['El 40 %','El 50 %','El 75 %'],a:0,why:'El 50 % es para canaletas y bandejas.'},
+      {q:'¿Qué fuerza de tiro máxima aguanta un cable UTP de 4 pares?',o:['110 N (unos 11 kg)','1100 N (unos 110 kg)','11 N (1 kg)'],a:0},
+      {q:'Radio de curvatura mínimo de un UTP de 6 mm ya instalado:',o:['24 mm (4 × 6)','48 mm (8 × 6)','12 mm (2 × 6)'],a:0,why:'Ya instalado, 4 veces el diámetro. Mientras se tira del cable, 8 veces.'},
+      {q:'¿Cuánta reserva de cable se deja en el armario?',o:['Unos 3 m','Unos 30 cm','Unos 10 m'],a:0,why:'Los 30 cm son la reserva del lado de la toma.'},
+      {q:'Un cable de datos tiene que cruzar uno eléctrico. ¿Cómo?',o:['En ángulo recto (90°)','En paralelo, pegados','Dentro del mismo tubo eléctrico'],a:0},
+      {q:'¿Qué se hace antes de taladrar la pared?',o:['Pasar el detector de cables y tuberías','Cerrar todas las tapas de la canaleta','Etiquetar los cables por los dos extremos'],a:0},
+      {q:'¿Para qué sirve sellar con cortafuegos el agujero de una pared?',o:['Para que el fuego no pase a la otra sala','Para que el cable quede sujeto a la pared','Para que no entre polvo en la canaleta'],a:0,why:'Tampoco pasa el humo.'},
+      {q:'Un tubo «de 32»…',o:['Mide 32 mm por fuera','Mide 32 mm por dentro','Admite 32 cables'],a:0,why:'Por dentro mide menos: hay que descontar el grosor de la pared del tubo.'}
     ]})}
   ]);
 })();
@@ -454,14 +454,14 @@ const T3=(function(){
       buckets:[{id:'b',name:'Bien'},{id:'m',name:'Mal'}],
       items:[{t:'Latiguillos de 0,5 m entre el panel y el switch, por el pasahilos',b:'b'},{t:'Latiguillos de 3 m formando bucles delante de los puertos',b:'m'},{t:'Cables fijos sujetos con velcro a la barra trasera',b:'b'},{t:'Etiquetas escritas a mano con rotulador',b:'m',why:'La TIA-606 pide etiquetas impresas.'},{t:'El cable etiquetado solo en el extremo del armario',b:'m',why:'Se etiqueta en los dos extremos.'},{t:'El SAI arriba del todo',b:'m',why:'Lo pesado, abajo.'},{t:'Cables que tapan la rejilla de ventilación',b:'m'},{t:'Borne de tierra conectado con cable verde-amarillo',b:'b'},{t:'Latiguillos de colores distintos según la función',b:'b'},{t:'Hoja de registro con una fila por enlace',b:'b'},{t:'Corriente y datos mezclados por el mismo lado',b:'m'}]})},
     {label:'Test',render:el=>quiz(el,{questions:[
-      {q:'¿Qué se conecta **antes** de enchufar ningún equipo al armario?',o:['La toma de tierra','Los latiguillos','El switch'],a:0},
+      {q:'¿Qué se conecta **antes** de enchufar ningún equipo al armario?',o:['La toma de tierra','Los latiguillos del panel','El switch'],a:0},
       {q:'¿Cuántos tornillos sujetan un equipo de 1 U?',o:['4','2','1'],a:0},
       {q:'¿Qué significa **2B-A15**?',o:['Planta 2, armario B, panel A, puerto 15','Planta 2, panel B, armario A, puerto 15','Armario 2, planta B, puerto A15'],a:0},
-      {q:'¿Dónde se etiqueta cada cable fijo?',o:['En sus dos extremos, a menos de 30 cm del final','Solo en el armario','En el centro del cable'],a:0},
+      {q:'¿Dónde se etiqueta cada cable fijo?',o:['En sus dos extremos','Solo en el armario','En el centro, a mitad del recorrido'],a:0,why:'A menos de 30 cm del final de cada extremo.'},
       {q:'¿Cómo deben ser las etiquetas?',o:['Impresas y resistentes','Escritas a mano','De papel normal con celo'],a:0},
       {q:'Los latiguillos entre panel y switch deben ser…',o:['De la longitud justa','Lo más largos posible','Siempre de 5 m'],a:0},
-      {q:'¿Qué norma fija los colores de los latiguillos?',o:['Ninguna: cada empresa elige los suyos','La TIA-606','La TIA-568'],a:0},
-      {q:'¿Qué **no** forma parte de la documentación?',o:['La factura de la luz del edificio','El plano con las tomas','La hoja de registro'],a:0},
+      {q:'¿Qué norma fija los colores de los latiguillos?',o:['Ninguna: los elige cada empresa','La TIA-606, la norma del etiquetado','La TIA-568, la norma del cableado'],a:0},
+      {q:'¿Qué **no** forma parte de la documentación?',o:['La factura de la luz del edificio','El plano de planta con todas las tomas','La hoja de registro de los enlaces'],a:0},
       {q:'¿Por dónde entra el aire frío en un armario?',o:['Por delante','Por detrás','No entra aire'],a:0}
     ]})}
   ]);
@@ -477,25 +477,25 @@ const T3=(function(){
       buckets:[{id:'D',name:'Clase D',sub:'Cat 5e'},{id:'E',name:'Clase E',sub:'Cat 6'},{id:'EA',name:'Clase EA',sub:'Cat 6A'},{id:'F',name:'Clase F',sub:'Cat 7'}],
       items:[{t:'Cable Cat 6, tomas Cat 6 y panel Cat 6',b:'E'},{t:'Cable Cat 6A, tomas Cat 6A y panel Cat 6A',b:'EA'},{t:'Cable Cat 6A, panel Cat 6A y tomas Cat 6',b:'E',why:'Las tomas Cat 6 limitan el enlace a clase E.'},{t:'Cable Cat 6, tomas Cat 6 y panel Cat 5e',b:'D',why:'El panel Cat 5e limita el enlace a clase D.'},{t:'Todo Cat 5e',b:'D'},{t:'Todo Cat 7, apantallado',b:'F'},{t:'Cable Cat 7, tomas y panel Cat 6A',b:'EA'}]})},
     {label:'¿Qué ha fallado?',render:el=>quiz(el,{intro:'Lee el resultado de la prueba de un **enlace permanente** (panel–toma) y elige la causa más probable.',questions:[
-      {q:'Tester: **1-1, 2-2, 3-3, 4-4, 5-5, 6-6, 7-·, 8-8**. La luz 7 de la remota no se enciende.',o:['El hilo blanco-marrón no hace contacto en la toma o en el panel','La toma está en norma A','El cable es demasiado largo'],a:0,why:'Hilo abierto: no llegó al fondo del contacto o la insertadora tenía la cuchilla al revés y lo cortó.'},
-      {q:'Tester: **1-3, 2-6, 3-1, 4-4, 5-5, 6-2, 7-7, 8-8**.',o:['La toma y el panel están conectados con normas distintas (A y B)','Hay un hilo abierto','El cable está aplastado'],a:0,why:'Enlace cruzado: se rehace en B el extremo que esté en A.'},
-      {q:'Tester: **1-1 … 8-8** en orden. Certificador: **FALLA NEXT** a 0,4 m del panel.',o:['Se han destrenzado demasiado los pares en el panel','Falta un hilo en la toma','El cable mide más de 90 m'],a:0,why:'El NEXT (diafonía) sube al destrenzar. Por eso el tester no lo ve: los hilos llegan a su sitio.'},
-      {q:'Certificador: **FALLA longitud: 97 m**.',o:['El enlace permanente pasa de 90 m','Hay un cortocircuito','Las etiquetas están mal'],a:0,why:'Hace falta un armario más cerca o cambiar el recorrido.'},
-      {q:'Certificador: **FALLA pérdida de retorno** a 23 m del panel. En ese punto hay una bandeja con bridas.',o:['Una brida demasiado apretada ha aplastado el cable','La toma está en A','El tester está roto'],a:0,why:'Un cable aplastado hace que parte de la señal rebote hacia atrás.'},
-      {q:'Tester: **3-3 y 4-4 se encienden a la vez**.',o:['Cortocircuito entre los hilos 3 y 4','Hilos cruzados 3 y 4','Hilo abierto en el 3'],a:0,why:'Un trocito de cobre o un hilo pelado toca a otro.'},
-      {q:'Tester: **1-1 … 8-8** en orden. El enlace solo va a 100 Mbps. Los dos extremos tienen el mismo orden de colores, pero no es ni A ni B.',o:['Par dividido: hay que conectar los dos extremos con la norma B','Está bien así','Hay un hilo abierto'],a:0,why:'Los hilos llegan a su pin, pero los pares no van juntos: más interferencias.'},
-      {q:'Certificador: **PASA** clase E en todos los parámetros.',o:['El enlace está bien: se anota en la hoja de registro y se guarda el informe','Hay que rehacerlo','Hay que pasarle también el tester'],a:0}
+      {q:'Tester: **1-1, 2-2, 3-3, 4-4, 5-5, 6-6, 7-·, 8-8**. La luz 7 de la remota no se enciende.',o:['Hilo abierto: el 7 no hace contacto','Cable cruzado: la toma está en norma A','Cortocircuito entre el hilo 7 y el 8'],a:0,why:'El 7 es el blanco-marrón: no llegó al fondo del contacto, o la insertadora tenía la cuchilla al revés y lo cortó. Se mira en la toma y en el panel.'},
+      {q:'Tester: **1-3, 2-6, 3-1, 4-4, 5-5, 6-2, 7-7, 8-8**.',o:['La toma y el panel tienen normas distintas','Hay un hilo abierto en la toma o en el panel','El cable está aplastado en algún punto'],a:0,why:'Una está en A y la otra en B: es un enlace cruzado. Se rehace en B el extremo que esté en A.'},
+      {q:'Tester: **1-1 … 8-8** en orden. Certificador: **FALLA NEXT** a 0,4 m del panel.',o:['Pares demasiado destrenzados en el panel','Un hilo sin conectar en uno de los extremos','Un cable fijo que mide más de 90 metros'],a:0,why:'El NEXT (diafonía) sube al destrenzar. Por eso el tester no lo ve: los hilos llegan a su sitio.'},
+      {q:'Certificador: **FALLA longitud: 97 m**.',o:['El enlace permanente pasa de 90 m','Hay un cortocircuito a los 97 m','El latiguillo pasa de los 10 m permitidos'],a:0,why:'Hace falta un armario más cerca o cambiar el recorrido.'},
+      {q:'Certificador: **FALLA pérdida de retorno** a 23 m del panel. En ese punto hay una bandeja con bridas.',o:['Una brida muy apretada aplasta el cable','La toma está en norma A y el panel en B','El cable fijo es más largo de lo permitido'],a:0,why:'Un cable aplastado hace que parte de la señal rebote hacia atrás.'},
+      {q:'Tester: **3-3 y 4-4 se encienden a la vez**.',o:['Cortocircuito entre los hilos 3 y 4','Hilos 3 y 4 cruzados entre sí en la toma','Hilos 3 y 4 abiertos en el panel'],a:0,why:'Un trocito de cobre o un hilo pelado toca a otro.'},
+      {q:'Tester: **1-1 … 8-8** en orden. El enlace solo va a 100 Mbps. Los dos extremos tienen el mismo orden de colores, pero no es ni A ni B.',o:['Par dividido: se rehace con la norma B','Hilo abierto: se vuelve a insertar el hilo','Cable cruzado: se cambia un solo extremo'],a:0,why:'Los hilos llegan a su pin, pero los pares no van juntos: más interferencias. Se rehacen los dos extremos.'},
+      {q:'Certificador: **PASA** clase E en todos los parámetros.',o:['Está bien: se anota y se guarda el informe','Está bien, pero hay que pasarle también el tester','Está mal: hay que repetir las conexiones'],a:0,why:'Se anota en la hoja de registro. El certificador ya comprueba también el orden de los hilos.'}
     ]})},
     {label:'Test',render:el=>quiz(el,{questions:[
-      {q:'¿Con qué herramienta se conecta el cable fijo a la toma y al panel?',o:['Insertadora (herramienta de impacto)','Crimpadora','Pelacables'],a:0},
-      {q:'¿Hacia dónde va la cuchilla de la insertadora?',o:['Hacia fuera, al lado del hilo que sobra','Hacia dentro','Da igual'],a:0},
+      {q:'¿Con qué herramienta se conecta el cable fijo a la toma y al panel?',o:['La insertadora','La crimpadora de RJ45','El pelacables'],a:0,why:'También se llama herramienta de impacto.'},
+      {q:'¿Hacia dónde va la cuchilla de la insertadora?',o:['Hacia fuera, al lado del hilo que sobra','Hacia dentro, al lado de la cubierta del cable','Da igual: corta por los dos lados'],a:0},
       {q:'¿Cuánto se puede destrenzar como mucho al conectar?',o:['13 mm','5 cm','Nada, ni un milímetro'],a:0},
-      {q:'La toma está en norma **B**. ¿Y el panel?',o:['También en B','En A','Da igual'],a:0},
-      {q:'El **enlace permanente** va…',o:['Del panel a la toma','Del switch al PC','De la toma al PC'],a:0},
+      {q:'La toma está en norma **B**. ¿Y el panel?',o:['También en B','En A, para cruzar los pares','En A o en B, da igual'],a:0},
+      {q:'El **enlace permanente** va…',o:['Del panel a la toma','Del switch al ordenador','De la toma al ordenador'],a:0},
       {q:'¿Qué comprobador da **PASA o FALLA** para una categoría?',o:['El certificador','El tester de continuidad','El cualificador'],a:0},
       {q:'Cat 6 corresponde a la clase…',o:['E','D','F'],a:0},
       {q:'¿Qué mide la **pérdida de inserción**?',o:['Cuánto se debilita la señal','Cuántos metros tiene el cable','Si los colores están bien'],a:0},
-      {q:'¿Con qué se prueba un enlace de **fibra** para ver dónde está una rotura?',o:['Con un reflectómetro (OTDR)','Con el tester de RJ45','Con la crimpadora'],a:0},
+      {q:'¿Con qué se prueba un enlace de **fibra** para ver dónde está una rotura?',o:['Con un reflectómetro (OTDR)','Con un tester de continuidad RJ45','Con un medidor de potencia óptica'],a:0,why:'El medidor de potencia dice cuánta luz llega, pero no dónde está la rotura.'},
       {q:'¿Por qué no se conecta el tester a un switch encendido?',o:['Se puede estropear el tester','Porque se borra la configuración','Porque el switch se apaga'],a:0}
     ]})}
   ]);

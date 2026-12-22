@@ -183,6 +183,7 @@ svg g[role=button]:focus{outline:none}svg g[role=button]:focus-visible .slot{str
 .lbl{font:600 15px var(--f-body);color:var(--muted)}
 select{font:600 17px var(--f-body);padding:8px 10px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 
+select,label.lbl{max-width:100%;min-width:0}
 .hdr-note{font:600 14px var(--f-body);color:var(--muted)}
 </style></head><body>
 <div class="wrap">
@@ -470,18 +471,18 @@ acts(document.getElementById('r-chasis'),[
   {label:'¿Cabe en la caja?',render:fitGame},
   {label:'Flujo de aire',render:airflow},
   {label:'Test: apertura y fijación',render:el=>quiz(el,{questions:[
-    {q:'¿Cabe una placa **Mini-ITX** en una semitorre **ATX**?',o:['Sí: las cajas admiten su formato y los más pequeños','No: tiene que ser una caja Mini-ITX','Solo con un adaptador'],a:0,why:'Lo pequeño cabe en lo grande; al revés, no.'},
-    {q:'¿Para qué sirven los **separadores** (standoffs)?',o:['Mantener la placa elevada sobre la chapa de la caja','Separar los cables de la fuente','Sujetar el disipador'],a:0,why:'La placa se atornilla sobre ellos, sin tocar la chapa.'},
-    {q:'¿Qué pasa si pones un separador donde la placa **no tiene agujero**?',o:['Puede tocar la parte de atrás de la placa y provocar un cortocircuito','Nada, sujeta mejor','La placa queda torcida pero funciona'],a:0,why:'Por eso solo se ponen donde hay agujero.'},
-    {q:'¿Cómo dejas un panel de **vidrio templado** mientras trabajas?',o:['Tumbado sobre una superficie blanda y fuera del paso','De pie contra la pared','Encima de la caja'],a:0,why:'Un golpe en el canto lo hace estallar.'},
-    {q:'¿Por qué cara **sale** el aire de un ventilador?',o:['Por la de los soportes del motor (la de la pegatina)','Por la de las aspas','Por las dos'],a:0,why:'Las flechas del marco lo confirman.'},
+    {q:'¿Cabe una placa **Mini-ITX** en una semitorre **ATX**?',o:['Sí, admite formatos más pequeños','No, tiene que ser una caja Mini-ITX','Solo con un adaptador de formato'],a:0,why:'Lo pequeño cabe en lo grande; al revés, no.'},
+    {q:'¿Para qué sirven los **separadores** (standoffs)?',o:['Levantar la placa sobre la chapa','Separar los cables de la fuente','Sujetar el disipador a la placa base'],a:0,why:'La placa se atornilla sobre ellos, sin tocar la chapa.'},
+    {q:'¿Qué pasa si pones un separador donde la placa **no tiene agujero**?',o:['Puede provocar un cortocircuito','La placa queda mejor sujeta','Los tornillos dejan de entrar en la placa'],a:0,why:'Toca la parte de atrás de la placa. Por eso solo se ponen donde hay agujero.'},
+    {q:'¿Cómo dejas un panel de **vidrio templado** mientras trabajas?',o:['Tumbado sobre una superficie blanda','De pie, apoyado contra la pared','Tumbado en el suelo, sin nada debajo'],a:0,why:'Y fuera del paso. Un golpe en el canto lo hace estallar.'},
+    {q:'¿Por qué cara **sale** el aire de un ventilador?',o:['Por la de los soportes del motor','Por la de las aspas, sin soportes','Por las dos caras a la vez'],a:0,why:'Es la de la pegatina. Las flechas del marco lo confirman.'},
     {q:'**Presión positiva** significa que…',o:['entra más aire del que sale','sale más aire del que entra','los ventiladores giran más rápido'],a:0,why:'Todo el aire entra por los filtros: menos polvo.'},
     {q:'El ventilador **trasero** normalmente es de…',o:['Salida','Entrada'],a:0,fixed:1,why:'Saca el aire caliente del disipador de la CPU, que está a su altura.'},
-    {q:'En un armario rack, **1 U** mide…',o:['44,45 mm de alto','1 pulgada','19 cm'],a:0,why:'19″ es el ancho del armario, no la altura de una U.'},
-    {q:'Un tornillo **no entra con facilidad** en su agujero. ¿Qué haces?',o:['No forzarlo: probablemente es otra rosca. Mirar el manual','Apretar más fuerte con el destornillador','Poner pegamento'],a:0,why:'#6-32 y M3 se parecen, pero no son iguales: forzarlo estropea la rosca.'},
-    {q:'El **USB-C** del frontal de la caja no funciona. ¿Causa más probable?',o:['La placa no tiene el conector interno para USB-C frontal','El USB-C solo sirve para cargar','Falta un controlador de Windows'],a:0,why:'Hay que comprobarlo antes de comprar la caja.'},
+    {q:'En un armario rack, **1 U** mide…',o:['44,45 mm de alto','482,6 mm de alto','25,4 mm de alto'],a:0,why:'19″ es el ancho del armario, no la altura de una U.'},
+    {q:'Un tornillo **no entra con facilidad** en su agujero. ¿Qué haces?',o:['No forzarlo y mirar el manual','Apretar más con el destornillador','Agrandar el agujero con otro tornillo'],a:0,why:'Probablemente es otra rosca. #6-32 y M3 se parecen, pero no son iguales: forzarlo la estropea.'},
+    {q:'El **USB-C** del frontal de la caja no funciona. ¿Causa más probable?',o:['La placa no tiene ese conector interno','El USB-C del frontal solo sirve para cargar','Falta instalar un controlador de Windows'],a:0,why:'Hay que comprobarlo antes de comprar la caja.'},
     {q:'La gráfica mide **340 mm** y la caja admite hasta **330 mm**…',o:['No cabe','Cabe justa','Cabe si quitas el panel lateral'],a:0,why:'Le faltan 10 mm: hay que buscar otra caja u otra gráfica.'},
-    {q:'¿Qué haces **antes de abrir** la caja?',o:['Apagar, desenchufar, pulsar el botón de encendido unos segundos y ponerte la pulsera antiestática','Apagar desde Windows y abrir','Solo ponerte la pulsera'],a:0,why:'Así descargas la energía residual y evitas descargas electrostáticas.'}]})}
+    {q:'¿Qué haces **antes de abrir** la caja?',o:['Apagar, desenchufar, descargar y ponerte la pulsera','Apagar desde Windows, abrir y ponerte la pulsera','Desenchufar con Windows abierto y ponerte la pulsera'],a:0,why:'Descargar es pulsar el botón de encendido unos segundos, ya sin cable: se va la energía residual. La pulsera evita las descargas electrostáticas.'}]})}
 ]);
 })();
 
@@ -586,18 +587,18 @@ acts(document.getElementById('r-almac'),[
       {t:'Grabadora de DVD',b:'opt'},{t:'Lector de Blu-ray externo',b:'opt',why:'aunque sea externa, es una unidad óptica.'},{t:'Tarjeta microSD',b:'aux'},{t:'Memoria USB',b:'aux'},{t:'Disco SSD externo USB-C',b:'aux'},
       {t:'Controlador SATA del chipset (modo AHCI)',b:'ctl'},{t:'Tarjeta PCIe con 4 puertos SATA',b:'ctl'}]})},
   {label:'Test',render:el=>quiz(el,{questions:[
-    {q:'Una placa **DDR4** y un módulo **DDR5**. ¿Qué pasa?',o:['No entra: la muesca está en otro sitio. No se fuerza','Entra y funciona más lento','Entra con un adaptador'],a:0,why:'Las generaciones no son intercambiables.'},
-    {q:'Para tener **doble canal** con 16 GB, ¿qué es mejor?',o:['2 módulos de 8 GB en las ranuras que dice el manual','1 módulo de 16 GB','4 módulos de 4 GB en cualquier ranura'],a:0,why:'Un módulo en cada canal; con dos, normalmente A2 y B2.'},
-    {q:'¿Dónde compruebas que un módulo concreto es compatible con la placa?',o:['En la lista de memorias probadas (QVL) del fabricante de la placa','En la caja del módulo','En el Administrador de dispositivos'],a:0},
+    {q:'Una placa **DDR4** y un módulo **DDR5**. ¿Qué pasa?',o:['No entra: la muesca no coincide','Entra, pero funciona a menos velocidad','Entra si se pone un adaptador'],a:0,why:'Las generaciones no son intercambiables. No se fuerza.'},
+    {q:'Para tener **doble canal** con 16 GB, ¿qué es mejor?',o:['Dos de 8 GB donde dice el manual','Uno de 16 GB en la primera ranura','Cuatro de 2 GB en cualquier ranura'],a:0,why:'Un módulo en cada canal; con dos, normalmente A2 y B2. Y cuatro de 2 GB solo suman 8.'},
+    {q:'¿Dónde compruebas que un módulo concreto es compatible con la placa?',o:['En la lista QVL de la placa','En la etiqueta del propio módulo','En el Administrador de dispositivos'],a:0,why:'La QVL es la lista de memorias probadas por el fabricante de la placa.'},
     {q:'Un **SSD SATA** de 2,5″ va como mucho a unos…',o:['550 MB/s','3500 MB/s','100 MB/s'],a:0,why:'Es el límite de SATA III (6 Gb/s).'},
-    {q:'Un SSD **NVMe PCIe 4.0** en una ranura M.2 **PCIe 3.0**…',o:['Funciona, pero a la velocidad de la 3.0','No funciona','Va más rápido'],a:0},
-    {q:'¿Qué indica el dato **TBW** de un SSD?',o:['Los terabytes que se garantiza que se pueden escribir en él','Su capacidad total','Su temperatura máxima'],a:0},
-    {q:'Instalas un SSD M.2 y desaparece un disco SATA. ¿Causa más probable?',o:['La ranura M.2 comparte carriles con ese puerto SATA','El SSD ha borrado el disco','Falta un controlador'],a:0,why:'El manual de la placa lo indica.'},
-    {q:'¿Qué es **RAID 1**?',o:['Dos discos en espejo: si falla uno, los datos siguen en el otro','Dos discos sumados para ir más rápido, sin protección','Un tipo de SSD'],a:0,why:'RAID 0 es el que reparte los datos para ganar velocidad.'},
+    {q:'Un SSD **NVMe PCIe 4.0** en una ranura M.2 **PCIe 3.0**…',o:['Funciona a la velocidad de la 3.0','No funciona: el conector es distinto','Funciona a la velocidad de la 4.0'],a:0},
+    {q:'¿Qué indica el dato **TBW** de un SSD?',o:['Los terabytes que se pueden escribir','Los terabytes que caben en él a la vez','La temperatura máxima de trabajo'],a:0,why:'Es lo que garantiza el fabricante durante toda la vida del SSD.'},
+    {q:'Instalas un SSD M.2 y desaparece un disco SATA. ¿Causa más probable?',o:['La M.2 comparte carriles con ese SATA','El SSD nuevo ha borrado el disco antiguo','Falta el controlador del disco SATA'],a:0,why:'El manual de la placa lo indica.'},
+    {q:'¿Qué es **RAID 1**?',o:['Dos discos con los mismos datos','Dos discos sumados para ir más rápido','Un disco dividido en dos mitades'],a:0,why:'Van en espejo: si falla uno, los datos siguen en el otro. RAID 0 es el que reparte los datos para ganar velocidad.'},
     {q:'Un **DVD** de una capa guarda unos…',o:['4,7 GB','700 MB','25 GB'],a:0,why:'700 MB es un CD; 25 GB, un Blu-ray de una capa.'},
-    {q:'Para grabar vídeo en una cámara, la tarjeta SD debe ser al menos…',o:['U3 o V30 (30 MB/s mínimos)','Class 4','SDHC de 4 GB'],a:0},
+    {q:'Para grabar vídeo en una cámara, la tarjeta SD debe ser al menos…',o:['U3 o V30','Class 4','SDHC de 4 GB'],a:0,why:'Garantizan 30 MB/s de escritura como mínimo.'},
     {q:'¿Qué haces antes de desconectar una memoria USB?',o:['Expulsarla desde el sistema','Nada, se puede quitar cuando quieras','Apagar el equipo siempre'],a:0,why:'Si se quita mientras se escribe, el archivo o el soporte pueden dañarse.'},
-    {q:'¿Qué **no** debes hacer nunca con un disco duro (HDD)?',o:['Moverlo o golpearlo mientras funciona','Conectarlo por SATA','Guardarlo en su bolsa antiestática'],a:0}]})}
+    {q:'¿Qué **no** debes hacer nunca con un disco duro (HDD)?',o:['Moverlo mientras funciona','Guardarlo en su bolsa antiestática','Conectarlo por SATA'],a:0,why:'Ni moverlo ni golpearlo.'}]})}
 ]);
 })();
 
@@ -676,18 +677,18 @@ acts(document.getElementById('r-adapt'),[
       {t:'Casa con fibra óptica que llega a la pared',b:'wan',why:'la ONT (a menudo dentro del router) convierte la luz en señal eléctrica.'},{t:'Casa rural sin fibra ni ADSL',b:'wan',why:'router 4G/5G con tarjeta SIM.'},
       {t:'Retransmitir la partida de una consola',b:'otra',why:'capturadora de vídeo.'},{t:'Controlar una báscula antigua con puerto serie',b:'otra',why:'tarjeta de puertos serie (RS-232).'},{t:'Instalar otro SSD NVMe en una placa sin ranuras M.2 libres',b:'otra',why:'adaptador PCIe a M.2.'}]})},
   {label:'Test',render:el=>quiz(el,{questions:[
-    {q:'¿Qué hace el **adaptador gráfico**?',o:['Calcula la imagen y la envía al monitor','Solo muestra la imagen','Guarda los archivos de imagen'],a:0,why:'El monitor solo muestra lo que le llega.'},
-    {q:'Instalas una gráfica dedicada y conectas el monitor al **panel trasero de la placa**. ¿Qué pasará probablemente?',o:['No habrá imagen o usará la integrada: el cable va a la tarjeta','Irá más rápido','Funcionará igual'],a:0},
+    {q:'¿Qué hace el **adaptador gráfico**?',o:['Calcula la imagen y la envía','Muestra la imagen en la pantalla','Guarda los archivos de imagen'],a:0,why:'El monitor solo muestra lo que le llega.'},
+    {q:'Instalas una gráfica dedicada y conectas el monitor al **panel trasero de la placa**. ¿Qué pasará probablemente?',o:['No se verá nada o usará la integrada','Se verá igual, con la gráfica dedicada','Se verá mejor, con las dos a la vez'],a:0,why:'El cable del monitor va a la tarjeta gráfica.'},
     {q:'¿Cuántos vatios da como máximo la **ranura PCIe x16**?',o:['75 W','150 W','600 W'],a:0},
-    {q:'Una gráfica con **dos conectores de 8 pines** puede recibir como máximo…',o:['375 W (75 + 150 + 150)','300 W','150 W'],a:0},
-    {q:'¿Qué es la **VRAM**?',o:['La memoria propia de la tarjeta gráfica','La memoria RAM del sistema','Un tipo de monitor'],a:0},
-    {q:'Un monitor de **144 Hz** se ve a 60 Hz. ¿Qué compruebas?',o:['El cable y la salida usados, y la frecuencia elegida en Pantalla avanzada','La capacidad del disco','El tipo de panel'],a:0},
-    {q:'¿Qué panel destaca por su **buen color**?',o:['IPS','TN','Ninguno'],a:0,why:'VA destaca por el contraste; TN, por rapidez y precio; OLED, por el negro perfecto.'},
-    {q:'Un monitor de **27″** tiene una diagonal de unos…',o:['68,6 cm','27 cm','54 cm'],a:0,why:'27 × 2,54 = 68,58 cm.'},
+    {q:'Una gráfica con **dos conectores de 8 pines** puede recibir como máximo…',o:['375 W','300 W','450 W'],a:0,why:'75 W de la ranura + 150 + 150.'},
+    {q:'¿Qué es la **VRAM**?',o:['La memoria propia de la gráfica','La RAM del sistema que usa Windows','La memoria interna del monitor'],a:0},
+    {q:'Un monitor de **144 Hz** se ve a 60 Hz. ¿Qué compruebas?',o:['El cable, la salida y los Hz de Windows','La temperatura y la memoria de la gráfica','El tipo de panel y el brillo del monitor'],a:0,why:'Los Hz se eligen en Pantalla avanzada.'},
+    {q:'¿Qué panel destaca por su **buen color**?',o:['IPS','TN','VA'],a:0,why:'VA destaca por el contraste; TN, por rapidez y precio; OLED, por el negro perfecto.'},
+    {q:'Un monitor de **27″** tiene una diagonal de unos…',o:['68,6 cm','54,0 cm','27,0 cm'],a:0,why:'27 × 2,54 = 68,58 cm.'},
     {q:'Tarjeta de red de **2,5 Gb/s**, cable Cat 6A y switch de **1 Gb/s**. Velocidad:',o:['1 Gb/s','2,5 Gb/s','3,5 Gb/s'],a:0,why:'Manda el eslabón más débil.'},
     {q:'¿Qué norma es **Wi‑Fi 6**?',o:['802.11ax','802.11ac','802.11be'],a:0,why:'Wi‑Fi 5 es 802.11ac y Wi‑Fi 7, 802.11be.'},
-    {q:'¿Qué significa **módem**?',o:['Modulador-demodulador: traduce la señal del equipo a la de la línea y al revés','Monitor de red','Memoria del router'],a:0},
-    {q:'Antes de sacar una gráfica de su ranura…',o:['Desenchufar, quitar cables y tornillo y abrir la pestaña de la ranura','Tirar fuerte hacia arriba','Solo apagar desde Windows'],a:0,why:'Con la pestaña cerrada se puede arrancar la ranura.'}]})}
+    {q:'¿Qué significa **módem**?',o:['Modulador-demodulador','Monitor de red','Modo de emisión de datos móviles'],a:0,why:'Traduce la señal del equipo a la de la línea y al revés.'},
+    {q:'Antes de sacar una gráfica de su ranura…',o:['Desenchufar, soltarla y abrir la pestaña','Apagar desde Windows y tirar hacia arriba','Desenchufar y moverla hasta que se suelte'],a:0,why:'Soltarla es quitar sus cables y el tornillo. Con la pestaña cerrada se puede arrancar la ranura.'}]})}
 ]);
 })();
 
@@ -781,14 +782,14 @@ acts(document.getElementById('r-inv'),[
     items:[{t:'Viene en su caja con manual y accesorios',b:'r'},{t:'Procesador en una bandeja de plástico, sin disipador',b:'o'},{t:'Garantía del fabricante, normalmente de 3 años en procesadores',b:'r'},{t:'Pensado para fabricantes que montan equipos en serie',b:'o'},
       {t:'Licencia de Windows que se puede pasar a otro equipo',b:'r'},{t:'Licencia de Windows preinstalada, unida al primer equipo',b:'o'},{t:'Algo más barato',b:'o'},{t:'Recomendable para quien monta un solo equipo',b:'r'}]})},
   {label:'Garantía',render:el=>quiz(el,{intro:'Compras como **consumidor** en España salvo que se diga lo contrario.',questions:[
-    {q:'Un SSD nuevo comprado hace **2 años y medio** deja de funcionar sin golpes ni mal uso. ¿Tiene garantía?',o:['Sí: la garantía legal de un producto nuevo es de 3 años; se reclama al vendedor','No: la garantía son 2 años','Solo si el fabricante quiere'],a:0},
-    {q:'Una fuente con **10 años de garantía del fabricante** falla a los 5 años. ¿A quién se reclama?',o:['Al fabricante, por su garantía comercial','Al vendedor, por la garantía legal','A nadie'],a:0,why:'La garantía legal (3 años) ya pasó, pero la comercial sigue vigente.'},
+    {q:'Un SSD nuevo comprado hace **2 años y medio** deja de funcionar sin golpes ni mal uso. ¿Tiene garantía?',o:['Sí, la legal es de 3 años: al vendedor','No, la garantía legal es de solo 2 años','Sí, pero solo si el fabricante quiere'],a:0,why:'La garantía legal de un producto nuevo es de 3 años y se reclama al vendedor.'},
+    {q:'Una fuente con **10 años de garantía del fabricante** falla a los 5 años. ¿A quién se reclama?',o:['Al fabricante, por su garantía comercial','Al vendedor, porque la garantía legal son 5 años','A nadie, porque la garantía legal ya pasó'],a:0,why:'La garantía legal (3 años) ya pasó, pero la comercial sigue vigente.'},
     {q:'Compras un portátil de **segunda mano** y pactáis por escrito la garantía mínima. ¿De cuánto es como poco?',o:['1 año','3 años','6 meses'],a:0},
     {q:'¿Quién responde de la **garantía legal**?',o:['El vendedor','El fabricante','El transportista'],a:0},
-    {q:'Para reclamar una avería, lo imprescindible es…',o:['La factura o el ticket y el número de serie','Solo la caja original','El manual'],a:0},
-    {q:'El fabricante te da un número de **RMA**. ¿Qué es?',o:['La autorización para enviarle la pieza a reparar o cambiar','El número de serie','El código de la factura'],a:0},
+    {q:'Para reclamar una avería, lo imprescindible es…',o:['La factura y el número de serie','La caja original con todos sus plásticos','El manual'],a:0,why:'También vale el ticket.'},
+    {q:'El fabricante te da un número de **RMA**. ¿Qué es?',o:['La autorización para enviar la pieza','El número de serie de la pieza averiada','El código de la factura'],a:0,why:'Se envía para repararla o cambiarla.'},
     {q:'¿Qué **anula** con más seguridad la garantía de una fuente de alimentación?',o:['Abrirla','Usarla muchas horas','Cambiar los cables modulares por los suyos'],a:0,why:'Además, abrir una fuente es peligroso: sus condensadores guardan carga.'},
-    {q:'Una **empresa** compra 20 equipos. ¿Qué conviene anotar en el inventario?',o:['La fecha de fin de garantía de cada equipo','Solo el precio','Nada: la garantía es automática'],a:0,why:'En compras de empresa manda el contrato y la garantía del fabricante.'}]})},
+    {q:'Una **empresa** compra 20 equipos. ¿Qué conviene anotar en el inventario?',o:['Cuándo acaba la garantía de cada equipo','Solo el precio total que pagó la empresa','Nada, porque la garantía es automática'],a:0,why:'En compras de empresa manda el contrato y la garantía del fabricante.'}]})},
   {label:'Ficha de inventario',render:invLab}
 ]);
 })();

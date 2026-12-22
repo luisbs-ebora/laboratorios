@@ -413,16 +413,16 @@ acts(document.getElementById('r-espacios'),[
       {t:'Edificio en obras: cables ocultos dentro de la pared',b:'tubo'},{t:'Bajada desde el techo hasta una toma, sin que se vea',b:'tubo'},
       {t:'Sala de servidores con cables por debajo de los armarios',b:'suelo'},{t:'Oficina grande con puestos en mitad de la sala',b:'suelo'}]})},
   {label:'Test',render:el=>quiz(el,{questions:[
-    {q:'En cableado estructurado, ¿adónde va el cable fijo que sale de una toma de la pared?',o:['A un panel de parcheo del armario','Directamente al switch','Al router'],a:0},
+    {q:'En cableado estructurado, ¿adónde va el cable fijo que sale de una toma de la pared?',o:['A un panel de parcheo del armario','A un puerto del switch, directamente','Al router de Internet'],a:0},
     {q:'¿Qué une el panel de parcheo con el switch?',o:['Un latiguillo','El cable fijo de la toma','Un cable coaxial'],a:0},
-    {q:'¿Cuánto mide **1 U**?',o:['44,45 mm de alto','19 pulgadas','1 cm'],a:0,why:'19″ es el ancho del frontal de los equipos.'},
-    {q:'¿Qué va **abajo del todo** en un armario?',o:['El SAI y lo más pesado','El panel de parcheo','El switch'],a:0,why:'Así el armario no vuelca.'},
-    {q:'¿Para qué sirve el **pasahilos**?',o:['Ordenar los latiguillos entre el panel y el switch','Alimentar los equipos','Refrigerar el armario'],a:0},
-    {q:'¿Cómo se conecta el cable fijo **por detrás** del panel de parcheo?',o:['A presión en regletas de contactos (IDC) con una insertadora','Con un conector RJ45 macho','Con cinta aislante'],a:0},
-    {q:'¿Qué **no** debe estar en un cuarto de comunicaciones?',o:['Tuberías de agua y material de limpieza','Un SAI','Una toma de tierra'],a:0},
-    {q:'¿Por qué se separan los cables de red de los eléctricos?',o:['La corriente induce interferencias en los de datos','Por estética','Porque los eléctricos son más gruesos'],a:0},
-    {q:'¿Por qué no se llena una canalización del todo?',o:['Para dejar espacio a futuras ampliaciones','Porque se rompe','Para que se vea mejor'],a:0},
-    {q:'¿Qué escalera se usa para trabajar en el falso techo?',o:['De tijera, abierta del todo y sujeta por un compañero','Una silla','Cualquiera, apoyada en la pared'],a:0},
+    {q:'¿Cuánto mide **1 U**?',o:['44,45 mm de alto','482,6 mm de ancho','19 pulgadas de alto'],a:0,why:'19″ es el ancho del frontal de los equipos.'},
+    {q:'¿Qué va **abajo del todo** en un armario?',o:['El SAI y lo más pesado','El panel de parcheo y sus cables','El switch'],a:0,why:'Así el armario no vuelca.'},
+    {q:'¿Para qué sirve el **pasahilos**?',o:['Ordenar los latiguillos del armario','Repartir la corriente a los equipos','Refrigerar los equipos del armario'],a:0,why:'Va entre el panel de parcheo y el switch.'},
+    {q:'¿Cómo se conecta el cable fijo **por detrás** del panel de parcheo?',o:['A presión, con una insertadora','Con un conector RJ45 macho','Con tornillos, un hilo en cada borne'],a:0,why:'Los hilos entran en regletas de contactos (IDC).'},
+    {q:'¿Qué **no** debe estar en un cuarto de comunicaciones?',o:['Tuberías de agua','Un SAI con sus baterías','Una regleta'],a:0,why:'Tampoco se guarda ahí material de limpieza.'},
+    {q:'¿Por qué se separan los cables de red de los eléctricos?',o:['La corriente mete ruido en los datos','Los datos pueden provocar un cortocircuito','Los cables eléctricos pesan más'],a:0,why:'La corriente induce interferencias en los cables de datos.'},
+    {q:'¿Por qué no se llena una canalización del todo?',o:['Para poder añadir cables más adelante','Para que los cables no se vean desde fuera','Para que el cable mida menos metros'],a:0},
+    {q:'¿Qué escalera se usa para trabajar en el falso techo?',o:['De tijera, abierta del todo','Recta, apoyada en el falso techo','Una silla firme'],a:0,why:'Y sujeta por un compañero.'},
     {q:'El puerto 12 del panel de parcheo corresponde a…',o:['La toma 12 de la pared','El puerto 12 del switch siempre','El puesto del profesor'],a:0,why:'El latiguillo decide a qué puerto del switch va.'}]})}
 ]);
 })();
@@ -455,18 +455,18 @@ acts(document.getElementById('r-guiados'),[
     items:[{t:'Los 20 puestos de un aula',b:'utp'},{t:'Latiguillo del PC a la toma de la pared',b:'utp'},{t:'Un taller con máquinas de soldar junto al cable',b:'stp'},{t:'Cable al lado de los motores de una fábrica',b:'stp'},
       {t:'Unir dos armarios de la misma planta a 10 Gbps',b:'mm'},{t:'Unir dos edificios separados 5 km',b:'sm'},{t:'La fibra que el operador lleva hasta tu casa (FTTH)',b:'sm'},{t:'La antena de televisión del salón',b:'co'}]})},
   {label:'Test',render:el=>quiz(el,{questions:[
-    {q:'¿Por qué van **trenzados** los hilos de un par?',o:['Para anular el ruido eléctrico','Para que el cable sea más bonito','Para que pese menos'],a:0},
+    {q:'¿Por qué van **trenzados** los hilos de un par?',o:['Para anular el ruido eléctrico','Para que el hilo lleve más corriente','Para que el cable pese menos'],a:0},
     {q:'¿Cuál es la distancia máxima de un enlace de par trenzado?',o:['100 m','500 m','10 km'],a:0,why:'90 m de cable fijo + 10 m de latiguillos.'},
     {q:'¿Qué significa **U/UTP**?',o:['Sin apantallar','Malla general','Lámina en cada par'],a:0},
-    {q:'¿Qué significa **S/FTP**?',o:['Malla general y lámina en cada par','Sin protección','Solo lámina general'],a:0},
+    {q:'¿Qué significa **S/FTP**?',o:['Malla general y lámina en cada par','Lámina general y pares sin pantalla','Sin malla y con lámina en cada par'],a:0,why:'Antes de la barra, la pantalla general (S = malla); después, la de cada par (F = lámina).'},
     {q:'¿Qué categoría permite **10 Gbps a 100 m**?',o:['Cat 6A','Cat 5e','Cat 6'],a:0,why:'Cat 6 llega a 10 Gbps solo hasta unos 55 m.'},
-    {q:'¿Qué cable se usa para los **latiguillos**?',o:['Flexible','Rígido','Coaxial'],a:0},
+    {q:'¿Qué cable se usa para los **latiguillos**?',o:['Flexible','Rígido, el de la pared','Coaxial'],a:0},
     {q:'¿Qué lleva la fibra óptica?',o:['Luz','Electricidad','Ondas de radio'],a:0},
     {q:'Una fibra con cubierta **amarilla** es…',o:['Monomodo','Multimodo','Coaxial'],a:0},
-    {q:'¿Qué fibra se usa para **kilómetros**?',o:['Monomodo','Multimodo OM1','Ninguna'],a:0},
-    {q:'¿Qué **no** debes hacer nunca con una fibra?',o:['Mirar su extremo','Etiquetarla','Medirla'],a:0},
-    {q:'¿Dónde se usa hoy el **coaxial**?',o:['En la antena de televisión','En los puestos de un aula','Entre armarios'],a:0},
-    {q:'¿Qué significa **LSZH**?',o:['Poco humo y sin halógenos','Cable de larga distancia','Cable sin cobre'],a:0}]})}
+    {q:'¿Qué fibra se usa para **kilómetros**?',o:['Monomodo','Multimodo OM1','Multimodo OM3'],a:0},
+    {q:'¿Qué **no** debes hacer nunca con una fibra?',o:['Mirar su extremo','Etiquetar sus extremos','Limpiar el conector'],a:0,why:'La luz del láser no se ve y puede dañar la vista.'},
+    {q:'¿Dónde se usa hoy el **coaxial**?',o:['En la antena de televisión','En los puestos de un aula','Entre los armarios de un edificio'],a:0},
+    {q:'¿Qué significa **LSZH**?',o:['Poco humo y sin halógenos','Cable de larga distancia y alta velocidad','Cable sin cobre'],a:0}]})}
 ]);
 })();
 
@@ -506,15 +506,15 @@ acts(document.getElementById('r-noguiados'),[
     buckets:[{id:'a',name:'2,4 GHz',sub:'más alcance'},{id:'b',name:'5 GHz',sub:'más velocidad'}],
     items:[{t:'Ver una película en 4K junto al router',b:'b'},{t:'Mirar el correo al fondo del piso, con tres paredes en medio',b:'a'},{t:'Una bombilla inteligente en el jardín',b:'a'},{t:'Descargar un juego enorme en la misma habitación',b:'b'},{t:'Un sensor en el garaje, dos plantas por debajo',b:'a'},{t:'Videollamada en el salón, donde está el router',b:'b'}]})},
   {label:'Test',render:el=>quiz(el,{questions:[
-    {q:'¿Por dónde viaja la señal en un medio **no guiado**?',o:['Por el aire, como ondas electromagnéticas','Por un cable de cobre','Por una fibra'],a:0},
-    {q:'A **más frecuencia**…',o:['Más datos pero menos alcance','Más alcance y menos datos','Nada cambia'],a:0},
-    {q:'¿Cuál es la norma del Wi-Fi?',o:['IEEE 802.11','IEEE 802.3','TIA-568'],a:0,why:'802.3 es Ethernet (cable).'},
+    {q:'¿Por dónde viaja la señal en un medio **no guiado**?',o:['Por el aire, como ondas','Por un hilo de cobre trenzado','Por una fibra, como luz'],a:0,why:'Son ondas electromagnéticas.'},
+    {q:'A **más frecuencia**…',o:['Más datos y menos alcance','Menos datos y más alcance','Más datos y más alcance'],a:0},
+    {q:'¿Cuál es la norma del Wi-Fi?',o:['IEEE 802.11','IEEE 802.3','IEEE 802.15.1'],a:0,why:'802.3 es Ethernet (cable) y 802.15.1, Bluetooth.'},
     {q:'¿Qué generación es **802.11ax**?',o:['Wi-Fi 6','Wi-Fi 4','Wi-Fi 5'],a:0},
     {q:'En 2,4 GHz, ¿qué canales no se solapan?',o:['1, 6 y 11','1, 2 y 3','5, 10 y 13'],a:0},
     {q:'Tu red Wi-Fi está en el **canal 6** de 2,4 GHz. ¿Qué vecino te molesta **más**?',o:['Uno en el canal 4','Uno en el canal 6','Uno en el canal 11'],a:0,why:'En el mismo canal las dos redes se escuchan y se turnan. En canales solapados (6 y 4) no se entienden: para cada una, la otra es solo ruido. El 11 no se solapa con el 6.'},
-    {q:'¿Qué cifrado debe usar hoy una red Wi-Fi?',o:['WPA2 o WPA3','WEP','Ninguno'],a:0,why:'WEP se rompe en minutos y WPA está obsoleto.'},
-    {q:'¿Qué necesitan las **microondas** terrestres?',o:['Visión directa entre antenas','Un cable','Estar a menos de 10 m'],a:0},
-    {q:'¿Qué ventaja de seguridad tienen los **infrarrojos**?',o:['No atraviesan paredes','Van cifrados siempre','Llegan muy lejos'],a:0},
+    {q:'¿Qué cifrado debe usar hoy una red Wi-Fi?',o:['WPA2 o WPA3','WPA, que es más moderno','WEP con una clave larga'],a:0,why:'WEP se rompe en minutos y WPA está obsoleto.'},
+    {q:'¿Qué necesitan las **microondas** terrestres?',o:['Visión directa entre antenas','Un cable de tierra entre las antenas','Estar a menos de 10 metros'],a:0},
+    {q:'¿Qué ventaja de seguridad tienen los **infrarrojos**?',o:['No atraviesan las paredes','Van siempre cifrados con WPA3','Llegan más lejos que el Wi-Fi'],a:0},
     {q:'¿En qué banda funciona **Bluetooth**?',o:['2,4 GHz','5 GHz','Infrarrojos'],a:0},
     {q:'Una red de dispositivos alrededor de una persona (reloj, auriculares) es una…',o:['PAN','WAN','MAN'],a:0},
     {q:'¿Qué inconveniente tiene el **satélite**?',o:['Más retardo','No llega a zonas aisladas','Necesita cable'],a:0}]})}
@@ -562,17 +562,17 @@ acts(document.getElementById('r-conect'),[
     buckets:[{id:'cr',name:'Crimpadora'},{id:'in',name:'Insertadora'},{id:'te',name:'Tester'},{id:'to',name:'Generador de tonos'},{id:'fu',name:'Fusionadora'}],
     items:[{t:'Poner un RJ45 en un latiguillo',b:'cr'},{t:'Conectar el cable fijo detrás del panel de parcheo',b:'in'},{t:'Conectar el cable en el keystone de una toma',b:'in'},{t:'Ver si los 8 hilos llegan bien',b:'te'},{t:'Encontrar qué cable del falso techo va a la toma 14',b:'to'},{t:'Empalmar dos fibras',b:'fu'}]})},
   {label:'Test',render:el=>quiz(el,{questions:[
-    {q:'¿Cuál es el pin 1 en **T568B**?',o:['Blanco-naranja','Blanco-verde','Azul'],a:0},
-    {q:'¿Qué pares cambian entre T568A y T568B?',o:['Naranja y verde','Azul y marrón','Todos'],a:0},
-    {q:'Un cable **directo** tiene…',o:['La misma norma en los dos extremos','Una norma en cada extremo','Solo 4 hilos'],a:0},
+    {q:'¿Cuál es el pin 1 en **T568B**?',o:['Blanco-naranja','Naranja (liso)','Blanco-verde'],a:0,why:'El blanco-verde es el pin 1 de T568A.'},
+    {q:'¿Qué pares cambian entre T568A y T568B?',o:['Naranja y verde','Naranja y marrón','Azul y marrón'],a:0},
+    {q:'Un cable **directo** tiene…',o:['La misma norma en los dos extremos','Una norma distinta en cada extremo','Solo cuatro hilos conectados'],a:0},
     {q:'¿Por qué hoy casi no se usan cables cruzados?',o:['Por el Auto MDI-X','Porque son más caros','Porque están prohibidos'],a:0},
     {q:'¿Qué conector de fibra es el más común hoy?',o:['LC','ST','BNC'],a:0},
-    {q:'¿Qué antena emite en **todas** las direcciones?',o:['Omnidireccional','Direccional','Sectorial'],a:0},
+    {q:'¿Qué antena emite en **todas** las direcciones?',o:['Omnidireccional','Direccional de panel','Parabólica'],a:0},
     {q:'¿En qué se mide la ganancia de una antena?',o:['dBi','MHz','Ω'],a:0},
     {q:'¿Qué herramienta comprueba si un enlace **cumple su categoría**?',o:['Certificador','Tester básico','Crimpadora'],a:0},
-    {q:'En el tester falta una luz. ¿Qué pasa?',o:['Un hilo abierto','Un cable cruzado','Todo bien'],a:0},
-    {q:'¿Cuánto hilo se deja al cortar antes de crimpar?',o:['Unos 12-13 mm','5 cm','2 mm'],a:0},
-    {q:'¿Qué se hace con los restos de fibra al cortarla?',o:['Recogerlos en un recipiente','Tirarlos al suelo','Soplarlos'],a:0}]})}
+    {q:'En el tester falta una luz. ¿Qué pasa?',o:['Un hilo abierto','Un cable cruzado','Un par dividido'],a:0},
+    {q:'¿Cuánto hilo se deja al cortar antes de crimpar?',o:['Unos 12-13 mm','Unos 30-35 mm','Unos 2-3 mm'],a:0},
+    {q:'¿Qué se hace con los restos de fibra al cortarla?',o:['Recogerlos en un recipiente','Barrerlos y tirarlos a la papelera','Apartarlos de la mesa soplando'],a:0,why:'Son astillas de vidrio: el recipiente se cierra.'}]})}
 ]);
 })();
 

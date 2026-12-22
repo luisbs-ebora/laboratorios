@@ -394,25 +394,25 @@ acts(document.getElementById('r-marcas'),[
       {t:'Es el estándar actual de las páginas web',b:'h'},{t:'Si olvidas cerrar una etiqueta, el navegador lo intenta arreglar',b:'h'},{t:'Su primera línea es <!DOCTYPE html>',b:'h'},
       {t:'Es HTML escrito con las reglas estrictas de XML',b:'xh'},{t:'Los saltos de línea se escriben <br />',b:'xh'},{t:'Los libros EPUB guardan sus páginas así',b:'xh'}]})},
   {label:'¿Bien formado?',render:el=>quiz(el,{intro:'¿Cumple las reglas de **XML**? Si no, ¿qué regla incumple?',questions:[
-    {q:'<nombre>Ana</Nombre>',o:['No: distingue mayúsculas y minúsculas','Sí, está bien','No: falta el atributo'],a:0},
-    {q:'<nota valor=8>Notable</nota>',o:['No: el valor del atributo va entre comillas','Sí, está bien','No: falta cerrar'],a:0},
-    {q:'<p><b>hola</b></p>',o:['Sí, está bien','No: está mal anidado','No: falta un atributo'],a:0},
-    {q:'<p><i>hola</p></i>',o:['No: está mal anidado','Sí, está bien','No: las etiquetas van en mayúsculas'],a:0,why:'La i se abrió dentro de la p: tiene que cerrarse antes.'},
-    {q:'<br />',o:['Sí: es un elemento vacío cerrado','No: falta </br>','No: br no existe'],a:0},
-    {q:'<alumno>Ana</alumno><alumno>Luis</alumno>   (el documento entero)',o:['No: hay dos elementos raíz','Sí, está bien','No: faltan comillas'],a:0,why:'Haría falta algo como <clase> que los contenga a los dos.'},
-    {q:'<curso>1 SMR',o:['No: la etiqueta no se cierra','Sí, está bien','No: está mal anidado'],a:0}]})},
+    {q:'<nombre>Ana</Nombre>',o:['No: Nombre y nombre no son iguales','Sí: todas las etiquetas están cerradas','No: falta el atributo'],a:0,why:'XML distingue mayúsculas y minúsculas.'},
+    {q:'<nota valor=8>Notable</nota>',o:['No: faltan las comillas del 8','Sí: el 8 es un número y no las lleva','No: falta cerrar la etiqueta'],a:0,why:'El valor de un atributo siempre va entre comillas.'},
+    {q:'<p><b>hola</b></p>',o:['Sí: se cierra antes la de dentro','No: la b tiene que cerrarse la última','No: falta un atributo'],a:0},
+    {q:'<p><i>hola</p></i>',o:['No: está mal anidado','Sí: las dos están cerradas','No: las etiquetas van en mayúsculas'],a:0,why:'La i se abrió dentro de la p: tiene que cerrarse antes.'},
+    {q:'<br />',o:['Sí: se cierra a sí mismo','No: le falta el </br> del final','No: br no existe'],a:0,why:'Es un elemento vacío: no lleva nada dentro.'},
+    {q:'<alumno>Ana</alumno><alumno>Luis</alumno>   (el documento entero)',o:['No: hay dos elementos raíz','Sí: cada etiqueta está cerrada','No: faltan las comillas'],a:0,why:'Haría falta algo como <clase> que los contenga a los dos.'},
+    {q:'<curso>1 SMR',o:['No: la etiqueta no se cierra','Sí: solo lleva texto, no hace falta','No: está mal anidado'],a:0}]})},
   {label:'Test',render:el=>quiz(el,{questions:[
-    {q:'¿Qué es un lenguaje de marcas?',o:['Texto con etiquetas que dicen qué es cada parte','Un lenguaje de programación','Un programa para dibujar'],a:0},
-    {q:'¿Es HTML un lenguaje de programación?',o:['No: solo describe información, no calcula ni decide','Sí','Solo HTML5'],a:0},
-    {q:'¿Qué lenguaje permite **inventar** las etiquetas?',o:['XML','HTML5','Ninguno'],a:0},
-    {q:'¿Qué es **XHTML**?',o:['HTML escrito con las reglas de XML','Una versión de XML para dibujar','El HTML del año 2025'],a:0},
-    {q:'¿Cuál es la **primera línea** de una página HTML5?',o:['<!DOCTYPE html>','<html>','<head>'],a:0},
+    {q:'¿Qué es un lenguaje de marcas?',o:['Texto con etiquetas que lo describen','Un lenguaje para programar aplicaciones','Un programa para dibujar páginas'],a:0,why:'Las etiquetas dicen qué es cada parte.'},
+    {q:'¿Es HTML un lenguaje de programación?',o:['No: describe, pero no calcula ni decide','Sí: lleva órdenes que ejecuta el navegador','Solo HTML5, el anterior no lo era'],a:0},
+    {q:'¿Qué lenguaje permite **inventar** las etiquetas?',o:['XML','HTML5','XHTML'],a:0},
+    {q:'¿Qué es **XHTML**?',o:['HTML escrito con las reglas de XML','XML escrito con las reglas de HTML','La versión de HTML que sustituye a HTML5'],a:0},
+    {q:'¿Cuál es la **primera línea** de una página HTML5?',o:['<!DOCTYPE html>','<html lang="es">','<head>'],a:0},
     {q:'¿Dónde va el **title**?',o:['Dentro del head','Dentro del body','Fuera del html'],a:0},
     {q:'¿Qué se ve en la página?',o:['Lo que está dentro del body','Lo que está dentro del head','El DOCTYPE'],a:0},
-    {q:'¿Para qué sirve **<meta charset="UTF-8">**?',o:['Para que salgan bien las tildes y la ñ','Para poner el título','Para adaptarse al móvil'],a:0},
+    {q:'¿Para qué sirve **<meta charset="UTF-8">**?',o:['Para que salgan bien las tildes','Para que la página esté en español','Para que se adapte al móvil'],a:0,why:'Y también la ñ. El idioma se indica con lang.'},
     {q:'En **<a href="https://www.boe.es">Ir al BOE</a>**, ¿qué es **href**?',o:['Un atributo','El contenido','La etiqueta de cierre'],a:0},
-    {q:'¿Qué hace **lang="es"**?',o:['Indica que la página está en español','Traduce la página','Cambia el teclado'],a:0},
-    {q:'Abres tu página y ves las etiquetas escritas en pantalla. ¿Qué ha pasado?',o:['El fichero no se guardó como .html (por ejemplo, es .txt)','Falta el body','Es normal'],a:0}]})}
+    {q:'¿Qué hace **lang="es"**?',o:['Indica que la página está en español','Traduce la página al español al abrirla','Pone el teclado en español'],a:0},
+    {q:'Abres tu página y ves las etiquetas escritas en pantalla. ¿Qué ha pasado?',o:['El fichero no se guardó como .html','Falta la etiqueta body en el documento','Falta el DOCTYPE en la primera línea'],a:0,why:'Por ejemplo, se guardó como .txt.'}]})}
 ]);
 })();
 
@@ -445,21 +445,21 @@ acts(document.getElementById('r-etiquetas'),[
   {label:'Rutas',render:el=>quiz(el,{intro:'Tu sitio está en la carpeta **web-t2**. Dentro tienes **index.html**, **ficha.html** y la carpeta **img** con **logo.png**. Estás editando **index.html**.',questions:[
     {q:'¿Qué href enlaza con ficha.html?',o:['ficha.html','C:\\Users\\alumno\\web-t2\\ficha.html','web-t2/ficha'],a:0},
     {q:'¿Qué src muestra el logo?',o:['img/logo.png','logo.png','img\\Logo.PNG'],a:0,why:'Está dentro de la carpeta img. Y en un servidor, Logo.PNG ≠ logo.png.'},
-    {q:'¿Cuál es un enlace **absoluto**?',o:['https://www.boe.es','ficha.html','#horario'],a:0},
+    {q:'¿Cuál es un enlace **absoluto**?',o:['https://www.boe.es','paginas/ficha.html#horario','ficha.html'],a:0},
     {q:'¿Qué href lleva al elemento con id="horario" de la misma página?',o:['#horario','horario.html','id=horario'],a:0},
     {q:'¿Por qué no se usan rutas como C:\\Users\\…?',o:['En el servidor esa ruta no existe','Porque son muy largas','Porque el navegador no sabe leer la letra C'],a:0}]})},
   {label:'Test',render:el=>quiz(el,{questions:[
     {q:'¿Cuántos **h1** debe tener una página?',o:['Uno','Seis','Los que quieras'],a:0},
-    {q:'¿Qué etiqueta marca un texto **importante**?',o:['strong','b','i'],a:0},
+    {q:'¿Qué etiqueta marca un texto **importante**?',o:['strong','header','b'],a:0},
     {q:'¿Qué hace **br**?',o:['Un salto de línea','Una línea horizontal','Un párrafo'],a:0},
     {q:'Una lista **ordenada** se escribe con…',o:['ol','ul','dl'],a:0},
-    {q:'¿Qué atributo indica adónde lleva un enlace?',o:['href','src','alt'],a:0},
-    {q:'¿Qué hace **target="_blank"**?',o:['Abre el enlace en una pestaña nueva','Pone el enlace en blanco','Lo desactiva'],a:0},
-    {q:'¿Para qué sirve el **alt** de una imagen?',o:['Describirla para quien no la ve y si no carga','Ponerle un borde','Cambiar su tamaño'],a:0},
+    {q:'¿Qué atributo indica adónde lleva un enlace?',o:['href','src','target'],a:0},
+    {q:'¿Qué hace **target="_blank"**?',o:['Abre el enlace en una pestaña nueva','Abre una página en blanco, sin contenido','Desactiva el enlace'],a:0},
+    {q:'¿Para qué sirve el **alt** de una imagen?',o:['Describirla para quien no la ve','Mostrar un texto al pasar el ratón','Cambiar su tamaño'],a:0,why:'También se lee si la imagen no carga.'},
     {q:'¿Qué formato es mejor para una **fotografía**?',o:['JPG','GIF','SVG'],a:0},
     {q:'¿Qué etiqueta es una **celda de cabecera**?',o:['th','td','tr'],a:0},
     {q:'¿Qué hace **colspan="2"**?',o:['La celda ocupa dos columnas','La tabla tiene dos columnas','Duplica la celda'],a:0},
-    {q:'¿Se deben usar tablas para colocar las partes de una página?',o:['No: las tablas son para datos; la colocación se hace con CSS','Sí, siempre','Solo en móviles'],a:0}]})}
+    {q:'¿Se deben usar tablas para colocar las partes de una página?',o:['No: eso se hace con CSS','Sí: es lo más fácil y funciona siempre','Solo en las páginas para móvil'],a:0,why:'Las tablas son para datos.'}]})}
 ]);
 })();
 
@@ -496,15 +496,15 @@ acts(document.getElementById('r-html5'),[
   {label:'Test',render:el=>quiz(el,{questions:[
     {q:'¿Qué atributo de **form** dice adónde se envían los datos?',o:['action','method','name'],a:0},
     {q:'¿Qué **method** usarías para enviar una contraseña?',o:['post','get','Cualquiera'],a:0},
-    {q:'¿Qué pasa si un campo no tiene **name**?',o:['Su dato no se envía','No se ve','Da error al abrir'],a:0},
-    {q:'Para que solo se pueda marcar **una** de varias opciones radio…',o:['Tienen que tener el mismo name','Tienen que tener el mismo id','Hay que poner required'],a:0},
-    {q:'¿Qué une un texto con su campo?',o:['label for="…" con el id del campo','placeholder','value'],a:0},
+    {q:'¿Qué pasa si un campo no tiene **name**?',o:['Su dato no se envía','El campo no se ve en la página','Da error al abrir la página'],a:0},
+    {q:'Para que solo se pueda marcar **una** de varias opciones radio…',o:['Tienen que tener el mismo name','Tienen que tener el mismo id','Tienen que estar dentro de un select'],a:0},
+    {q:'¿Qué une un texto con su campo?',o:['label con el id del campo en for','label con el name del campo en for','placeholder con el texto dentro'],a:0},
     {q:'¿Qué atributo muestra los botones de reproducir en un vídeo?',o:['controls','autoplay','loop'],a:0},
     {q:'¿Cómo se inserta un vídeo de YouTube?',o:['Con un iframe','Con img','Con video src="youtube.com"'],a:0},
     {q:'¿Qué etiqueta contiene el **contenido principal**?',o:['main','header','aside'],a:0},
-    {q:'¿Cómo se escribe un salto de línea en XHTML?',o:['<br />','<BR>','<br>'],a:0},
-    {q:'En XHTML, **checked** se escribe…',o:['checked="checked"','CHECKED','checked'],a:0},
-    {q:'¿Qué tienen en común HTML y XHTML?',o:['Usan las mismas etiquetas y atributos','Son igual de estrictos','Ninguno se usa hoy'],a:0}]})}
+    {q:'¿Cómo se escribe un salto de línea en XHTML?',o:['<br />','<break />','<br>'],a:0},
+    {q:'En XHTML, **checked** se escribe…',o:['checked="checked"','CHECKED="CHECKED"','checked'],a:0,why:'En XHTML todo atributo lleva valor y va en minúsculas.'},
+    {q:'¿Qué tienen en común HTML y XHTML?',o:['Usan las mismas etiquetas','Son igual de estrictos al escribir','Ninguno de los dos se usa hoy'],a:0}]})}
 ]);
 })();
 
@@ -552,15 +552,15 @@ acts(document.getElementById('r-validar'),[
     items:[{t:'Escribir el código de una página',b:'v'},{t:'Crear una lista de 5 li con Emmet',b:'v'},{t:'Ver el código de una web que ya está publicada',b:'f'},{t:'Saber por qué no se carga una imagen',b:'f'},
       {t:'Comprobar que la página cumple el estándar HTML',b:'w'},{t:'Encontrar etiquetas sin cerrar',b:'w'},{t:'Escuchar cómo «lee» tu página una persona ciega',b:'n'}]})},
   {label:'Test',render:el=>quiz(el,{questions:[
-    {q:'¿Qué significa **WYSIWYG**?',o:['Lo que ves es lo que obtienes','Un tipo de validador','Un formato de imagen'],a:0},
-    {q:'¿Qué tecla abre las herramientas del navegador?',o:['F12','F5','F1'],a:0},
+    {q:'¿Qué significa **WYSIWYG**?',o:['Lo que ves es lo que obtienes','Un tipo de validador de páginas web','Un formato de imagen'],a:0},
+    {q:'¿Qué tecla abre las herramientas del navegador?',o:['F12','F5','Ctrl + U'],a:0,why:'Ctrl + U solo enseña el código fuente.'},
     {q:'Cambias un texto con F12 y recargas. ¿Qué pasa?',o:['El cambio desaparece','Se guarda en el servidor','Se guarda en tu PC'],a:0},
     {q:'¿Dónde se valida el HTML?',o:['validator.w3.org','google.com','En el Explorador de archivos'],a:0},
-    {q:'¿Por qué validar si el navegador ya muestra la página?',o:['Cada navegador «arregla» los errores a su manera','Porque es obligatorio para publicar','No hace falta'],a:0},
+    {q:'¿Por qué validar si el navegador ya muestra la página?',o:['Cada navegador arregla los errores a su manera','Es obligatorio validarla para poder publicar la web','Así la página carga más rápido'],a:0},
     {q:'¿Cómo se llaman las pautas internacionales de accesibilidad?',o:['WCAG','HTML5','W3C-SEO'],a:0},
-    {q:'¿Qué nivel de WCAG se exige normalmente?',o:['AA','AAA','Ninguno'],a:0},
-    {q:'¿Qué norma obliga en España a las webs públicas?',o:['RD 1112/2018','RGPD','LOPD'],a:0},
-    {q:'¿Qué alt pondrías a una imagen solo decorativa?',o:['alt="" (vacío)','alt="imagen"','Ninguno'],a:0,why:'Así el lector de pantalla la salta.'},
+    {q:'¿Qué nivel de WCAG se exige normalmente?',o:['AA','AAA','A'],a:0},
+    {q:'¿Qué norma obliga en España a las webs públicas?',o:['RD 1112/2018','LO 3/2018','Reglamento RGPD'],a:0,why:'Las otras dos son de protección de datos.'},
+    {q:'¿Qué alt pondrías a una imagen solo decorativa?',o:['alt="" (vacío)','alt="imagen decorativa"','Ninguno: se quita el alt'],a:0,why:'Así el lector de pantalla la salta.'},
     {q:'¿Cómo se llama la página de inicio de un sitio?',o:['index.html','inicio.htm','home.txt'],a:0},
     {q:'¿Qué nombre de fichero es correcto?',o:['mi-horario.html','Mi Horario.html','mí_horário.html'],a:0}]})}
 ]);
