@@ -228,6 +228,20 @@ select,label.lbl{max-width:100%;min-width:0}
 .x-sec .t{flex:1;min-width:0;display:flex;flex-direction:column}.x-sec .t b{font-size:17px}.x-sec .t span{font-size:15.5px;overflow-wrap:anywhere}
 .x-sec .f{flex:none;display:flex;gap:6px}.x-sec .f button{all:unset;cursor:pointer;width:42px;height:42px;text-align:center;border:2px solid var(--line);border-radius:8px;box-sizing:border-box;line-height:38px}
 .x-sec .f button:disabled{opacity:.3;cursor:default}.x-sec .f button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.x-enc{margin:0 0 10px;font-size:17px}
+.x-disco{display:flex;gap:4px;min-height:92px;margin:6px 0 14px;overflow-x:auto}
+.x-p{flex:1 1 0;min-width:84px;box-sizing:border-box;border:2px solid var(--line);border-radius:8px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:var(--chip);font-size:14px;line-height:1.3}
+.x-p b{font-size:15px;overflow-wrap:anywhere}.x-p.pri,.x-p.log{border-color:var(--accent)}.x-p.log{background:var(--surface)}
+.x-p.hueco{border-style:dashed;background:transparent;font-weight:600}.x-p.sis{background:var(--surface);min-width:124px}
+.x-p.obj{border:3px solid var(--accent);box-shadow:0 0 0 2px var(--chip)}
+.x-p.ext{flex:2 1 0;min-width:190px;border-color:var(--good);background:var(--good-bg);justify-content:flex-start}.x-p.ext .dentro{display:flex;gap:4px;width:100%;margin-top:6px;flex-wrap:wrap}
+.x-nueva{display:flex;flex-wrap:wrap;gap:12px;align-items:end}.x-nueva .x-campo{flex:1 1 180px;max-width:280px}.x-nueva .btn{margin-bottom:12px}
+.x-fila{display:flex;gap:10px;align-items:center}.x-fila>b{flex:none;width:64px}.x-fila .x-disco{flex:1;min-width:0}
+.x-disco.alto{min-height:120px}button.x-p{font:inherit;font-size:14px;color:inherit;cursor:pointer;position:relative;overflow:hidden;padding-bottom:16px}
+button.x-p.sel{outline:3px solid var(--accent);outline-offset:-1px;background:var(--surface)}button.x-p:focus-visible{outline:4px solid var(--accent)}
+button.x-p .uso{position:absolute;left:0;bottom:0;height:9px;background:var(--accent)}
+.x-pan2{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.x-pan2 .btn{font-size:15px;padding:9px 12px}.x-pend{font:600 14px var(--f-mono);margin:10px 0}
+@media(max-width:640px){.x-fila{display:block}.x-p{min-width:72px}}
 </style></head><body>
 <div class="wrap">
 <header>
@@ -238,10 +252,15 @@ select,label.lbl{max-width:100%;min-width:0}
 </header>
 <nav class="tabs" role="tablist" aria-label="Sesiones">
   <button class="tab" role="tab" data-t="usb"><b>USB y arranque</b><span>Sesión 1 · Preinstalación, ISO y secuencia de arranque</span></button>
+  <button class="tab" role="tab" data-t="part"><b>Particiones</b><span>Sesión 2 · Crear, reducir, extender y mover</span></button>
 </nav>
 <section class="panel" id="p-usb" role="tabpanel" hidden>
   <h2>USB y arranque</h2>
   <div id="r-usb"></div>
+</section>
+<section class="panel" id="p-part" role="tabpanel" hidden>
+  <h2>Particiones</h2>
+  <div id="r-part"></div>
 </section>
 </div>
 <script>
@@ -511,6 +530,132 @@ const T=(function(){
       {q:'¿Dónde miras qué **tecla** abre el menú de arranque de una placa?',o:['En el manual de la placa','En la factura del equipo','En la pegatina de Windows','En la caja del procesador'],a:0,why:'También sale a veces en la pantalla al encender.'},
       {q:'Pones el USB el primero de la lista y no lo quitas. ¿Qué pasará al reiniciar a mitad de la instalación?',o:['Puede empezar de nuevo','Se borrará el pendrive','Windows pedirá la clave','No arrancará nada más'],a:0,why:'La placa vuelve a mirar primero el USB.'},
       {q:'¿Qué haces **antes** de grabar un USB con Rufus?',o:['Desconectar los demás discos','Formatear el SSD del equipo','Cambiar el orden de la BIOS','Desactivar el arranque seguro'],a:0,why:'El programa borra la unidad que elijas, sea cual sea.'}]})}
+  ]);
+})();
+/* ================= S2 · PARTICIONES ================= */
+(function(){
+  const {acts,sort,quiz,h,md,msg}=K,{calc,pick}=T;
+  const mezcla=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  const NOM=['SISTEMA','DATOS','COPIAS','FOTOS','VÍDEOS','JUEGOS','MÚSICA','TRABAJO'];
+
+  // Reparte el disco: MBR o GPT, con primarias, extendida y lógicas
+  function reparte(root){
+    root.append(h('p',{class:'lead',html:md('Haz las particiones que pide el cliente. Fíjate en si el disco es **MBR** o **GPT**.')}));
+    const sc=h('div',{class:'k-score'}),box=h('div'),m=h('div',{class:'k-msg',role:'status','aria-live':'polite'});
+    root.append(sc,box,m,h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn',onclick:aplicar},'Aplicar'),h('button',{class:'btn alt',onclick:deshacer},'Deshacer la última'),h('button',{class:'btn alt',onclick:nuevo},'Otro cliente')));
+    let c,P,fin,ok=0,tot=0,ini,sTipo,sNom;
+    function nuevo(){const gpt=Math.random()<.35,n=pick(gpt?[4,5,6]:[3,4,5,5,6,7]);const noms=['SISTEMA',...mezcla(NOM.slice(1)).slice(0,n-1)];
+      c={gpt,noms};P=[];fin=false;box.innerHTML='';
+      sNom=h('select',{id:'r-nom'});sTipo=h('select',{id:'r-tipo'},...(gpt?[['pri','Partición']]:[['pri','Partición primaria'],['ext','Partición extendida'],['log','Partición lógica']]).map(([v,t])=>h('option',{value:v},t)));
+      box.append(h('p',{class:'x-enc',html:`Disco <b>${gpt?'GPT':'MBR'}</b> · ${gpt?'equipo con UEFI':'equipo con BIOS'}. Particiones para guardar archivos: <b>${noms.join(', ')}</b> (${n}).`}),
+        ini=h('div',{class:'x-disco',role:'img'}),
+        h('div',{class:'x-nueva'},h('label',{class:'x-campo'},h('span',{},'Crear como'),sTipo),h('label',{class:'x-campo'},h('span',{},'Nombre'),sNom),h('button',{class:'btn alt',onclick:crear},'Añadir')));
+      sTipo.onchange=nombres;nombres();pinta();msg(m,'','Añade las particiones y pulsa Aplicar cuando estén todas.');marca()}
+    function nombres(){const libres=c.noms.filter(x=>!P.some(p=>p.n===x));sNom.innerHTML='';if(sTipo.value==='ext'){sNom.append(h('option',{value:''},'(sin nombre)'));sNom.disabled=true}else{sNom.disabled=false;libres.forEach(x=>sNom.append(h('option',{value:x},x)))}}
+    const pri=()=>P.filter(p=>p.t!=='log'),ext=()=>P.some(p=>p.t==='ext');
+    function crear(){if(fin)return;const t=sTipo.value,n=sNom.value;
+      if(t!=='ext'&&!n)return msg(m,'warn','Ya has creado todas las que pide el cliente.');
+      if(t==='log'&&!ext())return msg(m,'bad','✗ Una <b>lógica</b> va dentro de una <b>extendida</b>, y todavía no hay ninguna.');
+      if(t==='ext'&&ext())return msg(m,'bad','✗ Solo puede haber <b>una</b> extendida. Las lógicas que necesites van todas dentro.');
+      if(!c.gpt&&t!=='log'&&pri().length>=4)return msg(m,'bad',ext()?'✗ Ya hay 4 huecos ocupados. Crea las que faltan como <b>lógicas</b>, dentro de la extendida.':'✗ <b>No es posible crear más de 4 particiones primarias.</b> Has gastado los 4 huecos: deshaz una y pon en su sitio una <b>extendida</b>.');
+      P.push({t,n});nombres();pinta();msg(m,'',t==='ext'?'Extendida creada. Ahora mete lógicas dentro.':'Añadida: '+n+'.')}
+    function deshacer(){if(fin||!P.length)return;const p=P.pop();nombres();pinta();msg(m,'','Has quitado '+(p.n||'la extendida')+'.')}
+    function num(){let a=0,l=4;return P.map(p=>p.t==='log'?++l:++a)}
+    function pinta(){ini.innerHTML='';const N=num(),caja=(p,i)=>h('div',{class:'x-p '+p.t},h('b',{},p.n),h('span',{},(c.gpt?'':p.t==='log'?'lógica · ':'primaria · ')+'sda'+N[i]));
+      let ex=null;P.forEach((p,i)=>{if(p.t==='ext'){ex=h('div',{class:'x-p ext'},h('span',{},'Extendida · sda'+N[i]),h('div',{class:'dentro'}));ini.append(ex)}else if(p.t==='log')ex.lastChild.append(caja(p,i));else ini.append(caja(p,i))});
+      ini.append(h('div',{class:'x-p hueco'},'Sin asignar'));ini.setAttribute('aria-label','Disco: '+(P.map(p=>p.n||'extendida').join(', ')||'vacío'))}
+    function aplicar(){if(fin)return;const f=c.noms.filter(x=>!P.some(p=>p.n===x));if(f.length)return msg(m,'warn','Todavía faltan: <b>'+f.join(', ')+'</b>.');
+      fin=true;tot++;const sobra=!c.gpt&&ext()&&c.noms.length<=4,vacia=ext()&&!P.some(p=>p.t==='log');
+      if(vacia)msg(m,'bad','✗ Están todas, pero la <b>extendida está vacía</b>: es una caja sin nada dentro. No hacía falta.');
+      else{ok++;msg(m,'good','✓ <b>Aplicado.</b> '+(c.gpt?'En GPT no hay tipos: van todas seguidas.':sobra?'Funciona, aunque con '+c.noms.length+' bastaba con primarias.':c.noms.length>4?'Con más de 4 en MBR hace falta la extendida. La primera lógica es <b>sda5</b>.':'Con 4 o menos, todas primarias.'))}
+      marca()}
+    function marca(){sc.innerHTML=`<span>Discos bien hechos: <b>${ok}/${tot}</b></span>`}
+    nuevo();
+  }
+
+  // ¿Se puede extender con Administración de discos?
+  function extender(root){
+    const lead=h('p',{class:'lead'}),disco=h('div'),ops=h('div',{class:'x-ops',role:'group','aria-label':'Respuesta'}),m=h('div',{class:'k-msg',role:'status','aria-live':'polite'}),sc=h('div',{class:'k-score'});
+    root.append(lead,sc,disco,ops,m,h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn',onclick:nuevo},'Otro disco')));
+    const R=[['si','Sí, se puede'],['medio','No: hay algo en medio'],['izq','No: el hueco está a la izquierda'],['otro','No: el hueco está en otro disco'],['fs','No: no es NTFS']];
+    const EX={si:'El hueco está no asignado, en el mismo disco y justo a su derecha.',medio:'Entre la partición y el hueco hay otra. Habría que borrarla o moverla con GParted.',izq:'Administración de discos solo extiende hacia la derecha. Con GParted sí se podría mover.',otro:'El espacio de un disco no se le puede sumar así a una partición de otro.',fs:'Administración de discos no extiende particiones en FAT32 ni en exFAT, aunque el hueco esté bien puesto.'};
+    let r,fin,ok=0,tot=0;
+    const gb=(a,b)=>Math.round((a+Math.random()*(b-a))/10)*10;
+    function nuevo(){fin=false;r=pick(['si','si','medio','medio','izq','otro','fs']);const L=pick(['C:','D:']);let A,B=null;const ob={n:L,fs:r==='fs'?pick(['FAT32','exFAT']):'NTFS',g:gb(80,240),o:1},hu={h:1,g:gb(40,160)},efi={n:'EFI',fs:'FAT32',g:.1,s:1},rec={n:'Recuperación',fs:'NTFS',g:.7,s:1},otra={n:L==='C:'?'D:':'E:',fs:'NTFS',g:gb(80,200)},c0={n:'C:',fs:'NTFS',g:gb(80,200)};
+      const pre=L==='C:'?[efi]:[efi,c0];
+      if(r==='si'||r==='fs')A=[...pre,ob,hu,...(Math.random()<.5?[otra]:[rec])];
+      else if(r==='medio')A=[...pre,ob,Math.random()<.5?rec:otra,hu];
+      else if(r==='izq')A=[...pre,hu,ob,...(Math.random()<.5?[rec]:[])];
+      else{A=[...pre,ob,rec];B=[{n:'E:',fs:'NTFS',g:gb(80,200)},hu]}
+      if(r==='fs'&&L==='C:'){ob.n='D:';A=[efi,c0,ob,hu]}
+      lead.innerHTML=md('Con **Administración de discos**, ¿se puede **extender '+ob.n+'** usando el espacio no asignado?');
+      disco.innerHTML='';[A,B].forEach((X,i)=>{if(!X)return;disco.append(h('div',{class:'x-fila'},h('b',{},'Disco '+i),h('div',{class:'x-disco'},...X.map(p=>h('div',{class:'x-p '+(p.h?'hueco':p.o?'obj':p.s?'sis':'pri'),style:'flex-grow:'+(p.s?.6:p.g/60)},h('b',{},p.h?'No asignado':p.n),h('span',{},(p.g<1?p.g*1000+' MB':p.g+' GB')+(p.h?'':' · '+p.fs)))))))});
+      ops.innerHTML='';R.forEach(([k,t])=>ops.append(h('button',{type:'button','data-k':k,onclick:()=>responde(k)},t)));msg(m,'','Mira qué hay justo a la derecha de '+ob.n+'.');marca()}
+    function responde(k){if(fin)return;fin=true;tot++;if(k===r)ok++;[...ops.children].forEach(b=>{if(b.dataset.k===r)b.classList.add('ok');else if(b.dataset.k===k)b.classList.add('ko')});msg(m,k===r?'good':'bad',(k===r?'✓ <b>Bien.</b> ':'✗ <b>No.</b> ')+EX[r]);marca()}
+    function marca(){sc.innerHTML=`<span>Aciertos: <b>${ok}/${tot}</b></span>`}
+    nuevo();
+  }
+
+  // Haz sitio: mover y redimensionar como en GParted, de 5 en 5 GB
+  function sitio(root){
+    const lead=h('p',{class:'lead'}),sc=h('div',{class:'k-score'}),disco=h('div',{class:'x-disco alto'}),pan=h('div',{class:'x-pan2'}),pend=h('p',{class:'x-pend'}),m=h('div',{class:'k-msg',role:'status','aria-live':'polite'});
+    root.append(lead,sc,disco,pan,pend,m,h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn',onclick:aplicar},'Aplicar'),h('button',{class:'btn alt',onclick:()=>{if(fin||!H.length)return;V=H.pop();pinta();msg(m,'','Deshecho el último cambio.')}},'Deshacer'),h('button',{class:'btn alt',onclick:nuevo},'Otro disco')));
+    const S=5;let V,H,TOT,meta,sel,fin,ok=0;
+    // V: [{n,ini,tam,uso}] ordenadas, en GB
+    function nuevo(){fin=false;H=[];sel=0;const n=pick([2,2,3]),ns=['SISTEMA',...mezcla(NOM.slice(1)).slice(0,n-1)];let x=0,libre=0;
+      V=ns.map((q,i)=>{const tam=S*pick(i?[10,12,16,20]:[8,10,12]),uso=i?Math.round(tam*(.2+Math.random()*.35)):Math.round(tam*.9),p={n:q,ini:x,tam,uso};x+=tam;libre+=i?tam-min(p):0;return p});
+      const hueco=S*pick([0,0,2,4]);TOT=x+hueco;libre+=hueco;const extra=S*Math.max(2,Math.floor(libre/S*(.35+Math.random()*.4)));meta=V[0].tam+Math.min(extra,libre);
+      if(hueco>0&&n===1)return nuevo();
+      lead.innerHTML=md(`**SISTEMA** se ha quedado pequeña: tiene ${V[0].tam} GB y necesita **${meta} GB**. Haz sitio **sin borrar nada**.`);pinta();msg(m,'','Elige una partición y cámbiala con los botones. Nada se hace hasta que pulses Aplicar.');marca()}
+    function min(p){return Math.ceil(p.uso/S)*S}
+    function pinta(){disco.innerHTML='';let x=0;const hueco=g=>g>0&&disco.append(h('div',{class:'x-p hueco',style:'flex-grow:'+g},h('span',{},g+' GB')));
+      V.forEach((p,i)=>{hueco(p.ini-x);disco.append(h('button',{type:'button',class:'x-p pri'+(i===sel?' sel':''),'aria-pressed':String(i===sel),style:'flex-grow:'+p.tam,onclick:()=>{sel=i;pinta()}},h('b',{},p.n),h('span',{},p.tam+' GB'),h('i',{class:'uso',style:'width:'+Math.round(100*p.uso/p.tam)+'%'}),h('small',{},p.uso+' GB ocupados')));x=p.ini+p.tam});hueco(TOT-x);
+      pan.innerHTML='';const b=(t,f)=>h('button',{type:'button',class:'btn alt',onclick:f},t);
+      pan.append(h('b',{},V[sel].n+':'),b('Quitar 5 GB por la izquierda',()=>op('ri')),b('Quitar 5 GB por la derecha',()=>op('rd')),b('Añadir 5 GB por la izquierda',()=>op('ai')),b('Añadir 5 GB por la derecha',()=>op('ad')));
+      pend.textContent='Operaciones pendientes: '+H.length}
+    function op(k){if(fin)return;const p=V[sel],a=V[sel-1],z=V[sel+1],li=p.ini-(a?a.ini+a.tam:0),ld=(z?z.ini:TOT)-(p.ini+p.tam);
+      if(k[0]==='r'&&p.tam-S<min(p))return msg(m,'bad',`✗ ${p.n} tiene ${p.uso} GB ocupados: no se puede dejar en ${p.tam-S} GB.`);
+      if(k==='ai'&&li<S)return msg(m,'bad',`✗ A la izquierda de ${p.n} no hay hueco${a?': está '+a.n:''}.`);
+      if(k==='ad'&&ld<S)return msg(m,'bad',`✗ A la derecha de ${p.n} no hay hueco${z?': está '+z.n+'. Quítale primero a ella por la izquierda':''}.`);
+      H.push(V.map(q=>({...q})));if(k==='ri'){p.ini+=S;p.tam-=S}if(k==='rd')p.tam-=S;if(k==='ai'){p.ini-=S;p.tam+=S}if(k==='ad')p.tam+=S;pinta();msg(m,'',`${p.n}: ahora tendría ${p.tam} GB.`)}
+    function aplicar(){if(fin)return;const t=V[0].tam;if(t<meta)return msg(m,'warn',`A SISTEMA le faltan <b>${meta-t} GB</b>. Sigue haciendo hueco a su derecha.`);
+      fin=true;ok++;pinta();msg(m,'good',`✓ <b>Aplicado.</b> SISTEMA tiene ${t} GB y nadie ha perdido datos. En un disco de verdad, mover particiones puede tardar horas: copia de seguridad antes y sin apagar.`);marca()}
+    function marca(){sc.innerHTML=`<span>Discos resueltos: <b>${ok}</b></span>`}
+    nuevo();
+  }
+
+  acts(document.getElementById('r-part'),[
+    {label:'¿Qué tipo es?',render:el=>sort(el,{intro:'Disco **MBR**. ¿De qué tipo de partición habla cada frase?',
+      buckets:[{id:'pri',name:'Primaria'},{id:'ext',name:'Extendida'},{id:'log',name:'Lógica'}],
+      items:[
+        {t:'Es una caja: ella sola no guarda archivos',b:'ext',why:'Los archivos van en las lógicas de dentro.'},
+        {t:'Como mucho puede haber una',b:'ext',hint:'Solo hace falta una caja.'},
+        {t:'Va siempre dentro de otra',b:'log'},
+        {t:'En Linux, la primera es sda5',b:'log',why:'Del 1 al 4 se reservan para las otras.'},
+        {t:'Un disco MBR admite 4 si no usas otro tipo',b:'pri'},
+        {t:'Si solo quieres dos particiones, haz las dos de este tipo',b:'pri',why:'Con 4 o menos, no hace falta complicarse.'},
+        {t:'La creas cuando necesitas más de cuatro',b:'ext',why:'Ocupa uno de los 4 huecos y dentro caben las demás.'},
+        {t:'Puede haber muchas, las que quepan en la caja',b:'log'}]})},
+    {label:'Reparte el disco',render:reparte},
+    {label:'¿Se puede extender?',render:extender},
+    {label:'Haz sitio',render:sitio},
+    {label:'¿Cuántos MB escribo?',render:el=>calc(el,{intro:'Administración de discos pide el tamaño en <b>MB</b>. Escribe el número que hay que poner. Recuerda: 1 GB = 1024 MB.',
+      fields:[{label:'MB',w:'9em'}],
+      make:()=>{const k=pick(['crear','reducir','dejar']);
+        if(k==='crear'){const g=pick([5,10,20,25,40,50,60,80,100,120,150,200]);return{html:`<div class="qt">Nuevo volumen simple: el cliente quiere una partición de <b>${g} GB</b>.</div>`,ans:[g*1024],sol:`${g} × 1024 = ${g*1024} MB.`}}
+        if(k==='reducir'){const g=pick([10,20,30,40,50,60,100]),t=g+pick([100,150,200,300]);return{html:`<div class="qt">Reducir volumen: C: tiene ${t} GB y hay que <b>quitarle ${g} GB</b>.</div>`,ans:[g*1024],sol:`Pide lo que quitas: ${g} × 1024 = ${g*1024} MB.`}}
+        const q=pick([20,40,50,60,100]),d=pick([100,120,150,200]),t=q+d;return{html:`<div class="qt">Reducir volumen: C: tiene <b>${t} GB</b> y tiene que <b>quedarse en ${d} GB</b>.</div>`,ans:[q*1024],sol:`Pide lo que quitas, no lo que dejas: ${t} − ${d} = ${q} GB, y ${q} × 1024 = ${q*1024} MB.`}}})},
+    {label:'Test',render:el=>quiz(el,{questions:[
+      {q:'En un disco **MBR** necesitas 6 particiones para archivos. ¿Cómo las haces?',o:['3 primarias, 1 extendida y 3 lógicas','3 primarias, 1 extendida y 2 lógicas','4 primarias y 2 lógicas sin extendida','6 primarias, porque caben hasta 128'],a:0,why:'Las que guardan archivos son 3 + 3 = 6. La extendida no cuenta.'},
+      {q:'Un disco nuevo está conectado y no sale en el Explorador. ¿Qué le falta?',o:['Inicializarlo y crear un volumen','Cambiarlo por otro que funcione','Desfragmentarlo y reiniciar el equipo','Activar la licencia de Windows'],a:0,why:'Está en blanco: sin tabla, sin partición y sin formato.'},
+      {q:'¿Dónde aparece el hueco al **reducir** un volumen en Windows?',o:['Justo a su derecha','Justo a su izquierda','Al final del disco','Dentro de C:'],a:0},
+      {q:'«Extender volumen» sale en gris en C:. ¿Cuál es la causa más normal?',o:['No hay un hueco pegado a su derecha','C: tiene menos de la mitad ocupada','El disco es un SSD y no lo permite','Falta instalar GParted en el equipo'],a:0},
+      {q:'Windows dice que la partición **EFI** está 100 % libre. ¿Qué haces?',o:['No tocarla','Borrarla y extender C:','Darle formato NTFS','Usarla para copias'],a:0,why:'No está vacía: sin ella el equipo no arranca.'},
+      {q:'Has pedido tres cambios en GParted. ¿Cuándo se hacen?',o:['Al pulsar Aplicar','Según los vas pidiendo','Al cerrar el programa','Al reiniciar el equipo'],a:0,why:'Hasta entonces están en la lista y se pueden deshacer.'},
+      {q:'¿Por qué se usa GParted **arrancando desde un USB**?',o:['No toca particiones en uso','Así va bastante más rápido','Necesita Internet para abrirse','Windows lo toma por un virus'],a:0},
+      {q:'Hay que reducir C: de 200 GB a 150 GB. ¿Qué número escribes?',o:['51200','50000','153600','150'],a:0,why:'Se escribe lo que se quita: 50 × 1024.'},
+      {q:'En Linux, ¿qué partición es **sda5** en un disco MBR?',o:['La primera lógica','La quinta primaria','La extendida','La de arranque'],a:0},
+      {q:'Se va la luz mientras se mueve una partición. ¿Qué salva los datos?',o:['La copia de seguridad','La papelera de reciclaje','La partición de recuperación','El botón Deshacer de GParted'],a:0}]})}
   ]);
 })();
 </script></body></html>
