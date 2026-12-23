@@ -215,6 +215,18 @@ select,label.lbl{max-width:100%;min-width:0}
 .x-cfg label{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:7px 0}
 .x-cfg input,.x-cfg select{font:600 16px var(--f-mono);background:#13263F;color:#fff;border:2px solid #2A4362;border-radius:6px;padding:5px 8px;width:auto;max-width:100%}
 .x-cfg input{width:5.5em}
+.x-ins{border:2px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden;margin:8px 0 12px}
+.x-ins .cab{background:#5C2D91;color:#fff;padding:10px 16px;font:600 15px var(--f-body);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.x-ins .cue{padding:16px 18px;min-height:210px}.x-ins .cue.neg{background:#000;color:#fff;font:500 17px var(--f-mono)}
+.x-ins h4{margin:0 0 10px;font:600 21px var(--f-head)}
+.x-ins label,.x-mv label{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:9px 0;font-size:16.5px}
+.x-ins input[type=text],.x-ins select,.x-mv select{font:600 16px var(--f-body);color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:8px;padding:7px 10px;max-width:100%;box-sizing:border-box}
+.x-ins input[type=checkbox],.x-ins input[type=radio],.x-mv input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent);flex:none}
+.x-ins .pie{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.x-par{list-style:none;margin:0 0 6px;padding:0}.x-par button{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;justify-content:space-between;gap:10px;padding:9px 12px;border:2px solid var(--line);border-radius:8px;margin-bottom:6px;font-size:16px}
+.x-par button[aria-pressed="true"]{border-color:var(--accent);background:var(--chip)}.x-par button:focus-visible{outline:3px solid var(--accent)}
+.x-mv{border:2px solid var(--line);border-radius:12px;padding:12px 18px;margin:8px 0 12px;max-width:720px}.x-mv label>span{min-width:11em;font-weight:600}
+.x-cal{border-collapse:collapse;margin:8px 0}.x-cal th,.x-cal td{border:1px solid var(--line);width:44px;height:34px;text-align:center;font-size:16px}.x-cal th{background:var(--chip)}
 </style></head><body>
 <div class="wrap">
 <header>
@@ -226,6 +238,7 @@ select,label.lbl{max-width:100%;min-width:0}
 <nav class="tabs" role="tablist" aria-label="Sesiones">
   <button class="tab" role="tab" data-t="antes"><b>Antes de instalar</b><span>Sesión 1 · Requisitos, licencias y particiones</span></button>
   <button class="tab" role="tab" data-t="arranque"><b>El arranque</b><span>Sesión 2 · BIOS, UEFI, bcdedit y GRUB</span></button>
+  <button class="tab" role="tab" data-t="windows"><b>Instalar Windows</b><span>Sesión 3 · Máquina virtual, instalación y Windows Update</span></button>
 </nav>
 <section class="panel" id="p-antes" role="tabpanel" hidden>
   <h2>Antes de instalar</h2>
@@ -234,6 +247,10 @@ select,label.lbl{max-width:100%;min-width:0}
 <section class="panel" id="p-arranque" role="tabpanel" hidden>
   <h2>El arranque</h2>
   <div id="r-arranque"></div>
+</section>
+<section class="panel" id="p-windows" role="tabpanel" hidden>
+  <h2>Instalar Windows</h2>
+  <div id="r-windows"></div>
 </section>
 </div>
 <script>
@@ -652,6 +669,159 @@ const T=(function(){
       {q:'Para un **arranque dual**, ¿qué se instala primero?',o:['Windows','Linux','Los dos a la vez'],a:0,why:'Linux añade Windows a su menú; al revés no.'},
       {q:'¿Cuándo es mejor una **máquina virtual** que un arranque dual?',o:['Si usas los dos sistemas a la vez','Si el equipo tiene muy poca memoria','Si quieres que vaya más rápido'],a:0,why:'En el arranque dual hay que reiniciar para cambiar.'}
     ]})}
+  ]);
+})();
+
+/* ================= S3 · INSTALAR WINDOWS ================= */
+(function(){
+  const {acts,sort,order,quiz,h,md,msg}=K,{calc,pick}=T;
+  const op=(xs,v)=>xs.map(x=>{const o=h('option',{value:Array.isArray(x)?x[0]:x},String(Array.isArray(x)?x[1]:x));if((Array.isArray(x)?x[0]:x)===v)o.selected=true;return o});
+  const sel=(lab,xs,v)=>h('select',{'aria-label':lab},...op(xs,v));
+  const chk=(lab,v)=>{const c=h('input',{type:'checkbox','aria-label':lab});c.checked=!!v;return c};
+
+  // ---------- Crear la máquina virtual ----------
+  function mv(root){
+    const lead=h('p',{class:'lead'}),caja=h('div',{class:'x-mv'}),m=h('div',{class:'k-msg',role:'status','aria-live':'polite'}),sc=h('b',{},'0/0');
+    root.append(lead,h('p',{class:'mono'},'Máquinas bien: ',sc),caja,m,h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn',onclick:ini},'Iniciar la máquina'),h('button',{class:'btn alt',onclick:nuevo},'Otro ordenador')));
+    let a,f,ok=0,n=0,cont;
+    function nuevo(){a={ram:pick([8,16,32]),cpu:pick([4,8,12,16]),v72:Math.random()<.6};cont=false;
+      lead.innerHTML=md(`El ordenador tiene **${a.ram} GB de RAM** y **${a.cpu} procesadores**, con VirtualBox **${a.v72?'7.2':'7.0'}**. Prepara una máquina para instalar **Windows 11 a mano**.`);
+      f={tipo:sel('Tipo',['Windows 10 (64-bit)','Windows 11 (64-bit)','Ubuntu (64-bit)'],'Windows 10 (64-bit)'),des:chk('Instalación desatendida',a.v72),
+        ram:sel('Memoria base',[[2048,'2048 MB'],[4096,'4096 MB'],[8192,'8192 MB'],[16384,'16384 MB'],[32768,'32768 MB']],2048),cpu:sel('Procesadores',[1,2,4,8,16],1),disco:sel('Disco',[[25,'25 GB'],[50,'50 GB'],[80,'80 GB']],50),efi:chk('Use EFI',false)};
+      f.tipo.addEventListener('change',()=>{const w=f.tipo.value.includes('11');f.efi.checked=w;msg(m,'',w?'Con este tipo, VirtualBox marca solo la EFI, el arranque seguro y el TPM 2.0.':'Con este tipo, VirtualBox no pone el TPM 2.0.')});
+      caja.innerHTML='';caja.append(h('label',{},h('span',{},'Tipo de sistema'),f.tipo),h('label',{},f.des,a.v72?'Proceed with Unattended Installation':'Omitir instalación desatendida'),h('label',{},h('span',{},'Memoria base'),f.ram),h('label',{},h('span',{},'Procesadores'),f.cpu),h('label',{},f.efi,a.v72?'Use EFI':'Habilitar EFI'),h('label',{},h('span',{},'Tamaño del disco'),f.disco));
+      msg(m,'','Cambia lo que haga falta y pulsa «Iniciar la máquina».')}
+    function ini(){const r=+f.ram.value/1024,c=+f.cpu.value,w=f.tipo.value.includes('11'),p=[];
+      if(!w)p.push('el tipo no es <b>Windows 11</b>, así que no hay TPM 2.0: «Este equipo no puede ejecutar Windows 11»');
+      else if(!f.efi.checked)p.push('sin <b>EFI</b> no hay arranque seguro: «Este equipo no puede ejecutar Windows 11»');
+      if(a.v72===f.des.checked)p.push(a.v72?'la instalación es <b>desatendida</b>: VirtualBox contesta por ti. En la 7.2 hay que <b>quitar</b> la marca':'la instalación es <b>desatendida</b>: VirtualBox contesta por ti. En esta versión hay que <b>poner</b> la marca de omitir');
+      if(r<4)p.push(`${r} GB de RAM no llegan: pide 4 GB`);else if(r>a.ram/2)p.push(`le das ${r} GB de los ${a.ram} del ordenador: más de la mitad, y se queda sin memoria para lo suyo`);
+      if(c<2)p.push('hacen falta 2 procesadores');else if(c>a.cpu/2)p.push(`le das ${c} procesadores de ${a.cpu}: más de la mitad`);
+      if(+f.disco.value<64)p.push(`un disco de ${f.disco.value} GB es pequeño: pide 64 GB`);
+      if(!cont){n++;if(!p.length)ok++;cont=true;sc.textContent=ok+'/'+n}
+      if(p.length)msg(m,'bad','✗ '+(p.length===1?'Falla una cosa: ':'Fallan '+p.length+' cosas: ')+p.join('; ')+'.');else msg(m,'good','✓ <b>Arranca el instalador.</b> Cumple los requisitos y al ordenador le queda la mitad para lo suyo. Pulsa «Otro ordenador» para repetir.')}
+    nuevo();
+  }
+
+  // ---------- Instalador de Windows (simulado) ----------
+  function inst(root){
+    const lead=h('p',{class:'lead'}),cab=h('span',{},''),paso=h('span',{},''),cue=h('div',{class:'cue'}),m=h('div',{class:'k-msg',role:'status','aria-live':'polite'});
+    root.append(lead,h('div',{class:'x-ins'},h('div',{class:'cab'},cab,paso),cue),m,h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn alt',onclick:()=>nuevo()},'Otro encargo'),h('button',{class:'btn alt',onclick:()=>nuevo(true)},'Empezar de nuevo')));
+    const TOT=14;let e,fallos,home,parts,sl,vivo=false;
+    const B=(t,f,alt)=>h('button',{type:'button',class:'btn'+(alt?' alt':''),onclick:f},t),pie=(...b)=>h('div',{class:'pie'},...b);
+    const mal=t=>{fallos++;msg(m,'bad','✗ '+t)},bien=t=>msg(m,'good','✓ '+t),dice=t=>msg(m,'',t);
+    function pant(n,tit,neg,...x){cab.textContent=tit;paso.textContent=`${n} de ${TOT}`;cue.className='cue'+(neg?' neg':'');cue.innerHTML='';cue.append(...x)}
+    function nuevo(mismo){
+      if(!mismo||!e){const d=pick(['vacio','viejo','datos']);e={d,pc:`SMR-A${pick([1,2,3,4])}-${String(pick([3,5,7,9,11,12])).padStart(2,'0')}`,u:pick(['alumno','taller','recepcion','practicas']),dato:pick(['Fotos','Documentos','Facturas']),c:pick([120,180,200,230]),dd:pick([240,270,320])}}
+      const g={vacio:'El disco está **vacío**.',viejo:'El disco tiene un **Windows viejo que no se quiere**.',datos:`El disco tiene un Windows viejo y la partición **D: ${e.dato}**, que **hay que conservar**.`}[e.d];
+      lead.innerHTML=md(`**Encargo:** instalar **Windows 11 Pro** limpio, sin clave, con el equipo **${e.pc}** y el usuario local **${e.u}**. ${g}`);
+      parts=e.d==='vacio'?[{n:null,g:80}]:[{n:'Sistema EFI',g:.1},{n:'Reservada (MSR)',g:.016},{n:'C: Windows',g:e.c},{n:'Recuperación',g:.7},...(e.d==='datos'?[{n:'D: '+e.dato,g:e.dd,x:1}]:[])];
+      fallos=0;home=false;sl=-1;tecla1();if(vivo)dice('Encargo preparado. El equipo acaba de encenderse.');else dice('Lee el encargo. El equipo acaba de encenderse.');vivo=true}
+    function tecla1(){pant(1,'Encendido',true,h('p',{},'Press any key to boot from CD or DVD.....'),pie(B('Pulsar una tecla',()=>{idioma();bien('Arranca el instalador desde la ISO.')}),B('No tocar nada',()=>mal('Nadie ha pulsado: el equipo busca en el disco y no encuentra de dónde arrancar. Enciéndelo otra vez y pulsa.'),true)))}
+    function idioma(){const i=sel('Idioma',['English (United States)','Español (España)','Español (México)'],'English (United States)'),t=sel('Teclado',['Estados Unidos','Español','Latinoamericano'],'Estados Unidos');
+      pant(2,'Idioma y teclado',false,h('h4',{},'Elige el idioma y el teclado'),h('label',{},'Idioma, hora y moneda',i),h('label',{},'Teclado',t),pie(B('Siguiente',()=>{
+        if(i.value!=='Español (España)')return mal('Fíjate en el idioma: hora, moneda y formato tienen que ser los de España.');if(t.value!=='Español')return mal('Con ese teclado no te saldrían bien la ñ ni los símbolos.');opcion();bien('Idioma y teclado en español.')})))}
+    function opcion(){const g='o'+Math.random().toString(36).slice(2),r1=h('input',{type:'radio',name:g,value:'r','aria-label':'Reparar mi PC'}),r2=h('input',{type:'radio',name:g,value:'i','aria-label':'Instalar Windows 11'}),c=chk('Acepto que se eliminará todo');r1.checked=true;
+      pant(3,'Opción de configuración',false,h('h4',{},'¿Qué quieres hacer?'),h('label',{},r1,'Reparar mi PC'),h('label',{},r2,'Instalar Windows 11'),h('label',{},c,'Acepto que se eliminará todo, incluidos los archivos, las aplicaciones y la configuración'),pie(B('Siguiente',()=>{
+        if(!r2.checked)return mal('Reparar es para un Windows que ya está instalado y falla. Aquí se instala.');if(!c.checked)return mal('Sin marcar la casilla no te deja seguir. Qué se borra de verdad lo decides más adelante.');clave();bien('Qué se borra de verdad lo decides en la pantalla de ubicación.')})))}
+    function clave(){const i=h('input',{type:'text','aria-label':'Clave de producto',placeholder:'XXXXX-XXXXX-XXXXX-XXXXX-XXXXX',autocomplete:'off'});
+      pant(4,'Clave de producto',false,h('h4',{},'Escribe la clave de producto'),i,pie(B('Siguiente',()=>mal('El encargo es sin clave. Hay una opción para seguir sin ella.')),B('No tengo clave de producto',()=>{imagen();bien('Se instala sin activar. La clave se puede poner después.')},true)))}
+    function imagen(){const s=sel('Edición',['Windows 11 Home','Windows 11 Education','Windows 11 Pro'],'Windows 11 Home'),c=chk('Acepto los términos de licencia');
+      pant(5,'Imagen y licencia',false,h('h4',{},'¿Qué edición quieres instalar?'),s,h('label',{},c,'He leído y acepto los términos de licencia'),pie(B('Siguiente',()=>{
+        if(!c.checked)return mal('La licencia es un contrato: si no la aceptas, no se instala.');if(s.value.includes('Education'))return mal('Esa edición es para la licencia de los centros. El encargo dice otra.');home=s.value.includes('Home');ubi();dice(`Has elegido ${s.value}. Ahora, el disco.`)})))}
+    const gb=g=>g<1?Math.round(g*1000)+' MB':(Math.round(g*10)/10).toLocaleString('es-ES')+' GB';
+    function ubi(){const ul=h('ul',{class:'x-par'});
+      parts.forEach((p,i)=>ul.append(h('li',{},h('button',{type:'button','aria-pressed':i===sl?'true':'false',onclick:()=>{sl=i;ubi()}},h('span',{},p.n?`Disco 0, partición: ${p.n}`:'Disco 0: Espacio sin asignar'),h('b',{},gb(p.g))))));
+      pant(6,'Ubicación',false,h('h4',{},'¿Dónde quieres instalar Windows 11?'),ul,pie(B('Eliminar partición',borra,true),B('Siguiente',sig)))}
+    function borra(){if(sl<0)return mal('Primero selecciona una partición de la lista.');const p=parts[sl];if(!p.n)return mal('El espacio sin asignar ya está vacío: no hay nada que eliminar.');
+      if(p.x){pant(6,'Ubicación',false,h('h4',{},`Has borrado D: ${e.dato}`),h('p',{},'El cliente pidió conservarla y aquí no hay papelera. Por eso se mira el nombre y el tamaño antes de eliminar, y se hace copia de seguridad.'),pie(B('Empezar de nuevo',()=>nuevo(true))));return mal('Datos perdidos. Toca volver a empezar.')}
+      parts[sl]={n:null,g:p.g};for(let i=parts.length-1;i>0;i--)if(!parts[i].n&&!parts[i-1].n){parts[i-1].g+=parts[i].g;parts.splice(i,1)}
+      sl=-1;ubi();dice(`Eliminada «${p.n}». Su sitio es ahora espacio sin asignar.`)}
+    function sig(){if(sl<0)return mal('Selecciona dónde se instala.');const p=parts[sl],q=parts.filter(x=>x.n&&!x.x);
+      if(p.x)return mal(`Ahí están los datos del cliente: D: ${e.dato}.`);if(q.length)return mal(`El encargo es una instalación limpia y todavía queda del sistema viejo: ${q.map(x=>x.n).join(', ')}.`);
+      listo();bien('En ese hueco Windows creará EFI, MSR, C: y Recuperación.')}
+    function listo(){pant(7,'Listo para instalar',false,h('h4',{},'Todo listo'),h('p',{},`Se instalará ${home?'Windows 11 Home':'Windows 11 Pro'} en el Disco 0. Es el último momento para volver atrás.`),pie(B('Atrás',()=>{sl=-1;imagen();dice('Has vuelto a la edición.')},true),B('Instalar',()=>{parts=[{n:'Sistema EFI',g:.1},{n:'Reservada (MSR)',g:.016},{n:'C: Windows',g:79},{n:'Recuperación',g:.7}];tecla2();dice('Se copian los archivos y el equipo se reinicia.')})))}
+    function tecla2(){pant(8,'Primer reinicio',true,h('p',{},'Press any key to boot from CD or DVD.....'),pie(B('Pulsar una tecla',()=>{mal('Has vuelto a arrancar la ISO: sale otra vez la pantalla de idioma. Apaga, enciende y esta vez no toques nada.');cue.innerHTML='';cue.className='cue';cab.textContent='Idioma y teclado… otra vez';cue.append(h('p',{},'El instalador ha empezado desde el principio.'),pie(B('Apagar y encender',()=>{tecla2();dice('Segundo intento.')})))}),B('No tocar nada',()=>{pais();bien('Arranca desde el disco. Empieza la primera configuración.')},true)))}
+    function pais(){const p=sel('País',['Estados Unidos','España','México'],'Estados Unidos'),k=sel('Segundo teclado',['Agregar distribución','Omitir'],'Agregar distribución');
+      pant(9,'País y teclado',false,h('h4',{},'¿Es este tu país o región?'),h('label',{},'País o región',p),h('label',{},'¿Un segundo teclado?',k),pie(B('Sí',()=>{if(p.value!=='España')return mal('El país decide la hora, la moneda y la tienda.');if(k.value!=='Omitir')return mal('No hace falta un segundo teclado.');nombre();bien('España y un solo teclado.')})))}
+    function nombre(){const i=h('input',{type:'text','aria-label':'Nombre del dispositivo',autocomplete:'off',spellcheck:'false'});
+      const va=()=>{const v=i.value.trim();if(!v)return mal('Escribe el nombre del encargo.');if(/\s/.test(v))return mal('El nombre no puede llevar espacios.');if(v.length>15)return mal(`Tiene ${v.length} caracteres y el máximo es 15.`);if(!/^[a-z0-9-]+$/i.test(v))return mal('Solo letras sin tilde, números y guiones.');if(v.toUpperCase()!==e.pc)return mal(`El nombre vale, pero el encargo pide ${e.pc}.`);bien('Nombre puesto.');uso()};
+      i.addEventListener('keydown',x=>{if(x.key==='Enter')va()});pant(10,'Nombre del dispositivo',false,h('h4',{},'Ponle nombre al dispositivo'),i,pie(B('Siguiente',va)))}
+    function uso(){if(home)return ms('Windows 11 Home no pregunta por trabajo o escuela: pide una cuenta de Microsoft.');
+      pant(11,'¿Cómo quieres configurar el dispositivo?',false,h('h4',{},'¿Cómo quieres configurar este dispositivo?'),pie(B('Configurar para uso personal',()=>{ms('Uso personal pide una cuenta de Microsoft.');mal('Por aquí no aparece la cuenta local. Vuelve atrás.')},true),B('Configurar para el trabajo o la escuela',()=>{cuenta();bien('Ahora hay que encontrar la puerta de la cuenta local.')},true)))}
+    function ms(t){pant(12,'Cuenta de Microsoft',false,h('h4',{},'Agrega tu cuenta de Microsoft'),h('p',{},t),pie(home?B('Empezar de nuevo',()=>nuevo(true)):B('Atrás',()=>{uso();dice('Has vuelto atrás.')})));if(home)mal('El encargo pedía una cuenta local, y para eso hacía falta la edición Pro. Hay que repetir la instalación.')}
+    function cuenta(){const i=h('input',{type:'text','aria-label':'Correo',placeholder:'alguien@ejemplo.com',autocomplete:'off'});
+      pant(12,'Cuenta del trabajo o la escuela',false,h('h4',{},'Vamos a configurar tu cuenta'),i,pie(B('Siguiente',()=>mal('No pongas ningún correo: el encargo es una cuenta local.')),B('Opciones de inicio de sesión',()=>{
+        pant(12,'Opciones de inicio de sesión',false,h('h4',{},'Opciones de inicio de sesión'),pie(B('Iniciar sesión con una clave de seguridad',()=>mal('Eso es para entrar con una llave USB en una cuenta que ya existe.'),true),B('Unirse a un dominio',()=>{usu();bien('No te unes a nada: es el camino para crear el usuario del equipo.')},true)));dice('¿Cuál lleva a la cuenta local?')},true)))}
+    function usu(){const u=h('input',{type:'text','aria-label':'Usuario',autocomplete:'off',autocapitalize:'off',spellcheck:'false'}),a=h('input',{type:'text','aria-label':'Contraseña inventada',autocomplete:'off'}),b=h('input',{type:'text','aria-label':'Repite la contraseña',autocomplete:'off'});
+      pant(13,'Usuario local',false,h('h4',{},'¿Quién va a usar este PC?'),h('label',{},'Usuario',u),h('label',{},'Contraseña (inventa una)',a),h('label',{},'Repítela',b),pie(B('Siguiente',()=>{if(u.value.trim().toLowerCase()!==e.u)return mal(`El encargo pide el usuario ${e.u}.`);if(!a.value)return mal('Es la cuenta de administrador: no puede ir sin contraseña.');if(a.value!==b.value)return mal('Las dos contraseñas no coinciden.');priv();bien('Usuario creado. Es administrador. En el equipo real también pide tres preguntas de seguridad.')})))}
+    function priv(){const c=['Ubicación','Encontrar mi dispositivo','Datos de diagnóstico opcionales','Experiencias personalizadas','Identificador de publicidad'].map(t=>[t,chk(t,true)]);
+      pant(14,'Privacidad',false,h('h4',{},'Elige la configuración de privacidad'),...c.map(([t,x])=>h('label',{},x,t)),pie(B('Aceptar',()=>{const q=c.filter(([t,x])=>x.checked);if(q.length)return mal(`En un equipo de aula sobra: ${q.map(([t])=>t.toLowerCase()).join(', ')}.`);fin()})))}
+    function fin(){pant(14,'Escritorio',false,h('h4',{},`${e.pc} · ${e.u}`),h('p',{},'Windows está instalado, pero no terminado. Falta la lista del técnico:'),h('ul',{},...['Controladores sin triángulos amarillos','Activación, si hay licencia','Hora de Madrid','Antivirus en verde','Windows Update al día','Aplicaciones del plan'].map(t=>h('li',{},t))));
+      msg(m,'good',`<b>¡Encargo terminado!</b> ${fallos===0?'Sin ningún fallo.':fallos===1?'Con 1 fallo.':`Con ${fallos} fallos.`} Pulsa «Otro encargo» para repetir con otro disco.`)}
+    nuevo();
+  }
+
+  const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'],DIAS=['L','M','X','J','V','S','D'];
+  const largo=(y,k)=>new Date(y,k+1,0).getDate(),prim=(y,k)=>(new Date(y,k,1).getDay()+6)%7;
+  function calen(y,k){let s=`<table class="x-cal"><tr>${DIAS.map(d=>`<th>${d}</th>`).join('')}</tr><tr>`+'<td></td>'.repeat(prim(y,k)),c=prim(y,k);for(let d=1;d<=largo(y,k);d++){if(c===7){s+='</tr><tr>';c=0}s+=`<td>${d}</td>`;c++}return s+'<td></td>'.repeat(7-c)+'</tr></table>'}
+
+  acts(document.getElementById('r-windows'),[
+    {label:'Crea la máquina',render:mv},
+    {label:'Ordena la instalación',render:el=>order(el,{intro:'Ordena los pasos de una instalación limpia de **Windows 11 Pro** con cuenta local.',top:'Enciendes el equipo con la ISO',bottom:'Equipo listo para entregar',
+      items:[{t:'Pulsar una tecla para arrancar la ISO'},{t:'Idioma, teclado y aceptar que se elimina todo'},{t:'Elegir la edición y aceptar la licencia'},{t:'Decidir en qué partición se instala',d:'Aquí se elige qué se borra.'},{t:'Primer reinicio, sin tocar nada'},{t:'Ponerle nombre al dispositivo',d:'Ya es la primera configuración.'},{t:'Crear la cuenta local',d:'Trabajo o escuela, y la opción del dominio.'},{t:'Revisar controladores y actualizar',d:'Con el escritorio ya delante.'}],
+      done:'Instalador, primera configuración y puesta a punto.'})},
+    {label:'Instala Windows',render:inst},
+    {label:'¿Qué ha fallado?',render:el=>sort(el,{intro:'Cada **incidencia** tiene su sitio. ¿Dónde se arregla?',
+      buckets:[{id:'h',name:'En el ordenador real',sub:'El anfitrión'},{id:'v',name:'En VirtualBox',sub:'La configuración de la máquina'},{id:'i',name:'En el instalador',sub:'Un paso mal hecho'},{id:'w',name:'En Windows',sub:'Ya instalado'}],
+      items:[
+        {t:'Error: VT-x está desactivado',b:'h',why:'Se activa en la BIOS/UEFI del ordenador real.',hint:'VT-x es del procesador de verdad.'},
+        {t:'Todo va muy lento y hay 30 pestañas abiertas fuera',b:'h',why:'El anfitrión se ha quedado sin memoria: cierra programas.'},
+        {t:'«Este equipo no puede ejecutar Windows 11»',b:'v',why:'Le falta TPM, EFI o RAM: se mira en la configuración de la máquina.'},
+        {t:'No hay ninguna ISO puesta',b:'v',why:'Se pone en Almacenamiento.'},
+        {t:'La máquina tiene 2 GB de RAM',b:'v',why:'Con la máquina apagada, se sube a 4096 MB.'},
+        {t:'Tras reiniciar vuelve a pedir el idioma',b:'i',why:'Alguien ha pulsado una tecla en el reinicio.'},
+        {t:'No aparece «trabajo o escuela»',b:'i',why:'Se eligió la edición Home en vez de Pro.',hint:'¿Qué edición no da esa opción?'},
+        {t:'Triángulo amarillo en la tarjeta de red',b:'w',why:'Falta su controlador: Administrador de dispositivos.'},
+        {t:'Windows Update da error y no queda disco',b:'w',why:'Se libera espacio, se reinicia y se vuelve a buscar.'},
+        {t:'Se reinicia en mitad de la clase',b:'w',why:'Se ajustan las horas activas.'}]})},
+    {label:'Fechas de actualización',render:el=>calc(el,{intro:'Las de seguridad salen el <b>segundo martes</b>, son <b>acumulativas</b> y se pueden pausar <b>35 días</b> como mucho.',
+      fields:[{label:'Respuesta (número)'}],
+      make:()=>{const y=2027,t=pick(['m','m','p','p','a']),k=pick([0,1,2,3,4,5]),L=largo(y,k);
+        if(t==='m'){const d=8+((1-prim(y,k)+7)%7);return {html:`<div class="qt">¿Qué día de <b>${MES[k]} de ${y}</b> sale la actualización de seguridad?</div>${calen(y,k)}`,ans:[d],sol:`Los martes son la columna M. El primero es el ${d-7} y el segundo, el <b>${d}</b>.`}}
+        if(t==='p'){const d=pick([4,8,11,15,18,20]),f=d+35-L;return {html:`<div class="qt">El <b>${d} de ${MES[k]}</b> pausas las actualizaciones el máximo de días. ¿Qué día de <b>${MES[k+1]}</b> termina la pausa? (${MES[k]} tiene ${L} días)</div>`,ans:[f],sol:`${d} + 35 = ${d+35}. Menos los ${L} días de ${MES[k]}: <b>${f} de ${MES[k+1]}</b>.`}}
+        const n=pick([3,4,5,6,8]);return {html:`<div class="qt">Un equipo lleva <b>${n} meses</b> apagado. ¿Cuántas actualizaciones de seguridad mensuales tiene que instalar?</div>`,ans:[1],sol:'Solo <b>1</b>, la última: son acumulativas y trae todas las anteriores.'}}})},
+    {label:'Test',render:el=>quiz(el,{questions:[
+      {q:'En una máquina virtual, ¿qué es el **anfitrión**?',o:['El ordenador de verdad','El Windows que instalas dentro','El archivo ISO'],a:0},
+      {q:'¿Qué es el **invitado**?',o:['El sistema de la máquina virtual','El usuario que no tiene contraseña','El ordenador de verdad'],a:0},
+      {q:'¿Qué es una **imagen ISO**?',o:['El archivo con el instalador','La foto del estado de la máquina','El disco de la máquina'],a:0},
+      {q:'¿Para qué sirve una **instantánea**?',o:['Para volver a un estado anterior','Para hacer una captura de pantalla','Para acelerar la máquina virtual'],a:0},
+      {q:'El ordenador tiene 16 GB de RAM. ¿Cuánta le das **como mucho** a la máquina?',o:['8 GB','12 GB','4 GB'],a:0,why:'Nunca más de la mitad.'},
+      {q:'¿Cuánta RAM necesita **como mínimo** una máquina con Windows 11?',o:['4096 MB','2048 MB','8192 MB'],a:0},
+      {q:'¿Por qué hay que elegir el tipo **Windows 11 (64-bit)** en VirtualBox?',o:['Porque así pone TPM y EFI','Porque así viene ya activado','Porque así ocupa menos disco'],a:0},
+      {q:'¿Qué significa que el disco virtual es **dinámico**?',o:['Que el archivo crece al llenarse','Que se puede sacar a un USB cuando quieras','Que es más rápido que un SSD'],a:0},
+      {q:'¿Qué es una instalación **desatendida**?',o:['La que contesta sola a las preguntas','La que se hace sin conexión a Internet','La que se queda a medias'],a:0},
+      {q:'En **VirtualBox 7.2**, ¿qué haces con «Proceed with Unattended Installation»?',o:['Quitar la marca','Dejarla marcada','Cambiar de ISO'],a:0,why:'En versiones anteriores la casilla era la contraria: Omitir.'},
+      {q:'Sale «Press any key to boot from CD or DVD» **por primera vez**. ¿Qué haces?',o:['Pulsar una tecla','Esperar sin tocar','Apagar el equipo'],a:0},
+      {q:'El mismo mensaje sale después del **primer reinicio**. ¿Qué haces?',o:['No tocar nada','Pulsar una tecla','Cambiar de ISO'],a:0,why:'Si pulsas, la instalación empieza otra vez.'},
+      {q:'No tienes la clave de producto. ¿Se puede instalar Windows?',o:['Sí, pero queda sin activar','No, el instalador se detiene ahí','Sí, pero solo un día'],a:0},
+      {q:'¿Qué **edición** hay que elegir para tener una cuenta local en clase?',o:['Windows 11 Pro','Windows 11 Home','Cualquiera'],a:0},
+      {q:'¿En qué pantalla se decide qué se borra del disco?',o:['En la de la ubicación','En la del idioma','En la de la clave de producto'],a:0},
+      {q:'El disco está vacío. ¿Qué sale en la pantalla de las particiones?',o:['Espacio sin asignar','Partición de sistema EFI','Ningún disco'],a:0},
+      {q:'Hay que conservar **D: Fotos**. ¿Qué eliminas?',o:['Las particiones del Windows viejo','Todas, y luego se copian las fotos','Solo D:, que es la que más ocupa'],a:0},
+      {q:'¿Cuándo se hace la copia de seguridad?',o:['Antes de instalar','Al terminar de instalar','Al borrar las particiones'],a:0},
+      {q:'¿Qué nombre de equipo es **válido**?',o:['SMR-A4-07','AULA 4 PC 7','ORDENADOR-DEL-AULA-4'],a:0,why:'Sin espacios y 15 caracteres como mucho.'},
+      {q:'¿Dónde vale una **cuenta local**?',o:['Solo en ese equipo','En todos tus equipos','En cualquier PC con Pro'],a:0},
+      {q:'¿Qué permisos tiene la **primera cuenta** que se crea?',o:['Administrador','Usuario estándar','Invitado'],a:0},
+      {q:'¿Qué quiere decir un **triángulo amarillo** en el Administrador de dispositivos?',o:['Que falta el controlador','Que hay una actualización de Windows','Que está muy caliente'],a:0},
+      {q:'¿Qué son las **Guest Additions**?',o:['Los controladores de la máquina virtual','Los programas que trae Windows de regalo','Las cuentas de usuario que se añaden después'],a:0},
+      {q:'¿Cuándo salen las actualizaciones de **seguridad** de Windows?',o:['El segundo martes del mes','El primer lunes de cada mes','El último viernes del mes'],a:0},
+      {q:'¿Qué significa que son **acumulativas**?',o:['Que la última trae todas las anteriores','Que se van guardando hasta que hay diez','Que cada una ocupa el doble que la anterior'],a:0},
+      {q:'¿Cuántos días se pueden **pausar** como mucho?',o:['35 días','90 días','365 días'],a:0},
+      {q:'¿Para qué sirven las **horas activas**?',o:['Para que no reinicie mientras trabajas','Para que el equipo se encienda a su hora','Para limitar el tiempo de uso del alumnado'],a:0},
+      {q:'¿Qué hace la orden `winver`?',o:['Dice qué versión tienes','Busca actualizaciones nuevas','Activa tu licencia'],a:0},
+      {q:'VirtualBox dice que **VT-x** está desactivado. ¿Dónde se activa?',o:['En la BIOS/UEFI del PC real','En la BIOS de la máquina virtual','En Windows Update del invitado'],a:0},
+      {q:'¿Qué anotación de incidencia está **bien hecha**?',o:['Mensaje exacto, causa y solución','«No iba, pero ya está arreglado»','La hora a la que se avisó al jefe'],a:0}]})}
   ]);
 })();
 </script></body></html>
