@@ -242,6 +242,8 @@ button.x-p.sel{outline:3px solid var(--accent);outline-offset:-1px;background:va
 button.x-p .uso{position:absolute;left:0;bottom:0;height:9px;background:var(--accent)}
 .x-pan2{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.x-pan2 .btn{font-size:15px;padding:9px 12px}.x-pend{font:600 14px var(--f-mono);margin:10px 0}
 @media(max-width:640px){.x-fila{display:block}.x-p{min-width:72px}}
+.x-fila>b.ancho{width:112px}.x-barra{position:relative;height:58px;border:2px solid var(--accent);border-radius:8px;overflow:hidden;display:flex;align-items:center;margin:6px 0;min-width:230px;background:var(--surface)}
+.x-barra i{position:absolute;inset:0 auto 0 0;background:var(--chip);border-right:2px solid var(--accent)}.x-barra i[style="width:0%"]{border:0}.x-barra span{position:relative;padding:0 12px;font-weight:600;font-size:15px}
 </style></head><body>
 <div class="wrap">
 <header>
@@ -253,6 +255,7 @@ button.x-p .uso{position:absolute;left:0;bottom:0;height:9px;background:var(--ac
 <nav class="tabs" role="tablist" aria-label="Sesiones">
   <button class="tab" role="tab" data-t="usb"><b>USB y arranque</b><span>Sesión 1 · Preinstalación, ISO y secuencia de arranque</span></button>
   <button class="tab" role="tab" data-t="part"><b>Particiones</b><span>Sesión 2 · Crear, reducir, extender y mover</span></button>
+  <button class="tab" role="tab" data-t="img"><b>Imágenes de disco</b><span>Sesión 3 · Hacer, verificar, restaurar y clonar</span></button>
 </nav>
 <section class="panel" id="p-usb" role="tabpanel" hidden>
   <h2>USB y arranque</h2>
@@ -261,6 +264,10 @@ button.x-p .uso{position:absolute;left:0;bottom:0;height:9px;background:var(--ac
 <section class="panel" id="p-part" role="tabpanel" hidden>
   <h2>Particiones</h2>
   <div id="r-part"></div>
+</section>
+<section class="panel" id="p-img" role="tabpanel" hidden>
+  <h2>Imágenes de disco</h2>
+  <div id="r-img"></div>
 </section>
 </div>
 <script>
@@ -656,6 +663,126 @@ const T=(function(){
       {q:'Hay que reducir C: de 200 GB a 150 GB. ¿Qué número escribes?',o:['51200','50000','153600','150'],a:0,why:'Se escribe lo que se quita: 50 × 1024.'},
       {q:'En Linux, ¿qué partición es **sda5** en un disco MBR?',o:['La primera lógica','La quinta primaria','La extendida','La de arranque'],a:0},
       {q:'Se va la luz mientras se mueve una partición. ¿Qué salva los datos?',o:['La copia de seguridad','La papelera de reciclaje','La partición de recuperación','El botón Deshacer de GParted'],a:0}]})}
+  ]);
+})();
+/* ================= S3 · IMÁGENES DE DISCO ================= */
+(function(){
+  const {acts,sort,order,quiz,h,md,msg}=K,{calc,pick}=T;
+  const mezcla=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  const tam=g=>g>=1000?(g/1000)+' TB':g+' GB';
+  const MOD=['Kingston','Crucial','Samsung','WD','Seagate','Toshiba'];
+
+  // El taller: elegir operación, origen y destino como en Rescuezilla
+  function taller(root){
+    root.append(h('p',{class:'lead',html:md('Lee el encargo y rellena el asistente. **Mira el modelo y el tamaño** de cada disco antes de aceptar.')}));
+    const sc=h('div',{class:'k-score'}),box=h('div',{class:'x-dos'}),m=h('div',{class:'k-msg',role:'status','aria-live':'polite'});
+    root.append(sc,box,m,h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn alt',onclick:nuevo},'Otro encargo')));
+    let c,fin,ok=0,tot=0;
+    function caso(){
+      const q=pick(['Lola','Iván','Sara','Mateo','Noa','Rubén']),op=pick(['img','clon','rest']),M=mezcla(MOD);
+      const orig=pick([256,480,500]),occ=pick([90,120,150,180]);let D=[],txt,s,d;
+      if(op==='clon'){
+        const nuevo=pick([960,1000,2000]);
+        D=[{k:'orig',n:M[0],g:orig,c:'Windows y sus cosas'},{k:'dest',n:M[1],g:nuevo,c:'Sin particiones'},{k:'peq',n:M[2],g:pick([120,240]),c:'Sin particiones'},{k:'ajeno',n:M[3],g:pick([1000,2000].filter(x=>x!==nuevo)),c:'Fotos de otro cliente'}];
+        txt=`${q} quiere cambiar su disco de ${tam(orig)} por un SSD nuevo, más grande, y seguir igual que estaba. Los dos discos están conectados.`;s='orig';d='dest'}
+      else if(op==='img'){
+        D=[{k:'orig',n:M[0],g:orig,c:`Windows y sus cosas (${occ} GB ocupados)`},{k:'dest',n:M[1],g:2000,c:'Copias del taller (900 GB libres)'},{k:'lleno',n:M[2],g:500,c:'Copias del taller (40 GB libres)'}];
+        txt=`Antes de arreglar el ordenador de ${q}, quieres guardar en el taller cómo está todo su disco, por si hay que volver atrás.`;s='orig';d='dest'}
+      else{
+        D=[{k:'dest',n:M[0],g:pick([500,960,1000]),c:'Sin particiones'},{k:'ajeno',n:M[1],g:2000,c:'Copias del taller, con las imágenes'},{k:'peq',n:M[2],g:240,c:'Sin particiones'}];
+        txt=`A ${q} se le rompió el disco, que era de ${tam(500)}. Le has puesto uno nuevo y en el taller guardas la imagen que hiciste.`;s='ibien';d='dest'}
+      return{q,op,D:mezcla(D),txt,s,d,I:mezcla([{k:'ibien',t:`PC-${q}-2027-01-14 (disco de 500 GB)`},{k:'imal',t:`PC-${pick(['Carmen','Pablo','Rosa'])}-2027-01-15 (disco de 500 GB)`},{k:'ivac',t:'imagen1 (disco de 120 GB)'}])}}
+    function nuevo(){c=caso();fin=false;box.innerHTML='';
+      const nom=x=>`${x.n} · ${tam(x.g)} · ${x.c}`;
+      const ficha=h('table',{class:'x-ficha'},h('tbody',{},h('tr',{},h('th',{scope:'row'},'Encargo'),h('td',{},c.txt)),...c.D.map((x,i)=>h('tr',{},h('th',{scope:'row'},'Disco '+(i+1)),h('td',{},nom(x))))));
+      const sel=(id,ops)=>h('select',{id},h('option',{value:''},'Elige…'),...ops.map(([v,t])=>h('option',{value:v},t)));
+      const campo=(t,e)=>h('label',{class:'x-campo'},h('span',{},t),e);
+      const disc=c.D.map((x,i)=>[x.k,`Disco ${i+1}: ${x.n}, ${tam(x.g)}`]);
+      const op=sel('t-op',[['img','Copia de respaldo/seguridad'],['rest','Restaurar'],['clon','Clonar']]),zo=h('div'),av=h('div'),go=h('button',{class:'btn',onclick:sigue},'Siguiente');let so,sd;
+      op.onchange=pinta;box.append(ficha,h('div',{class:'x-ruf'},campo('¿Qué quieres hacer?',op),zo,go,av));pinta();
+      function pinta(){zo.innerHTML='';so=sel('t-or',op.value==='rest'?c.I.map(x=>[x.k,x.t]):disc);sd=sel('t-de',disc);
+        if(op.value)zo.append(campo(op.value==='rest'?'Imagen':'Disco de origen',so),campo(op.value==='img'?'Dónde se guarda la imagen':'Disco de destino',sd))}
+      function bloquea(b){[op,so,sd].forEach(e=>e.disabled=b);go.disabled=b}
+      function sigue(){if(fin)return;if(!op.value||!so.value||!sd.value)return msg(m,'warn','Rellena todos los campos antes de seguir.');
+        if(op.value!=='rest'&&so.value===sd.value)return msg(m,'warn',op.value==='img'?'Una imagen no se guarda en el mismo disco que copias: si se rompe, se pierden los dos.':'El origen y el destino no pueden ser el mismo disco.');
+        bloquea(true);const x=c.D.find(y=>y.k===sd.value);av.innerHTML='';
+        av.append(h('div',{class:'x-aviso',role:'alertdialog','aria-label':'Confirmación'},h('p',{html:op.value==='img'?`La imagen se escribirá en <b>${x.n}, ${tam(x.g)}</b>. ¿Continuar?`:`Se sobrescribirán <b>para siempre</b> los datos de <b>${x.n}, ${tam(x.g)}</b>. ¿Continuar?`}),
+          h('div',{class:'row'},h('button',{class:'btn',onclick:()=>hazlo()},'Aceptar'),h('button',{class:'btn alt',onclick:()=>{av.innerHTML='';bloquea(false);msg(m,'','Cancelado: no se ha tocado nada.')}},'Cancelar'))))}
+      function hazlo(){fin=true;tot++;av.innerHTML='';const o=op.value,a=so.value,b=sd.value,E=[];
+        const borra=o!=='img';
+        if(borra&&b==='orig')E.push(`<b>Has borrado el disco de ${c.q}.</b> Era el que tenía sus datos: tenía que ser el origen, no el destino`);
+        if(borra&&b==='ajeno')E.push(c.op==='rest'?'<b>Has borrado el disco del taller</b>, con las imágenes de todos los clientes':'<b>Has borrado las fotos de otro cliente</b>');
+        if(borra&&c.op==='img'&&(b==='dest'||b==='lleno'))E.push('<b>Has borrado las copias del taller</b>, con los discos de otros clientes');
+        if(!E.length&&o!==c.op)E.push({clon:'Lo que pide es una <b>clonación</b>: pasa de un disco a otro, y los tienes los dos',img:'Lo que hace falta es una <b>imagen</b>: se guarda en el taller y se usa si hay que volver atrás',rest:'La imagen ya está hecha. Ahora toca <b>restaurar</b>'}[c.op]);
+        if(!E.length||o===c.op&&!(borra&&(b==='orig'||b==='ajeno'))){
+          if(o===c.op){
+            if(b==='peq')E.push('<b>No cabe:</b> ese disco es más pequeño que el original y el programa no reduce las particiones');
+            if(b==='lleno')E.push('<b>No cabe:</b> en ese disco solo quedan 40 GB libres');
+            if(a==='imal')E.push(`<b>Esa imagen es de otra persona.</b> ${c.q} se encontraría con los datos de otro cliente`);
+            if(a==='ivac')E.push('<b>Esa imagen no es la suya:</b> es de un disco de 120 GB. Por eso se les pone un nombre claro');
+            if(o!=='rest'&&a!=='orig')E.push(`El origen tenía que ser el disco de ${c.q}, que es el que tiene los datos`)}}
+        if(E.length)msg(m,'bad','✗ '+E.map((e,i)=>i?e.replace(/^(<b>)?(.)/,(_,x,l)=>(x||'')+l.toLowerCase()):e).join('. Además, ')+'.');
+        else{ok++;msg(m,'good','✓ <b>Bien hecho.</b> '+{clon:'Ahora se apaga, se quita el disco viejo y se arranca solo con el nuevo. El espacio que sobra queda sin asignar.',img:'Falta un paso: <b>verificarla</b> antes de tocar el ordenador.',rest:`El equipo de ${c.q} vuelve a estar como el día de la imagen.`}[o])}
+        marca()}
+      msg(m,'','¿Imagen, restaurar o clonar? Decídelo antes de tocar los discos.');marca()}
+    function marca(){sc.innerHTML=`<span>Encargos bien hechos: <b>${ok}/${tot}</b></span>`}
+    nuevo();
+  }
+
+  // ¿Sirve este disco?
+  function sirve(root){
+    const lead=h('p',{class:'lead'}),disco=h('div'),ops=h('div',{class:'x-ops',role:'group','aria-label':'Respuesta'}),m=h('div',{class:'k-msg',role:'status','aria-live':'polite'}),sc=h('div',{class:'k-score'});
+    root.append(lead,sc,disco,ops,m,h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn',onclick:nuevo},'Otro caso')));
+    const R={img:[['si','Sí, cabe'],['no','No cabe'],['mismo','No: es el mismo disco']],clon:[['si','Sí, sin hacer nada antes'],['enc','Hay que encoger antes las particiones'],['no','No: no caben ni los datos']]};
+    let c,fin,ok=0,tot=0;
+    function nuevo(){fin=false;const op=pick(['img','clon']);let T0=pick([500,1000,2000]),occ,D,libre,r;
+      if(op==='img'){r=pick(['si','si','no','mismo']);T0=pick([500,1000]);occ=pick([80,120,160,200]);
+        if(r==='mismo'){D=T0;libre=T0-occ}else{D=pick([250,500,1000,2000]);libre=r==='si'?occ+pick([10,25,40]):occ-pick([10,25,40]);if(libre>D)D=500}}
+      else{r=pick(['si','enc','no']);if(r==='si'){occ=pick([100,200,300,400]);D=pick([500,1000,2000,4000].filter(x=>x>=T0))}
+        else{D=pick([250,500,1000].filter(x=>x<T0));occ=r==='enc'?Math.round(D*pick([.3,.4,.6])):Math.min(T0-20,Math.round(D*pick([1.2,1.4,1.6])))}}
+      c={op,r,T0,occ,D,libre};
+      lead.innerHTML=md(op==='img'?'Vas a hacer una **imagen**. ¿Se puede guardar ahí?':'Vas a **clonar** el primer disco en el segundo. ¿Se puede?');
+      const fila=(t,g,uso,txt)=>h('div',{class:'x-fila'},h('b',{class:'ancho'},t),h('div',{class:'x-barra',style:`width:${Math.max(26,Math.sqrt(g/4000)*100)}%`},h('i',{style:`width:${Math.round(uso/g*100)}%`}),h('span',{},txt)));
+      disco.innerHTML='';disco.append(fila('Origen',T0,occ,`${tam(T0)} · ${occ} GB ocupados`),op==='img'?(r==='mismo'?h('p',{class:'x-enc'},`Se guardaría en D:, otra partición de ese mismo disco, con ${libre} GB libres.`):fila('Se guarda en',D,D-libre,`${tam(D)} · ${libre} GB libres`)):fila('Destino',D,0,`${tam(D)} · vacío`));
+      ops.innerHTML='';R[op].forEach(([k,t])=>ops.append(h('button',{type:'button','data-k':k,onclick:()=>responde(k)},t)));msg(m,'',op==='img'?'Una imagen solo guarda lo ocupado.':'En una clonación, las particiones pasan con el mismo tamaño.');marca()}
+    function porque(){const {op,r,T0,occ,D,libre}=c;if(op==='img')return r==='si'?`Ocupará ${occ} GB como mucho y hay ${libre} libres.`:r==='no'?`Hacen falta hasta ${occ} GB y solo hay ${libre} libres.`:'Cabría, pero si ese disco se rompe se pierden los datos y la copia.';
+      return r==='si'?(D>T0?`El destino es más grande. Quedarán ${tam(D-T0)} sin asignar.`:'Los dos son del mismo tamaño.'):r==='enc'?`Los ${occ} GB de datos caben, pero las particiones ocupan ${tam(T0)}. Primero se encogen con GParted.`:`Hay ${occ} GB de datos y el destino es de ${tam(D)}. Hace falta un disco más grande.`}
+    function responde(k){if(fin)return;fin=true;tot++;if(k===c.r)ok++;[...ops.children].forEach(b=>{if(b.dataset.k===c.r)b.classList.add('ok');else if(b.dataset.k===k)b.classList.add('ko')});msg(m,k===c.r?'good':'bad',(k===c.r?'✓ <b>Bien.</b> ':'✗ <b>No.</b> ')+porque());marca()}
+    function marca(){sc.innerHTML=`<span>Aciertos: <b>${ok}/${tot}</b></span>`}
+    nuevo();
+  }
+
+  acts(document.getElementById('r-img'),[
+    {label:'¿Cuál necesita?',render:el=>sort(el,{intro:'¿Qué usarías en cada caso?',
+      buckets:[{id:'cop',name:'Copia de archivos'},{id:'img',name:'Imagen de disco'},{id:'clo',name:'Clonación'},{id:'ins',name:'Instantánea'}],
+      items:[
+        {t:'Dejar iguales los 20 ordenadores de un aula',b:'img',why:'Se hace una vez y se restaura 20.'},
+        {t:'Cambiar el disco de un portátil por un SSD, hoy mismo',b:'clo',why:'Un equipo y los dos discos delante.'},
+        {t:'Tener en un pendrive los trabajos de clase',b:'cop'},
+        {t:'Guardar cómo está el PC de un cliente antes de repararlo',b:'img',hint:'Se guarda en el taller y a lo mejor no se usa nunca.'},
+        {t:'Volver atrás en VirtualBox si algo sale mal',b:'ins'},
+        {t:'Pasar todo de un disco a otro sin guardar archivos por medio',b:'clo'},
+        {t:'Salvar las fotos del verano, sin Windows ni programas',b:'cop',hint:'Solo quiere sus archivos.'},
+        {t:'Guardar el estado de una máquina virtual antes de probar algo',b:'ins',why:'No sirve en un equipo real ni si se borra la máquina.'}]})},
+    {label:'El taller',render:taller},
+    {label:'¿Sirve este disco?',render:sirve},
+    {label:'Ordena el trabajo',render:el=>order(el,{intro:'Vas a cambiar el disco de un portátil con Windows clonándolo. Pon los pasos en orden.',top:'Primero',bottom:'Al final',
+      items:[{t:'Copiar los documentos a otro sitio, por si acaso',d:'Con Windows funcionando'},{t:'Quitar BitLocker y apagar del todo',d:'manage-bde y shutdown /s /t 0'},{t:'Conectar el SSD nuevo y arrancar desde el USB',d:'El disco tiene que estar quieto'},{t:'Elegir origen y destino, y leer el aviso',d:'El destino se borra'},{t:'Apagar y quitar el disco viejo',d:'Los dos tienen el mismo identificador'},{t:'Arrancar solo con el nuevo y mirar el hueco que sobra',d:'Se arregla con GParted'}],done:'Eso es. Y el disco viejo se guarda unos días sin borrar.'})},
+    {label:'¿Cuánto tarda?',render:el=>calc(el,{intro:'Pasa los GB <b>ocupados</b> a MB (aquí, 1 GB = 1000 MB), divide entre la velocidad y pasa los segundos a <b>minutos</b>.',
+      fields:[{label:'Minutos',w:'7em'}],
+      make:()=>{const [v,s]=pick([[50,'un disco USB lento'],[100,'un disco duro externo'],[200,'un disco duro rápido'],[400,'un SSD externo']]),min=pick([5,10,15,20,25,30]),gb=v*min*60/1000,t=pick([250,500,1000,2000].filter(x=>x>gb*1.2));
+        return{html:`<div class="qt">Disco de ${tam(t)} con <b>${String(gb).replace('.',',')} GB ocupados</b>. La imagen se guarda en ${s}, a <b>${v} MB/s</b>.</div>`,ans:[min],sol:`${String(gb).replace('.',',')} GB = ${gb*1000} MB. ${gb*1000} / ${v} = ${min*60} s. ${min*60} / 60 = ${min} minutos. El tamaño del disco no importa.`}}})},
+    {label:'Test',render:el=>quiz(el,{questions:[
+      {q:'¿Qué guarda una **imagen de disco**?',o:['El disco entero en unos archivos','Solo los documentos del usuario','Una foto de la pantalla de Windows','La lista de los programas'],a:0},
+      {q:'Un disco de 1 TB tiene 70 GB ocupados. ¿Cuánto puede llegar a ocupar su imagen?',o:['Unos 70 GB','Unos 930 GB','1 TB exacto','Unos 2 TB'],a:0,why:'Los huecos vacíos no se guardan y lo ocupado se comprime.'},
+      {q:'¿Dónde **no** se guarda nunca una imagen?',o:['En el mismo disco que copias','En un disco externo por USB','En una carpeta compartida de la red','En un segundo disco interno'],a:0,why:'Si ese disco se rompe, se pierden los datos y la copia.'},
+      {q:'¿Por qué se arranca desde un USB para hacer la imagen?',o:['El disco no puede estar en uso','Windows borraría la imagen al acabar','Así se cambia la licencia de Windows','El USB es siempre más rápido que un SSD'],a:0},
+      {q:'¿Qué haces **justo después** de crear la imagen?',o:['Verificar que se lee bien','Formatear el disco copiado','Borrar el origen','Pasarla de GPT a MBR en GParted'],a:0,why:'Una copia sin comprobar no es una copia.'},
+      {q:'Clonas un disco de 500 GB en uno de 1 TB. ¿Qué pasa con lo que sobra?',o:['Queda sin asignar','Se suma a C:','Se pierde para siempre','Se llena con otra copia'],a:0,why:'Después se amplía a mano.'},
+      {q:'Quieres clonar 1 TB en un SSD de 500 GB. Hay 200 GB ocupados. ¿Qué haces?',o:['Encoger antes las particiones','Clonar sin más, porque los datos caben','Comprimir los documentos y clonar','Cambiar el SSD de MBR a GPT y clonar'],a:0,why:'Caben los datos, pero no las particiones.'},
+      {q:'Has clonado y dejas los **dos discos** conectados. ¿Qué hace Windows?',o:['Deja uno sin conexión','Los junta en uno solo','Borra el más antiguo','Pide otra licencia'],a:0,why:'Los dos tienen el mismo identificador.'},
+      {q:'¿Para qué se pasa **Sysprep** antes de hacer la imagen de un aula?',o:['Para que no salgan todos iguales','Para que la imagen ocupe menos','Para que arranquen por la red','Para quitar los virus del maestro'],a:0,why:'Si no, todos tendrían el mismo nombre y los mismos datos internos.'},
+      {q:'¿Qué programa reparte imágenes **por la red** a muchos equipos?',o:['FOG','Rufus','GParted','VirtualBox'],a:0}]})}
   ]);
 })();
 </script></body></html>
