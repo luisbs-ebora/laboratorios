@@ -244,6 +244,16 @@ button.x-p .uso{position:absolute;left:0;bottom:0;height:9px;background:var(--ac
 @media(max-width:640px){.x-fila{display:block}.x-p{min-width:72px}}
 .x-fila>b.ancho{width:112px}.x-barra{position:relative;height:58px;border:2px solid var(--accent);border-radius:8px;overflow:hidden;display:flex;align-items:center;margin:6px 0;min-width:230px;background:var(--surface)}
 .x-barra i{position:absolute;inset:0 auto 0 0;background:var(--chip);border-right:2px solid var(--accent)}.x-barra i[style="width:0%"]{border:0}.x-barra span{position:relative;padding:0 12px;font-weight:600;font-size:15px}
+.x-apps{list-style:none;margin:8px 0 14px;padding:0;max-width:820px;display:grid;gap:8px}
+.x-apps li{display:flex;align-items:center;gap:12px;border:2px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--surface)}
+.x-apps li.ok{border-color:var(--good);background:var(--good-bg)}.x-apps li.ko{border-color:var(--bad);background:var(--bad-bg)}
+.x-apps .t{flex:1;min-width:0;display:flex;flex-direction:column}.x-apps .t b{font-size:17px}.x-apps .t span{font-size:15px}
+.x-apps button{all:unset;box-sizing:border-box;cursor:pointer;flex:none;width:136px;text-align:center;font:600 15px var(--f-body);padding:9px 8px;border:2px solid var(--accent);border-radius:8px;background:var(--chip)}
+.x-apps button[aria-checked=false]{border-color:var(--line);background:transparent}.x-apps button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}.x-apps button:disabled{cursor:default}
+.x-nota{border-left:5px solid var(--accent);background:var(--chip);border-radius:8px;padding:10px 14px;margin-bottom:12px}.x-nota ul{margin:6px 0 0;padding-left:20px}.x-nota li{margin:3px 0}
+.x-lim{border:2px solid var(--line);border-radius:10px;padding:8px 14px 12px;margin:0}.x-lim legend{font-weight:600;padding:0 6px}.x-lim label{display:flex;align-items:center;gap:10px;padding:6px 0;cursor:pointer}.x-lim input{width:22px;height:22px;accent-color:var(--accent)}
+.x-prev ul{list-style:none;margin:12px 0 0;padding:0}.x-prev li{border-bottom:1px solid var(--line);padding:7px 0;display:flex;flex-direction:column}.x-prev li span{font:500 14.5px var(--f-mono);overflow-wrap:anywhere}.x-prev p{margin:12px 0 0}
+.x-salud{max-width:560px;margin-bottom:14px}
 </style></head><body>
 <div class="wrap">
 <header>
@@ -256,6 +266,7 @@ button.x-p .uso{position:absolute;left:0;bottom:0;height:9px;background:var(--ac
   <button class="tab" role="tab" data-t="usb"><b>USB y arranque</b><span>Sesión 1 · Preinstalación, ISO y secuencia de arranque</span></button>
   <button class="tab" role="tab" data-t="part"><b>Particiones</b><span>Sesión 2 · Crear, reducir, extender y mover</span></button>
   <button class="tab" role="tab" data-t="img"><b>Imágenes de disco</b><span>Sesión 3 · Hacer, verificar, restaurar y clonar</span></button>
+  <button class="tab" role="tab" data-t="mant"><b>Mantener y optimizar</b><span>Sesión 4 · Disco, arranque, limpieza y reparación</span></button>
 </nav>
 <section class="panel" id="p-usb" role="tabpanel" hidden>
   <h2>USB y arranque</h2>
@@ -268,6 +279,10 @@ button.x-p .uso{position:absolute;left:0;bottom:0;height:9px;background:var(--ac
 <section class="panel" id="p-img" role="tabpanel" hidden>
   <h2>Imágenes de disco</h2>
   <div id="r-img"></div>
+</section>
+<section class="panel" id="p-mant" role="tabpanel" hidden>
+  <h2>Mantener y optimizar</h2>
+  <div id="r-mant"></div>
 </section>
 </div>
 <script>
@@ -783,6 +798,106 @@ const T=(function(){
       {q:'Has clonado y dejas los **dos discos** conectados. ¿Qué hace Windows?',o:['Deja uno sin conexión','Los junta en uno solo','Borra el más antiguo','Pide otra licencia'],a:0,why:'Los dos tienen el mismo identificador.'},
       {q:'¿Para qué se pasa **Sysprep** antes de hacer la imagen de un aula?',o:['Para que no salgan todos iguales','Para que la imagen ocupe menos','Para que arranquen por la red','Para quitar los virus del maestro'],a:0,why:'Si no, todos tendrían el mismo nombre y los mismos datos internos.'},
       {q:'¿Qué programa reparte imágenes **por la red** a muchos equipos?',o:['FOG','Rufus','GParted','VirtualBox'],a:0}]})}
+  ]);
+})();
+/* ================= S4 · MANTENER Y OPTIMIZAR ================= */
+(function(){
+  const {acts,sort,quiz,h,md,msg}=K,{pick}=T;
+  const mezcla=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  const N=['Rosa','Julián','Marta','Óscar','Inés','Paco'],ent=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),num=(x,d=1)=>x.toFixed(d).replace('.',',').replace(/,0$/,'');
+
+  // Aligera el arranque: qué se deshabilita según lo que usa el cliente
+  const SIEMPRE=[['Icono de Seguridad de Windows','Bajo','Es el aviso del antivirus'],['Controlador de sonido','Bajo','Sin él puede fallar el sonido'],['Panel táctil','Bajo','Es del panel táctil del portátil'],['Panel de la tarjeta gráfica','Medio','Es del controlador de la gráfica']];
+  const SOBRA=[['Tienda de juegos','Alto'],['Lanzador de otro juego','Alto'],['Avisos de la impresora','Bajo'],['Asistente de la marca del portátil','Medio'],['Buscador de ofertas','Medio'],['Actualizador de un lector de PDF','Bajo']];
+  const DEP=[['Música en línea','Alto','musica','escucha música toda la mañana, desde que lo enciende'],['Copias en la nube','Medio','nube','guarda los documentos en la nube y quiere que se copien solos'],['Chat de trabajo','Alto','chat','trabaja con un chat que tiene que estar abierto desde que enciende'],['Botones extra del ratón','Bajo','raton','usa los botones especiales de su ratón para trabajar']];
+  function arranque(root){
+    const lead=h('p',{class:'lead'}),sc=h('div',{class:'k-score'}),lista=h('ul',{class:'x-apps'}),m=h('div',{class:'k-msg',role:'status','aria-live':'polite'});
+    root.append(lead,sc,lista,m,h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn',onclick:reinicia},'Reiniciar'),h('button',{class:'btn alt',onclick:nuevo},'Otro cliente')));
+    let c,fin,ok=0,tot=0;
+    function nuevo(){fin=false;const usa=mezcla(DEP),si=usa.slice(0,2),no=usa.slice(2);
+      c={q:pick(N),si,apps:mezcla([...mezcla(SIEMPRE).slice(0,2).map(a=>({n:a[0],i:a[1],d:1,por:a[2]})),...mezcla(SOBRA).slice(0,3).map(a=>({n:a[0],i:a[1],d:0,por:'No lo usa al encender'})),...si.map(a=>({n:a[0],i:a[1],d:1,por:'Lo necesita: '+a[3]})),...no.map(a=>({n:a[0],i:a[1],d:0,por:'No ha dicho que lo use'}))]).map(a=>({...a,on:true}))};
+      lead.innerHTML=md(`**${c.q}** ${si[0][3]}. También ${si[1][3]}. Lo demás no lo usa. **Deshabilita lo que sobra** y reinicia.`);pinta();msg(m,'','Impacto de inicio: cuánto retrasa cada uno el encendido.');marca()}
+    function pinta(res){lista.innerHTML='';c.apps.forEach(a=>{const mal=res&&(a.on?1:0)!==a.d;lista.append(h('li',{class:res?(mal?'ko':'ok'):''},h('span',{class:'t'},h('b',{},a.n),h('span',{},res?a.por:'Impacto: '+a.i)),h('button',{type:'button',role:'switch','aria-checked':String(a.on),'aria-label':a.n+' al iniciar',onclick:e=>{if(fin)return;a.on=!a.on;e.target.setAttribute('aria-checked',String(a.on));e.target.textContent=a.on?'Habilitado':'Deshabilitado'}},a.on?'Habilitado':'Deshabilitado')));if(res)lista.lastChild.lastChild.disabled=true})}
+    function reinicia(){if(fin)return;fin=true;tot++;const q=c.apps.filter(a=>!a.on&&a.d),s=c.apps.filter(a=>a.on&&!a.d),P={Alto:14,Medio:7,Bajo:2},t=on=>25+c.apps.filter(a=>on||a.on).reduce((x,a)=>x+P[a.i],0);pinta(true);
+      if(!q.length&&!s.length){ok++;msg(m,'good',`✓ <b>Perfecto.</b> Antes tardaba ${t(1)} segundos y ahora ${t(0)}, y a ${c.q} no le falta nada.`)}
+      else msg(m,'bad','✗ '+(q.length?`<b>Has quitado algo que hacía falta:</b> ${q.map(a=>a.n).join(', ')}. `:'')+(s.length?`<b>Siguen arrancando sin necesidad:</b> ${s.map(a=>a.n).join(', ')}.`:''));marca()}
+    function marca(){sc.innerHTML=`<span>Equipos bien: <b>${ok}/${tot}</b></span>`}
+    nuevo();
+  }
+
+  // Limpieza con cabeza: previsualizar y purgar
+  function limpieza(root){
+    const lead=h('p',{class:'lead'}),sc=h('div',{class:'k-score'}),box=h('div',{class:'x-dos'}),m=h('div',{class:'k-msg',role:'status','aria-live':'polite'});
+    root.append(lead,sc,box,m,h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn alt',onclick:nuevo},'Otro cliente')));
+    let c,fin,vis,ok=0,tot=0;
+    function nuevo(){fin=false;vis=null;const q=pick(N),pap=Math.random()<.5,des=Math.random()<.5,coo=Math.random()<.4;
+      const I=[{k:'tmp',n:'Archivos temporales',g:ent(20,80)/10,b:1,v:'Restos de instalaciones y actualizaciones'},{k:'cac',n:'Caché del navegador',g:ent(8,40)/10,b:1,v:'Trozos de páginas web visitadas'},
+        {k:'pap',n:'Papelera de reciclaje',g:ent(10,50)/10,b:pap?0:1,v:pap?'facturas-2026.xlsx, contrato.pdf, foto-borrosa.jpg':'foto-borrosa.jpg, instalador-viejo.exe'},{k:'des',n:'Descargas',g:ent(50,200)/10,b:des?0:1,v:des?'trabajo-final.docx, matrícula.pdf, varios instaladores':'Solo instaladores repetidos'},
+        {k:'coo',n:'Cookies',g:.1,b:0,v:'Las sesiones abiertas de todas sus webs'},{k:'con',n:'Contraseñas guardadas',g:.1,b:0,v:'32 usuarios y contraseñas'}];
+      const N1=[pap?'En la papelera tiene unas facturas que quiere recuperar.':'Dice que en la papelera no hay nada que quiera.',des?'En Descargas guarda trabajos que todavía necesita.':'Dice que de Descargas lo puedes borrar todo.','No quiere tener que volver a entrar en sus webs.'];
+      c={q,I,txt:mezcla(N1)};lead.innerHTML=md(`**${q}** quiere más espacio libre. Borra **todo lo que se pueda** y nada de lo que necesita.`);box.innerHTML='';
+      const op=h('fieldset',{class:'x-lim'},h('legend',{},'¿Qué se limpia?'),...I.map(x=>h('label',{},h('input',{type:'checkbox','data-k':x.k,onchange:()=>{vis=null;out.innerHTML='<p>Has cambiado la lista: vuelve a previsualizar.</p>'}}),h('span',{},x.n)))),out=h('div',{class:'x-prev','aria-live':'polite'},h('p',{},'Aquí sale lo que se borraría.'));
+      box.append(h('div',{},h('div',{class:'x-nota'},h('b',{},'Lo que te ha contado '+q),h('ul',{},...c.txt.map(t=>h('li',{},t)))),op),h('div',{class:'x-ruf'},h('div',{class:'row'},h('button',{class:'btn alt',onclick:previa},'Previsualizar'),h('button',{class:'btn',onclick:purga},'Purgar')),out));
+      const sel=()=>I.filter(x=>op.querySelector(`[data-k=${x.k}]`).checked);
+      function previa(){if(fin)return;const s=sel();if(!s.length)return msg(m,'warn','No has marcado nada.');vis=1;out.innerHTML='';out.append(h('ul',{},...s.map(x=>h('li',{},h('b',{},`${x.n}: ${num(x.g)} GB`),h('span',{},x.v)))),h('p',{html:`Espacio de disco que se recuperará: <b>${num(s.reduce((a,x)=>a+x.g,0))} GB</b>`}));msg(m,'','No se ha borrado nada todavía. Lee la lista.')}
+      function purga(){if(fin)return;const s=sel();if(!s.length)return msg(m,'warn','No has marcado nada.');if(!vis)return msg(m,'warn','Primero <b>Previsualizar</b>: mira qué se va a borrar antes de hacerlo.');
+        fin=true;tot++;op.disabled=true;const mal=s.filter(x=>!x.b),fal=I.filter(x=>x.b&&!s.includes(x));const T={pap:'las facturas que estaban en la papelera',des:'los trabajos que guardaba en Descargas',coo:'las sesiones de todas sus webs',con:'todas las contraseñas guardadas'};
+        if(mal.length)msg(m,'bad',`✗ <b>Has borrado ${mal.map(x=>T[x.k]).join(' y ')}.</b> Purgar no pasa por la papelera: solo se arregla con una copia de seguridad.`);
+        else if(fal.length)msg(m,'warn',`Nadie ha perdido nada, pero se podía limpiar también: <b>${fal.map(x=>x.n).join(', ')}</b> (${num(fal.reduce((a,x)=>a+x.g,0))} GB).`);
+        else{ok++;msg(m,'good',`✓ <b>Limpio y sin sustos.</b> ${q} tiene ${num(s.reduce((a,x)=>a+x.g,0))} GB más.`)}marca()}
+      msg(m,'','Lee lo que te ha contado, marca, previsualiza y después purga.');marca()}
+    function marca(){sc.innerHTML=`<span>Limpiezas perfectas: <b>${ok}/${tot}</b></span>`}
+    nuevo();
+  }
+
+  // ¿Qué dice el disco?
+  function salud(root){
+    const box=h('div'),ops=h('div',{class:'x-ops',role:'group','aria-label':'Qué haces'}),m=h('div',{class:'k-msg',role:'status','aria-live':'polite'}),sc=h('div',{class:'k-score'});
+    root.append(h('p',{class:'lead',html:md('Lee los datos del disco como los da CrystalDiskInfo. ¿Qué haces **primero**?')}),sc,box,ops,m,h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn',onclick:nuevo},'Otro disco')));
+    const R=[['bien','Nada: apuntarlo y volver a mirar'],['copia','Copiar el disco ya y cambiarlo'],['calor','Limpiar el polvo y mejorar el aire']];let c,fin,ok=0,tot=0;
+    function nuevo(){fin=false;const ssd=Math.random()<.5,r=pick(['bien','copia','copia','calor']),lim=ssd?60:50;const mal=r==='copia'&&Math.random()<.35,sube=r==='copia'&&!mal&&Math.random()<.5;
+      const sec=r!=='copia'?0:sube?ent(24,60):ent(8,200),ant=r!=='copia'?0:sube?ent(1,9):null;
+      c={r,ssd,lim,mal,sube,sec,ant,t:r==='calor'?lim+ent(3,12):ent(28,lim-8),h:ent(8,300)*100};
+      const est=r!=='copia'?'Bueno':mal?'Malo':'Riesgo';box.innerHTML='';
+      const f=(a,b)=>h('tr',{},h('th',{scope:'row'},a),h('td',{},b));
+      box.append(h('table',{class:'x-ficha x-salud'},h('tbody',{},f('Tipo',ssd?'SSD':'Disco duro (HDD)'),f('Estado de salud',est),f('Temperatura',c.t+' °C'),f('Horas encendido',String(c.h)),f('Sectores reasignados',String(sec)),f('Hace 3 meses',ant===null?'No se miró':ant+' sectores reasignados'))));
+      ops.innerHTML='';R.forEach(([k,t])=>ops.append(h('button',{type:'button','data-k':k,onclick:()=>resp(k)},t)));msg(m,'','Mira el estado, la temperatura y los sectores. ¿Es un HDD o un SSD?');marca()}
+    function por(){if(c.r==='bien')return`Estado Bueno, sin sectores reasignados y a ${c.t} °C, por debajo de los ${c.lim} de aviso. Las horas solo se apuntan.`;if(c.r==='calor')return`La salud es buena, pero está a ${c.t} °C y un ${c.ssd?'SSD':'disco duro'} avisa a partir de ${c.lim}. Equipo apagado y desenchufado para limpiar.`;
+      return c.mal?'Estado Malo: puede dejar de funcionar en cualquier momento.':c.sube?`Estado Riesgo, y en tres meses ha pasado de ${c.ant} a ${c.sec} sectores estropeados. Va a peor.`:`Estado Riesgo, con ${c.sec} sectores estropeados. Aunque el cliente diga que va bien, el disco está avisando.`}
+    function resp(k){if(fin)return;fin=true;tot++;if(k===c.r)ok++;[...ops.children].forEach(b=>{if(b.dataset.k===c.r)b.classList.add('ok');else if(b.dataset.k===k)b.classList.add('ko')});msg(m,k===c.r?'good':'bad',(k===c.r?'✓ <b>Bien.</b> ':'✗ <b>No.</b> ')+por());marca()}
+    function marca(){sc.innerHTML=`<span>Aciertos: <b>${ok}/${tot}</b></span>`}
+    nuevo();
+  }
+
+  acts(document.getElementById('r-mant'),[
+    {label:'¿Hace falta?',render:el=>sort(el,{intro:'¿Es **mantenimiento**, es **optimización** o es **mejor no hacerlo**?',
+      buckets:[{id:'man',name:'Mantenimiento',sub:'Que no falle'},{id:'opt',name:'Optimización',sub:'Que vaya mejor'},{id:'no',name:'Mejor no'}],
+      items:[
+        {t:'Pasar un examen de virus cada mes',b:'man'},{t:'Mirar la salud del disco cada tres meses',b:'man'},{t:'Instalar las actualizaciones de seguridad',b:'man',hint:'Se hace aunque el equipo vaya bien.'},
+        {t:'Quitar del arranque una tienda de juegos',b:'opt'},{t:'Desinstalar programas que nadie usa',b:'opt'},{t:'Vaciar los archivos temporales de un disco lleno',b:'opt'},
+        {t:'Pasar un limpiador del registro',b:'no',why:'Microsoft no les da soporte: pueden obligar a reinstalar.'},{t:'Desfragmentar un SSD',b:'no',why:'Al SSD se le hace TRIM.'},{t:'Tener dos antivirus a la vez',b:'no',why:'Se estorban.'},{t:'Instalar el programa del anuncio «1.432 errores»',b:'no',hint:'¿Cómo lo sabe una página web?'}]})},
+    {label:'¿Con qué lo miras?',render:el=>sort(el,{intro:'¿Qué usarías en cada caso?',
+      buckets:[{id:'cdi',name:'CrystalDiskInfo'},{id:'sfc',name:'DISM y sfc'},{id:'seg',name:'Seguridad de Windows'},{id:'adm',name:'Administrador de tareas'},{id:'sen',name:'Sensor de almacenamiento'}],
+      items:[
+        {t:'Quieres saber cuántas horas lleva encendido un disco',b:'cdi'},{t:'El disco hace ruidos raros y va a tirones',b:'cdi',hint:'¿Está sano el disco?'},
+        {t:'Windows da errores raros porque tiene archivos dañados',b:'sfc'},{t:'Hay que cambiar archivos rotos de Windows por buenos',b:'sfc'},
+        {t:'Salen anuncios solos después de instalar un juego pirata',b:'seg'},{t:'Un virus no se deja borrar: hace falta un examen sin conexión',b:'seg'},
+        {t:'Tarda tres minutos en encender y se abren quince programas',b:'adm'},{t:'Quieres ver el impacto de inicio de cada programa',b:'adm'},
+        {t:'Que los temporales se borren solos cada semana',b:'sen'},{t:'Que la papelera se vacíe sola a los 30 días',b:'sen'}]})},
+    {label:'Aligera el arranque',render:arranque},
+    {label:'Limpia con cabeza',render:limpieza},
+    {label:'¿Qué dice el disco?',render:salud},
+    {label:'Test',render:el=>quiz(el,{questions:[
+      {q:'¿Qué es lo **primero** ante un equipo lento?',o:['Preguntar y medir cómo está','Formatear e instalar Windows','Instalar un programa que lo acelere','Vaciar Descargas y la papelera'],a:0},
+      {q:'¿Qué **no** guarda un punto de restauración?',o:['Los documentos','Los programas instalados','La configuración de Windows','Los archivos del sistema'],a:0,why:'Por eso no sustituye a la copia de seguridad.'},
+      {q:'CrystalDiskInfo pone **Riesgo** y el equipo va bien. ¿Qué haces?',o:['Copiar el disco hoy y cambiarlo','Desfragmentarlo','Volver a mirarlo dentro de un año','Pasar sfc para arreglar los sectores'],a:0},
+      {q:'¿En qué orden se repara Windows?',o:['Primero DISM y después sfc','Primero sfc y después DISM','Primero TRIM y después sfc','Primero BleachBit y después DISM'],a:0,why:'DISM trae las piezas buenas que luego usa sfc.'},
+      {q:'¿Qué hace el botón **Previsualizar** de BleachBit?',o:['Enseña lo que se borraría','Borra los temporales','Crea una copia de los archivos','Manda los archivos a la papelera'],a:0},
+      {q:'Has **deshabilitado** un programa del arranque. ¿Qué ha pasado con él?',o:['Sigue instalado, pero no se abre solo','Se ha desinstalado de Windows','Está en la papelera, por si vuelve a hacer falta','Se ha actualizado a la última versión del fabricante'],a:0,why:'Se puede abrir cuando haga falta.'},
+      {q:'¿Qué hace Windows al **optimizar** un SSD?',o:['Le manda la orden TRIM','Junta los trozos de los archivos','Lo formatea','Borra los archivos temporales'],a:0},
+      {q:'¿Qué se puede borrar **sin preguntar** al cliente?',o:['Los archivos temporales','La carpeta de Descargas','Las contraseñas del navegador','La papelera de reciclaje'],a:0},
+      {q:'¿Para quién es ideal un programa **portable**?',o:['Para el técnico que pasa una vez','Para el cliente que lo usa a diario','Para un equipo que no tiene puertos USB','Para que arranque siempre con Windows'],a:0,why:'Se ejecuta desde un USB y no deja nada instalado.'},
+      {q:'PC con disco duro y sin virus, ya limpio, pero lento. ¿Qué se nota **más**?',o:['Clonarlo a un SSD','Limpiar el registro','Otro antivirus más','Vaciar la RAM'],a:0}]})}
   ]);
 })();
 </script></body></html>
