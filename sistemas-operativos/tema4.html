@@ -227,6 +227,11 @@ select,label.lbl{max-width:100%;min-width:0}
 .x-par button[aria-pressed="true"]{border-color:var(--accent);background:var(--chip)}.x-par button:focus-visible{outline:3px solid var(--accent)}
 .x-mv{border:2px solid var(--line);border-radius:12px;padding:12px 18px;margin:8px 0 12px;max-width:720px}.x-mv label>span{min-width:11em;font-weight:600}
 .x-cal{border-collapse:collapse;margin:8px 0}.x-cal th,.x-cal td{border:1px solid var(--line);width:44px;height:34px;text-align:center;font-size:16px}.x-cal th{background:var(--chip)}
+.x-bar{display:flex;gap:3px;height:74px;margin:10px 0 14px;max-width:900px}.x-bar div{border-radius:8px;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden;font:600 14px/1.25 var(--f-body);color:#fff;min-width:0;text-align:center}
+.x-bar .o{background:#1F5F99}.x-bar .l{background:#4A7FB0}.x-bar .u{background:#2F7A4C}
+.x-dis input[type=range]{width:min(100%,520px);accent-color:var(--accent)}.x-dis fieldset{border:2px solid var(--line);border-radius:12px;padding:8px 16px 12px;margin:10px 0;max-width:900px}.x-dis legend{font:600 16px var(--f-head);padding:0 6px}
+.x-dis label{display:flex;gap:10px;align-items:center;margin:8px 0;font-size:16.5px}.x-dis input[type=radio],.x-dis input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent);flex:none}
+.x-con.ub{background:#300A24}.x-con.ub .lin span{color:#8AE234}.x-con input.ciego{color:transparent;caret-color:transparent}
 </style></head><body>
 <div class="wrap">
 <header>
@@ -239,6 +244,7 @@ select,label.lbl{max-width:100%;min-width:0}
   <button class="tab" role="tab" data-t="antes"><b>Antes de instalar</b><span>Sesión 1 · Requisitos, licencias y particiones</span></button>
   <button class="tab" role="tab" data-t="arranque"><b>El arranque</b><span>Sesión 2 · BIOS, UEFI, bcdedit y GRUB</span></button>
   <button class="tab" role="tab" data-t="windows"><b>Instalar Windows</b><span>Sesión 3 · Máquina virtual, instalación y Windows Update</span></button>
+  <button class="tab" role="tab" data-t="linux"><b>Instalar Ubuntu</b><span>Sesión 4 · Arranque dual, terminal y apt</span></button>
 </nav>
 <section class="panel" id="p-antes" role="tabpanel" hidden>
   <h2>Antes de instalar</h2>
@@ -251,6 +257,10 @@ select,label.lbl{max-width:100%;min-width:0}
 <section class="panel" id="p-windows" role="tabpanel" hidden>
   <h2>Instalar Windows</h2>
   <div id="r-windows"></div>
+</section>
+<section class="panel" id="p-linux" role="tabpanel" hidden>
+  <h2>Instalar Ubuntu</h2>
+  <div id="r-linux"></div>
 </section>
 </div>
 <script>
@@ -822,6 +832,164 @@ const T=(function(){
       {q:'¿Qué hace la orden `winver`?',o:['Dice qué versión tienes','Busca actualizaciones nuevas','Activa tu licencia'],a:0},
       {q:'VirtualBox dice que **VT-x** está desactivado. ¿Dónde se activa?',o:['En la BIOS/UEFI del PC real','En la BIOS de la máquina virtual','En Windows Update del invitado'],a:0},
       {q:'¿Qué anotación de incidencia está **bien hecha**?',o:['Mensaje exacto, causa y solución','«No iba, pero ya está arreglado»','La hora a la que se avisó al jefe'],a:0}]})}
+  ]);
+})();
+
+/* ================= S4 · INSTALAR UBUNTU ================= */
+(function(){
+  const {acts,sort,order,quiz,h,md,msg}=K,{pick}=T;
+
+  // ---------- Reparto del disco ----------
+  function disco(root){
+    const lead=h('p',{class:'lead'}),caja=h('div',{class:'x-dis'}),m=h('div',{class:'k-msg',role:'status','aria-live':'polite'}),sc=h('b',{},'0/0');
+    root.append(lead,h('p',{class:'mono'},'Encargos bien: ',sc),caja,m,h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn',onclick:inst},'Instalar'),h('button',{class:'btn alt',onclick:nuevo},'Otro encargo')));
+    const LIBRE=20,MIN=25;let e,f,ok=0,n=0,cont;
+    function nuevo(){const t=pick(['dual','dual','dual','solo','home']),d=pick([120,240,480]),w=pick([40,50,60,70]);e={t,d,w,bit:Math.random()<.55,mir:false};cont=false;
+      lead.innerHTML=md({dual:`Un disco de **${d} GB** con Windows 11, que ocupa **${w} GB**. El cliente quiere **los dos sistemas**. A Windows hay que dejarle al menos **${LIBRE} GB libres**.`,
+        solo:`Un portátil viejo con un disco de **${d} GB** y un Windows que **ya no se quiere**. Se va a dedicar **solo a Ubuntu**.`,
+        home:`Un disco de **${d} GB** vacío. El cliente quiere que sus documentos **sobrevivan** si un día hay que reinstalar Ubuntu.`}[t]);
+      const g='d'+Math.random().toString(36).slice(2),ra=(v,x)=>{const i=h('input',{type:'radio',name:g,value:v,'aria-label':x});i.addEventListener('change',pinta);return h('label',{},i,x)};
+      f={cop:h('input',{type:'checkbox','aria-label':'Copia de seguridad hecha'}),ran:h('input',{type:'range',min:5,max:d-5,step:5,value:10,'aria-label':'Gigas para Ubuntu'}),bar:h('div',{class:'x-bar'}),gb:h('b',{}),div:h('div',{}),est:h('p',{},'')};
+      f.ran.addEventListener('input',pinta);
+      caja.innerHTML='';
+      caja.append(h('fieldset',{},h('legend',{},'Antes de instalar'),h('label',{},f.cop,'Copia de seguridad hecha'),e.t==='dual'?h('div',{class:'row'},h('button',{class:'btn alt',onclick:mira},'manage-bde -status C:'),h('button',{class:'btn alt',onclick:quita},'manage-bde -off C:')):'',f.est),
+        h('fieldset',{},h('legend',{},'Configuración del disco'),ra('borrar','Borrar disco e instalar Ubuntu'),e.t==='dual'?ra('junto','Instalar Ubuntu junto a Windows Boot Manager'):'',ra('manual','Instalación manual: una partición para / y otra para /home'),f.div));
+      f.div.append(h('p',{},'Arrastra el divisor. Ubuntu: ',f.gb),f.ran,f.bar);pinta();msg(m,'','Prepara lo que haga falta, elige la opción y pulsa «Instalar».')}
+    const op=()=>{const r=caja.querySelector('input[type=radio]:checked');return r?r.value:''};
+    function pinta(){f.div.hidden=op()!=='junto';const u=+f.ran.value,li=e.d-u-e.w;f.gb.textContent=u+' GB';f.bar.innerHTML='';
+      const b=(c,g,t)=>{if(g>0)f.bar.append(h('div',{class:c,style:`flex:${g}`},h('span',{},g/e.d<.14?'':t),h('span',{},g+' GB')))};b('o',Math.min(e.w,e.d-u),'Windows ocupa');b('l',li,'Libre');b('u',u,'Ubuntu')}
+    function mira(){e.mir=true;f.est.textContent=`Volumen C: · Porcentaje cifrado: ${e.bit?'100,0':'0,0'} %`}
+    function quita(){if(!e.mir)return msg(m,'','Primero mira si está cifrado, con manage-bde -status C:');if(!e.bit)return msg(m,'','No estaba cifrado: no hay nada que quitar.');e.bit=false;mira();msg(m,'','Descifrado. En un equipo real tarda un rato: se repite el status hasta que ponga 0 %.')}
+    function inst(){const o=op(),u=+f.ran.value,p=[];if(!o)return msg(m,'bad','✗ Elige una opción en «Configuración del disco».');
+      if(e.t!=='home'&&!f.cop.checked)p.push(e.t==='solo'?'el disco se borra entero y no has hecho la <b>copia de seguridad</b>':'vas a tocar un disco con datos sin <b>copia de seguridad</b>');
+      if(e.t==='dual'){if(o==='borrar')p.push('«Borrar disco» se lleva Windows por delante, y el cliente quiere los dos');if(o==='manual')p.push('esa opción reparte el disco a mano para Ubuntu solo. Para los dos sistemas, la de «junto a»');
+        if(o==='junto'){if(e.bit)p.push(e.mir?'el instalador se para: <b>Desactive BitLocker para continuar</b>':'el instalador se para: <b>Desactive BitLocker para continuar</b>. No habías mirado si estaba cifrado');
+          if(u<MIN)p.push(`${u} GB no llegan para Ubuntu: pide ${MIN}`);const li=e.d-u-e.w;if(li<0)p.push('Windows no cabe: le dejas menos de lo que ya ocupa');else if(li<LIBRE)p.push(`a Windows le quedan ${li} GB libres y hacen falta ${LIBRE}`)}}
+      if(e.t==='solo'&&o!=='borrar')p.push('Ubuntu va a estar solo y no piden nada especial: lo sencillo es borrar el disco');
+      if(e.t==='home'&&o!=='manual')p.push('así los documentos van dentro de la raíz y se pierden al reinstalar: hace falta <b>/home</b> en su propia partición');
+      if(!cont){n++;if(!p.length)ok++;cont=true;sc.textContent=ok+'/'+n}
+      if(p.length)msg(m,'bad','✗ '+p.join('; ')+'.');else msg(m,'good','✓ <b>Instalado.</b> '+{dual:'Windows y Ubuntu comparten la partición EFI. Si no sale el menú, toca GRUB.',solo:'Ubuntu crea la partición EFI y la raíz en ext4.',home:'Al reinstalar, se formatea / y no se toca /home.'}[e.t]+' Pulsa «Otro encargo» para repetir.')}
+    nuevo();
+  }
+
+  // ---------- Terminal de Ubuntu (simulada) ----------
+  function term(root){
+    root.append(h('p',{class:'lead',html:md('Este Ubuntu lleva **dos meses** sin encenderse. Ponlo al día y prueba a instalar y quitar un programa. Es un simulador: no puedes romper nada.')}));
+    const con=h('div',{class:'x-con ub'}),lista=h('ol',{class:'x-lista'}),m=h('div',{class:'k-msg',role:'status','aria-live':'polite'}),chu=h('details',{class:'x-chu'},h('summary',{},'Ver las órdenes'),...['sudo apt update','apt list --upgradable','sudo apt upgrade','sudo apt install programa','sudo apt remove programa','sudo apt autoremove','lsb_release -a'].map(c=>h('code',{},c)));
+    const inp=h('input',{type:'text','aria-label':'Escribe la orden',autocomplete:'off',autocapitalize:'off',spellcheck:'false'}),pr=h('span',{},''),lin=h('div',{class:'lin'},pr,inp);
+    root.append(h('div',{class:'x-dos'},h('div',{},con,h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn alt',onclick:ini},'Empezar de nuevo'))),h('div',{},lista,chu)),m);
+    con.addEventListener('click',()=>{if(!String(getSelection()))inp.focus()});
+    const PK={vlc:'reproductor de vídeo',gimp:'editor de imágenes',htop:'monitor de procesos',keepassxc:'gestor de contraseñas'};
+    let prog,num,upd,upg,ins,quit,auto,ver,pas,modo,pend,hist,hi;
+    const P='alumno@ubuntu:~$ ';
+    const PASOS=()=>['Actualiza la lista de programas','Instala las actualizaciones',`Instala ${prog} (${PK[prog]})`,'Mira qué versión de Ubuntu tienes',`Desinstala ${prog}`,'Borra las piezas que sobran'];
+    const hecho=()=>[upd,upg,ins,ver,quit,auto];
+    const out=t=>{lin.before(h('pre',{},t));con.scrollTop=con.scrollHeight};
+    function ini(){con.innerHTML='';con.append(lin);prog=pick(Object.keys(PK));num=pick([37,58,84,112,146]);upd=upg=ins=quit=auto=ver=pas=false;modo='';pend=null;hist=[];hi=0;poner('');inp.value='';pinta();msg(m,'','Escribe la orden del primer paso y pulsa Intro.')}
+    function poner(x){modo=x;pr.textContent=x==='clave'?'[sudo] contraseña para alumno: ':x==='sn'?'¿Desea continuar? [S/n] ':P;inp.classList.toggle('ciego',x==='clave')}
+    function pinta(){const a=hecho(),k=a.indexOf(false);lista.innerHTML='';PASOS().forEach((t,i)=>lista.append(h('li',{class:a[i]?'ok':i===k?'now':''},(a[i]?'✓ ':(i+1)+'. ')+t)))}
+    const mal=t=>msg(m,'bad','✗ '+t);
+    function fin(t){pinta();const k=hecho().indexOf(false);if(k<0)msg(m,'good','<b>¡Terminado!</b> '+t+' Ahora hazlo en la máquina virtual.');else msg(m,'good','✓ '+t+` Lo siguiente es el paso ${k+1}.`)}
+    const CAB='Leyendo lista de paquetes... Hecho\nCreando árbol de dependencias... Hecho\n';
+    function run(v){
+      if(modo==='clave'){out(pr.textContent);if(!v){mal('No has escrito nada. Aunque no se vea, hay que escribirla.');return}pas=true;poner('');return haz(pend)}
+      if(modo==='sn'){out(pr.textContent+v);poner('');if(v.trim()===''||/^s(í|i)?$/i.test(v.trim()))return pend();out('Abortado.');return msg(m,'','Has dicho que no: no se ha tocado nada. Repite la orden.')}
+      const t=v.trim().replace(/\s+/g,' ');if(!t)return;out(P+v);
+      const s=/^sudo( |$)/.test(t),a=s?t.replace(/^sudo ?/,''):t;
+      if(s&&!a)return mal('Detrás de <b>sudo</b> va la orden que quieres hacer como administrador.');
+      if(/^(?:apt|apt-get) +(update|upgrade|install|remove|autoremove)/.test(a)&&!s){const l=/update/.test(a)?'/var/lib/apt/lists/lock':'/var/lib/dpkg/lock-frontend';out(`E: No se pudo abrir el fichero de bloqueo «${l}» - open (13: Permiso denegado)`);return mal('Permiso denegado: esta orden cambia cosas y necesita <b>sudo</b> delante.')}
+      if(s&&!pas){pend=a;poner('clave');return msg(m,'','Inventa una contraseña y pulsa Intro. <b>No se ve nada al escribir</b>, ni asteriscos: es normal.')}
+      haz(a)}
+    function pide(t,fn){out(t);pend=fn;poner('sn');msg(m,'','Lee lo que va a hacer. <b>S</b> e Intro para seguir; <b>n</b> para dejarlo.')}
+    function haz(a){let r;a=a.replace(/^apt-get /,'apt ');
+      if(a==='apt'||a==='apt-get')return mal('Falta decirle a apt qué hacer: update, upgrade, install…');
+      if(a==='apt update'){out(`Obj:1 http://es.archive.ubuntu.com/ubuntu noble InRelease\nDes:2 http://security.ubuntu.com/ubuntu noble-security InRelease\n${CAB}${upg?'Todos los paquetes están actualizados.':`Se pueden actualizar ${num} paquetes. Ejecute «apt list --upgradable» para verlos.`}\n`);upd=true;return fin(upg?'La lista ya estaba al día.':`Solo ha mirado la lista: hay ${num} pendientes y todavía no se ha instalado ninguno.`)}
+      if(a==='apt list --upgradable'){if(!upd){out('Listando... Hecho\n');return mal('No sale nada porque la lista es de hace dos meses. Primero, <b>sudo apt update</b>.')}out(upg?'Listando... Hecho\n':`Listando... Hecho\nfirefox/noble-updates\nlinux-image-generic/noble-updates\nopenssl/noble-security\n… y ${num-3} más\n`);return msg(m,'','Esta orden solo mira: por eso no necesita sudo.')}
+      if(/^apt (full-)?upgrade( -y)?$/.test(a)){if(!upd){out(CAB+'0 actualizados, 0 nuevos se instalarán, 0 para eliminar y 0 no actualizados.\n');return mal('Dice que no hay nada, pero mira un catálogo de hace <b>dos meses</b>. Primero, <b>sudo apt update</b>.')}
+        if(upg){out(CAB+'0 actualizados, 0 nuevos se instalarán, 0 para eliminar y 0 no actualizados.\n');return msg(m,'','Ya estaba todo al día.')}
+        const ya=()=>{out(`Des: ${num} paquetes…\nConfigurando paquetes…\nProcesando disparadores…\n`);upg=true;fin(`${num} paquetes actualizados, del sistema y de los programas.`)};
+        if(/-y$/.test(a))return ya();return pide(`${CAB}${num} actualizados, 0 nuevos se instalarán, 0 para eliminar y 0 no actualizados.`,ya)}
+      if(r=a.match(/^apt (install|remove)(?: (-y))?(?: ([^\s]+))?(?: (-y))?$/)){const q=r[1],p=r[3],y=r[2]||r[4];if(!p)return mal(`Falta el nombre del programa: <b>sudo apt ${q} ${prog}</b>.`);
+        if(p!==prog){if(PK[p])return mal(`Ese programa existe, pero el encargo es <b>${prog}</b>.`);out(CAB+`E: No se ha podido localizar el paquete ${p}\n`);return mal('apt no encuentra ese nombre en los repositorios. Revisa cómo está escrito, todo en minúsculas.')}
+        if(q==='install'){if(ins&&!quit){out(`${prog} ya está en su versión más reciente.\n`);return msg(m,'','Ya estaba instalado.')}if(!upg)return mal('Primero termina de poner el sistema al día: faltan los pasos de antes.');
+          const ya=()=>{out(`Desempaquetando ${prog}…\nConfigurando ${prog}…\n`);if(quit){quit=false;auto=false}ins=true;fin(`${prog} instalado desde el repositorio, sin buscarlo en ninguna web.`)};if(y)return ya();return pide(`${CAB}Se instalarán los siguientes paquetes NUEVOS:\n  ${prog} lib${prog}-data\n0 actualizados, 2 nuevos se instalarán, 0 para eliminar.`,ya)}
+        if(!ins||quit){out(`El paquete «${prog}» no está instalado, no se eliminará\n`);return msg(m,'','No está instalado.')}
+        const ya=()=>{out(`Desinstalando ${prog}…\n`);quit=true;fin(`${prog} desinstalado. Ha quedado una pieza suelta: lib${prog}-data.`)};if(y)return ya();return pide(`${CAB}Los siguientes paquetes se ELIMINARÁN:\n  ${prog}\nEl paquete lib${prog}-data ya no es necesario. Utilice «sudo apt autoremove» para eliminarlo.`,ya)}
+      if(/^apt autoremove( -y)?$/.test(a)){if(!quit){out(CAB+'0 actualizados, 0 nuevos se instalarán, 0 para eliminar y 0 no actualizados.\n');return msg(m,'','Ahora mismo no sobra nada.')}if(auto)return msg(m,'','Ya estaba limpio.');
+        const ya=()=>{out(`Desinstalando lib${prog}-data…\n`);auto=true;fin('Sistema limpio y al día.')};if(/-y$/.test(a))return ya();return pide(`${CAB}Los siguientes paquetes se ELIMINARÁN:\n  lib${prog}-data`,ya)}
+      if(/^lsb_release -a$/.test(a)){out('Distributor ID: Ubuntu\nDescription:    Ubuntu 24.04.5 LTS\nRelease:        24.04\nCodename:       noble\n');ver=true;return fin('Release 24.04: de abril de 2024.')}
+      if(/^lsb_release/.test(a))return mal('Le falta la opción: <b>lsb_release -a</b>.');
+      if(/^(sudo )?do-release-upgrade/.test(a))return mal('Eso pasa a la 26.04, que pide 6 GB de RAM. En clase, no.');
+      if(/^(winver|manage-bde|bcdedit)/.test(a)){out(`${a.split(' ')[0]}: orden no encontrada`);return mal('Esa orden es de Windows.')}
+      if(/^apt /.test(a)){out(`E: Operación no válida: ${a.split(' ')[1]}`);return mal('apt no conoce esa palabra. Abre «Ver las órdenes».')}
+      out(`${a.split(' ')[0]}: orden no encontrada`);mal(/^[A-Z]/.test(a)?'En Linux las mayúsculas cuentan: escríbelo en minúsculas.':'El simulador no conoce esa orden. Abre «Ver las órdenes».')}
+    inp.addEventListener('keydown',x=>{if(x.key==='Enter'){const v=inp.value;inp.value='';if(!modo&&v.trim()){hist.push(v);hi=hist.length}run(v);con.scrollTop=con.scrollHeight}
+      else if(!modo&&(x.key==='ArrowUp'||x.key==='ArrowDown')){x.preventDefault();hi=Math.max(0,Math.min(hist.length,hi+(x.key==='ArrowUp'?-1:1)));inp.value=hist[hi]||''}});
+    ini();
+  }
+
+  acts(document.getElementById('r-linux'),[
+    {label:'¿Windows o Ubuntu?',render:el=>sort(el,{intro:'¿De qué instalación habla cada frase?',
+      buckets:[{id:'w',name:'Windows 11',sub:'Propietario'},{id:'u',name:'Ubuntu 24.04',sub:'Libre'},{id:'d',name:'Los dos',sub:'Es igual en ambos'}],
+      items:[
+        {t:'Se puede probar sin instalarlo',b:'u',why:'Arranca desde la ISO sin tocar el disco.'},
+        {t:'Exige TPM 2.0',b:'w'},
+        {t:'Usa ext4',b:'u',why:'Windows usa NTFS.'},
+        {t:'Pide una clave de producto',b:'w',why:'Ubuntu es libre: no existe esa clave.'},
+        {t:'Todo cuelga de /',b:'u',why:'En Windows hay letras: C:, D:…'},
+        {t:'Necesita 64 GB de disco',b:'w',why:'Ubuntu, 25 GB.'},
+        {t:'Necesita 4 GB de RAM como mínimo',b:'d',hint:'Mira los requisitos de cada uno.'},
+        {t:'Se decide en qué partición se instala',b:'d',why:'Es la pantalla delicada de las dos.'},
+        {t:'Se actualiza con apt',b:'u'},
+        {t:'Se le pone nombre al equipo',b:'d'}]})},
+    {label:'Ordena el arranque dual',render:el=>order(el,{intro:'Ordena los pasos para poner **Ubuntu junto a Windows**.',top:'Windows 11 instalado',bottom:'Menú con los dos sistemas',
+      items:[{t:'Hacer la copia de seguridad',d:'En una máquina virtual, la instantánea.'},{t:'Comprobar BitLocker y quitarlo si está puesto'},{t:'Reiniciar Windows y arrancar la ISO de Ubuntu'},{t:'Elegir «Instalar Ubuntu junto a Windows Boot Manager»'},{t:'Repartir el espacio con el divisor'},{t:'Terminar la instalación y entrar en Ubuntu'},{t:'Cambiar /etc/default/grub'},{t:'Ejecutar sudo update-grub'}],
+      done:'Primero Windows, después Ubuntu y, al final, GRUB.'})},
+    {label:'Reparte el disco',render:disco},
+    {label:'Usa la terminal',render:term},
+    {label:'¿Qué ha fallado?',render:el=>sort(el,{intro:'Cada **incidencia** se arregla en un sitio. ¿En cuál?',
+      buckets:[{id:'v',name:'En VirtualBox',sub:'La máquina'},{id:'w',name:'En Windows',sub:'Antes de instalar'},{id:'g',name:'En el arranque',sub:'GRUB o UEFI'},{id:'a',name:'En la terminal',sub:'apt y sudo'}],
+      items:[
+        {t:'El instalador se cuelga con 2048 MB',b:'v',why:'Se apaga y se sube a 4096 MB.'},
+        {t:'La máquina arranca como una BIOS',b:'v',why:'No se marcó la EFI. Se marca antes de instalar.',hint:'¿Quién decide si hay BIOS o EFI?'},
+        {t:'«Desactive BitLocker para continuar»',b:'w',why:'manage-bde -off C: y esperar al 0 %.'},
+        {t:'No sale «junto a» porque Windows no se cerró del todo',b:'w',why:'Hay que salir con Reiniciar.'},
+        {t:'Entra directo en Ubuntu, sin menú',b:'g',why:'/etc/default/grub y sudo update-grub.'},
+        {t:'Entra directo en Windows',b:'g',why:'UEFI lo tiene primero en su lista.'},
+        {t:'«Permiso denegado» al actualizar',b:'a',why:'Falta sudo.'},
+        {t:'«No se pudo bloquear… dpkg»',b:'a',why:'Otro programa está actualizando: se espera.'},
+        {t:'Upgrade dice que no hay nada, tras dos meses apagado',b:'a',why:'Falta sudo apt update.'}]})},
+    {label:'Test',render:el=>quiz(el,{questions:[
+      {q:'¿Qué quiere decir **LTS**?',o:['Soporte a largo plazo','Linux para todos los sistemas','Última versión del sistema'],a:0},
+      {q:'¿De cuándo es **Ubuntu 24.04**?',o:['De abril de 2024','Del día 24 de abril','De enero de 2024'],a:0,why:'Año y mes.'},
+      {q:'¿Por qué en clase usamos la 24.04 y no la 26.04?',o:['Porque pide menos RAM','Porque la nueva es de pago','Porque no hay otra en español'],a:0,why:'La 26.04 pide 6 GB.'},
+      {q:'¿Qué puedes hacer con la ISO de Ubuntu y **no** con la de Windows?',o:['Probar el sistema sin instalarlo','Instalar el sistema desde cero','Elegir en qué partición se instala'],a:0},
+      {q:'¿Qué clave de producto necesita Ubuntu?',o:['Ninguna: es software libre','Una por cada ordenador','Una que vale para cinco equipos'],a:0},
+      {q:'¿Cuánta **RAM** propone VirtualBox para Ubuntu 24.04?',o:['2048 MB, y hay que subirla','4096 MB, y se deja como está','1024 MB, y hay que subirla'],a:0},
+      {q:'¿Qué hay que hacer con la **EFI** al crear la máquina de Ubuntu?',o:['Marcarla a mano','Nada: se marca sola','Quitarla siempre'],a:0,why:'Con Windows 11 sí se marca sola.'},
+      {q:'¿Qué hace «**Borrar disco** e instalar Ubuntu»?',o:['Borra todo lo que haya','Borra solo los archivos viejos','Borra Windows y deja las fotos'],a:0},
+      {q:'¿Qué opción sirve para un **arranque dual**?',o:['Instalar Ubuntu junto a Windows','Borrar disco e instalar solo Ubuntu','Instalación automatizada'],a:0},
+      {q:'¿Qué sistema de archivos usa Ubuntu en la raíz?',o:['ext4','NTFS','FAT32'],a:0},
+      {q:'¿Qué es un **punto de montaje**?',o:['La carpeta donde aparece una partición','El enchufe donde se conecta el disco duro','La letra que recibe cada disco'],a:0},
+      {q:'¿Para qué se pone **/home** en otra partición?',o:['Para reinstalar sin perder documentos','Para que Ubuntu arranque mucho más deprisa','Para que quepan más usuarios'],a:0},
+      {q:'¿Dónde está el **intercambio** (swap) en una instalación normal de Ubuntu 24.04?',o:['En un archivo de la raíz','En una partición propia de 100 MB','En la partición EFI'],a:0},
+      {q:'¿Qué nombre de usuario **acepta** Ubuntu?',o:['marta-lopez','Marta Lopez','martalópez'],a:0,why:'Sin mayúsculas, espacios ni tildes.'},
+      {q:'¿Por qué no vale el usuario **2alumno**?',o:['Porque empieza por un número','Porque lleva números y letras','Porque es demasiado corto'],a:0},
+      {q:'Escribes la contraseña de sudo y no se ve nada. ¿Qué pasa?',o:['Es normal: se está escribiendo','El teclado no está en español','La terminal se ha quedado colgada'],a:0},
+      {q:'¿Qué hace **sudo**?',o:['Ejecuta la orden como administrador','Busca la orden en los repositorios oficiales','Deshace la última orden'],a:0},
+      {q:'¿Qué hay que mirar en Windows antes de instalar Ubuntu al lado?',o:['Si está cifrado con BitLocker','Si tiene el antivirus activado','Si tiene la última versión de Office'],a:0},
+      {q:'¿Por qué se arranca la ISO desde **Reiniciar** y no desde Apagar?',o:['Porque así Windows se cierra entero','Porque así no hace falta contraseña','Porque así se borra la caché'],a:0},
+      {q:'En un arranque dual, ¿qué partición **comparten** los dos sistemas?',o:['La partición EFI','La de recuperación','La partición C:'],a:0},
+      {q:'¿Cuánto espacio necesita Ubuntu **como mínimo**?',o:['25 GB','64 GB','8 GB'],a:0},
+      {q:'Después de instalar Ubuntu no sale el menú para elegir. ¿Qué ha pasado con Windows?',o:['Nada: sigue en su partición','Se ha borrado y hay que reinstalarlo','Se ha convertido en una carpeta'],a:0},
+      {q:'En /etc/default/grub, ¿qué significa una línea que empieza por **#**?',o:['Que es un comentario y no cuenta','Que es la línea más importante','Que solo la lee el administrador'],a:0},
+      {q:'¿Qué orden va **siempre** después de cambiar /etc/default/grub?',o:['sudo update-grub','sudo apt upgrade','sudo apt update'],a:0},
+      {q:'¿Qué hace `sudo apt update`?',o:['Actualiza la lista de programas','Instala todas las actualizaciones','Pasa a la versión 26.04'],a:0},
+      {q:'¿Y `sudo apt upgrade`?',o:['Instala las actualizaciones','Mira si hay actualizaciones','Borra los programas viejos'],a:0},
+      {q:'¿Qué es un **repositorio**?',o:['Un almacén de programas de confianza','Una copia de seguridad del sistema operativo','Una carpeta con los documentos'],a:0},
+      {q:'¿Qué orden dice qué versión de Ubuntu tienes?',o:['lsb_release -a','sudo apt list -a','winver'],a:0},
+      {q:'Sale «No se pudo bloquear… dpkg». ¿Qué haces?',o:['Esperar: otro está actualizando','Reinstalar Ubuntu desde el principio','Apagar el equipo del botón'],a:0},
+      {q:'Ubuntu ofrece pasar a la **26.04** en la máquina de clase. ¿Qué dices?',o:['Que no: pide 6 GB de RAM','Que sí: es una actualización más','Que sí, pero solo con cable de red'],a:0}]})}
   ]);
 })();
 </script></body></html>
