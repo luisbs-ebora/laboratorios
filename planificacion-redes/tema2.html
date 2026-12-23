@@ -1,0 +1,612 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Laboratorio de Planificación de Redes · Tema 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Open+Sans:wght@400;600;700&family=Poppins:wght@600;700&display=swap">
+<style>
+:root{
+  --bg:#F4F6F8; --surface:#FFFFFF; --ink:#0E1B32; --muted:#55697C; --line:#C9D5DF;
+  --accent:#00B8CF; --accent-ink:#17627C; --chip:#DFF5F9; --warn:#C9741F; --warn-bg:#FCE6CC;
+  --bad:#C2412D; --bad-bg:#FBE1DC; --good:#1F8A5B; --good-bg:#DDF2E7;
+  --lamp:#FFC93C; --lamp-glow:rgba(255,201,60,.55); --lamp-off:#DCE3EA;
+  --l-app:#FBE3C4; --l-tcp:#CFEAF7; --l-ip:#D9EBD0; --l-eth:#E6DCF4;
+  --f-head:'Poppins',system-ui,sans-serif; --f-body:'Open Sans',system-ui,sans-serif; --f-mono:'IBM Plex Mono',ui-monospace,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0B1628; --surface:#12223A; --ink:#E6EEF6; --muted:#93A7BC; --line:#2A4362;
+  --accent:#2BD3EA; --accent-ink:#6FE3F2; --chip:#143553; --warn:#F0A961; --warn-bg:#4A3218;
+  --bad:#F37563; --bad-bg:#4A1E1A; --good:#43C88D; --good-bg:#163B2B;
+  --lamp:#FFD25A; --lamp-glow:rgba(255,210,90,.45); --lamp-off:#24384F;
+  --l-app:#5A3E1E; --l-tcp:#18405C; --l-ip:#27482D; --l-eth:#3B3059; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0B1628; --surface:#12223A; --ink:#E6EEF6; --muted:#93A7BC; --line:#2A4362;
+  --accent:#2BD3EA; --accent-ink:#6FE3F2; --chip:#143553; --warn:#F0A961; --warn-bg:#4A3218;
+  --bad:#F37563; --bad-bg:#4A1E1A; --good:#43C88D; --good-bg:#163B2B;
+  --lamp:#FFD25A; --lamp-glow:rgba(255,210,90,.45); --lamp-off:#24384F;
+  --l-app:#5A3E1E; --l-tcp:#18405C; --l-ip:#27482D; --l-eth:#3B3059; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:400 18px/1.5 var(--f-body)}
+.wrap{max-width:1240px;margin:0 auto;padding:20px 20px 48px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;border-top:6px solid var(--accent);padding-top:18px}
+.eyebrow{font:600 13px/1.2 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent-ink)}
+h1{font:700 clamp(28px,4vw,40px)/1.1 var(--f-head);margin:6px 0 0;text-wrap:balance}
+.speed{display:flex;align-items:center;gap:10px;font:600 15px var(--f-body);color:var(--muted)}
+nav.tabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin:20px 0 22px}
+.tab{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:12px 14px;background:var(--surface);border:2px solid var(--line);border-radius:10px;min-width:0}
+.tab b{font:600 17px/1.25 var(--f-head)}
+.tab span{font:600 12px var(--f-mono);color:var(--muted);letter-spacing:.03em}
+.tab[aria-selected="true"]{border-color:var(--accent);background:var(--chip)}
+.tab:focus-visible,.btn:focus-visible,.seg button:focus-visible,.bulb:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px clamp(16px,3vw,30px) 26px}
+.panel h2{font:700 clamp(24px,3vw,30px)/1.2 var(--f-head);margin:0;text-wrap:balance}
+.lead{color:var(--muted);margin:6px 0 18px;max-width:70ch}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.btn{all:unset;cursor:pointer;font:600 17px var(--f-head);padding:12px 20px;border-radius:10px;background:var(--ink);color:var(--surface);text-align:center}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn[disabled]{opacity:.4;cursor:default}
+.seg{display:inline-flex;border:2px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{all:unset;cursor:pointer;padding:10px 18px;font:600 16px var(--f-head)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+input[type=number],select{font:600 20px var(--f-mono);padding:8px 10px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:7.5em}
+select{width:auto}
+label.lbl{font:600 15px var(--f-body);color:var(--muted)}
+.note{background:var(--chip);border-radius:10px;padding:14px 18px;margin-top:18px;max-width:80ch}
+.note b{font-family:var(--f-head)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:860px){.grid2{grid-template-columns:1fr}}
+.svgbox{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.svgbox svg{display:block;width:100%;min-width:560px;height:auto}
+svg text{font-family:var(--f-body);fill:var(--ink)}
+.mono{font-family:var(--f-mono)}
+.log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;max-height:420px;overflow:auto}
+.log li{padding:10px 12px;border-left:4px solid var(--accent);background:var(--bg);border-radius:6px;font-size:16px}
+.log li.bad{border-color:var(--bad);background:var(--bad-bg)}
+.log li.good{border-color:var(--good);background:var(--good-bg)}
+.log li.warn{border-color:var(--warn);background:var(--warn-bg)}
+.side h3{font:600 15px var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--accent-ink);margin:0 0 10px}
+
+/* ===== Kit de actividades (clasificar, ordenar, test) ===== */
+.k-acts{margin:0 0 18px}
+.k-stage{min-height:120px}
+.k-msg{border-radius:12px;padding:12px 16px;background:var(--bg);border:2px solid var(--line);font-size:17px;margin:12px 0;min-height:52px}
+.k-msg.good{background:var(--good-bg);border-color:var(--good)}
+.k-msg.bad{background:var(--bad-bg);border-color:var(--bad)}
+.k-msg.warn{background:var(--warn-bg);border-color:var(--warn)}
+.k-msg b{font-family:var(--f-head)}
+.k-score{font:600 15px var(--f-mono);color:var(--muted);display:flex;gap:18px;flex-wrap:wrap}
+.k-score b{color:var(--ink)}
+.k-pool{display:flex;flex-wrap:wrap;gap:8px;padding:12px;border:2px dashed var(--line);border-radius:12px;min-height:64px;background:var(--bg);margin:10px 0 14px}
+.k-pool:empty::after{content:'¡Todas colocadas!';font:600 16px var(--f-head);color:var(--good);padding:8px}
+.k-chip{all:unset;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;padding:9px 13px;border-radius:10px;border:2px solid var(--line);background:var(--surface);font:600 16px/1.3 var(--f-body);max-width:100%;overflow-wrap:anywhere}
+.k-chip.sel{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent)}
+.k-chip.ok{background:var(--good-bg);border-color:var(--good);cursor:default}
+.k-chip.shake{animation:kshake .35s}
+.k-chip:focus-visible,.k-bucket:focus-visible,.k-opt:focus-visible,.k-oi:focus-visible,.k-tok:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.k-ghost{position:fixed;z-index:50;pointer-events:none;opacity:.92;transform:translate(-50%,-50%) scale(1.05);box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.k-buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px}
+.k-bucket{border:2px solid var(--line);border-radius:12px;padding:10px;background:var(--surface);min-height:120px;display:flex;flex-direction:column;gap:6px;cursor:pointer;min-width:0}
+.k-bucket.over{border-color:var(--accent);background:var(--chip)}
+.k-bucket.armed{border-style:dashed;border-color:var(--accent)}
+.k-bucket h4{margin:0 0 4px;font:700 17px/1.2 var(--f-head)}
+.k-bucket h4 small{display:block;font:600 12px var(--f-mono);color:var(--muted);letter-spacing:.03em;margin-top:2px}
+.k-bucket .k-chip{font-size:14px;padding:6px 9px}
+@keyframes kshake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.k-olist{list-style:none;margin:10px 0;padding:0;display:flex;flex-direction:column;gap:8px;max-width:860px}
+.k-oi{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--surface);cursor:pointer}
+.k-oi .n{font:700 18px var(--f-mono);color:var(--muted);min-width:1.6em;text-align:center}
+.k-oi .t{font:600 17px/1.35 var(--f-body)}
+.k-oi .t small{display:block;font-weight:400;color:var(--muted);font-size:14px}
+.k-oi .mv{display:flex;gap:4px}
+.k-oi .mv button{all:unset;cursor:pointer;width:38px;height:38px;border-radius:8px;border:2px solid var(--line);text-align:center;font:700 18px/34px var(--f-mono);background:var(--bg)}
+.k-oi.sel{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent)}
+.k-oi.ok{border-color:var(--good);background:var(--good-bg)}
+.k-oi.ko{border-color:var(--bad);background:var(--bad-bg)}
+.k-olabel{font:600 13px var(--f-mono);color:var(--accent-ink);text-transform:uppercase;letter-spacing:.06em}
+.k-q{max-width:900px}
+.k-q .qn{font:600 14px var(--f-mono);color:var(--muted)}
+.k-q .qt{font:700 clamp(20px,2.4vw,24px)/1.3 var(--f-head);margin:6px 0 14px;text-wrap:pretty}
+.k-q .qfig{margin:0 0 14px}
+.k-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px}
+.k-opt{all:unset;cursor:pointer;padding:14px 16px;border:2px solid var(--line);border-radius:10px;background:var(--surface);font:600 17px/1.35 var(--f-body)}
+.k-opt:hover{border-color:var(--accent)}
+.k-opt.ok{border-color:var(--good);background:var(--good-bg)}
+.k-opt.ko{border-color:var(--bad);background:var(--bad-bg)}
+.k-opt[disabled]{cursor:default}
+.k-bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:6px 0 12px;max-width:900px}
+.k-bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+.k-end{font:700 24px var(--f-head);margin:8px 0}
+.k-two{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px;align-items:start}
+.k-two.wide{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)}
+@media (max-width:900px){.k-two,.k-two.wide{grid-template-columns:minmax(0,1fr)}}
+.k-two>*{min-width:0}
+.k-tok{all:unset;cursor:pointer;font:700 clamp(18px,2.4vw,26px) var(--f-mono);padding:8px 12px;border-radius:8px;border:2px solid var(--line);background:var(--surface)}
+.k-tok.seen{background:var(--chip);border-color:var(--accent)}
+.k-tok.sel{box-shadow:0 0 0 3px var(--accent)}
+.k-toks{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.k-tbl{border-collapse:collapse;font-size:16px;width:100%}
+.k-tbl th,.k-tbl td{border:1px solid var(--line);padding:7px 9px;text-align:left}
+.k-tbl th{background:var(--bg);font:600 13px var(--f-mono);text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.k-tbl tr.hl td{background:var(--warn-bg)}
+.k-tbl tr.new td{background:var(--good-bg);animation:pop .4s}
+.k-tbl td.fk,.k-tbl td.pk{font-family:var(--f-mono);font-weight:700}
+.k-tbl td.fk button{all:unset;cursor:pointer;color:var(--accent-ink);text-decoration:underline;text-underline-offset:3px}
+.k-tbl td.chg{background:var(--good-bg);font-weight:700}
+.k-tblwrap{overflow-x:auto;border-radius:10px;border:1px solid var(--line);background:var(--surface)}
+.k-cap{font:700 16px var(--f-head);margin:14px 0 6px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.k-cap small{font:600 12px var(--f-mono);color:var(--muted)}
+.k-mission{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.k-mission li{padding:10px 12px;border-radius:8px;background:var(--bg);border-left:4px solid var(--line);font-size:16px}
+.k-mission li.cur{border-color:var(--accent);background:var(--chip)}
+.k-mission li.done{border-color:var(--good);background:var(--good-bg)}
+.k-mission li.done::before{content:'✓ ';font-weight:700;color:var(--good)}
+.k-term{background:#0C1220;color:#D8E1EA;border-radius:12px;padding:14px 16px;font:500 15px/1.5 var(--f-mono);min-height:340px;max-height:460px;overflow:auto;border:2px solid var(--line)}
+.k-term .pr{color:#7FE3A0}
+.k-term .ps{color:#7CC4FF}
+.k-term .er{color:#FF9C8C}
+.k-term .wn{color:#FFD27A}
+.k-term pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}
+.k-term .in{display:flex;gap:8px;align-items:center}
+.k-term input{all:unset;flex:1;min-width:0;color:#fff;caret-color:#7FE3A0}
+.k-chips2{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.k-chips2 button{all:unset;cursor:pointer;font:600 14px var(--f-mono);padding:6px 10px;border-radius:8px;border:2px solid var(--line);background:var(--bg)}
+.k-chips2 button:focus-visible{outline:3px solid var(--accent)}
+.k-dm{border:2px solid var(--line);border-radius:10px;background:var(--surface);font:400 15px var(--f-body);overflow:hidden}
+.k-dm .tb{background:var(--bg);padding:6px 10px;border-bottom:1px solid var(--line);font:600 14px var(--f-body)}
+.k-dm ul{list-style:none;margin:0;padding:4px 0 8px}
+.k-dm li{margin:0}
+.k-dm .cat,.k-dm .dev{all:unset;cursor:pointer;display:flex;gap:8px;align-items:center;padding:5px 10px;width:100%;box-sizing:border-box}
+.k-dm .dev{padding-left:34px}
+.k-dm .cat:hover,.k-dm .dev:hover{background:var(--chip)}
+.k-dm .dev.sel{background:var(--chip);outline:2px solid var(--accent);outline-offset:-2px}
+.k-dm .ic{width:18px;height:18px;flex:none}
+.k-dm .car{width:14px;font:700 13px var(--f-mono);color:var(--muted)}
+.k-props{border:2px solid var(--line);border-radius:10px;background:var(--surface)}
+.k-props .ptabs{display:flex;border-bottom:2px solid var(--line)}
+.k-props .ptabs button{all:unset;cursor:pointer;padding:8px 14px;font:600 15px var(--f-body)}
+.k-props .ptabs button[aria-pressed="true"]{background:var(--chip);box-shadow:inset 0 -3px 0 var(--accent)}
+.k-props .pbody{padding:14px 16px;font-size:16px;min-height:170px}
+.k-props .pbody .mono{background:var(--bg);padding:8px 10px;border-radius:6px;display:block;overflow-wrap:anywhere;margin-top:6px}
+.k-svgfig{border:1px solid var(--line);border-radius:12px;background:var(--bg);overflow:hidden}
+.k-svgfig svg{display:block;width:100%;height:auto}
+.seg.k-acts,.k-stage .seg{display:flex;flex-wrap:wrap;width:fit-content;max-width:100%}
+.k-q .qt b{color:var(--accent-ink)}
+.readouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:20px 0;max-width:900px}
+.ro{background:var(--bg);border-radius:10px;padding:10px 14px;min-width:0}
+.ro small{display:block;font:600 13px var(--f-mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.ro div{font:700 26px var(--f-mono);overflow-wrap:anywhere}
+.ro.big div{font-size:44px;line-height:1.1}
+.sum{font:600 20px var(--f-mono);margin:4px 0 0;color:var(--accent-ink);overflow-wrap:anywhere}
+.target{font:700 20px var(--f-head);padding:8px 14px;border-radius:8px;background:var(--warn-bg)}
+.target.ok{background:var(--good-bg);color:var(--good)}
+svg g[role=button]:focus{outline:none}svg g[role=button]:focus-visible .slot{stroke:var(--accent);stroke-width:5}
+.lbl{font:600 15px var(--f-body);color:var(--muted)}
+select{font:600 17px var(--f-body);padding:8px 10px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+
+select,label.lbl{max-width:100%;min-width:0}
+.hdr-note{font:600 14px var(--f-body);color:var(--muted)}
+
+.x-ficha{border-collapse:collapse;width:100%;max-width:720px;margin:6px 0 14px}
+.x-ficha th,.x-ficha td{border:1px solid var(--line);padding:8px 12px;text-align:left;overflow-wrap:anywhere}
+.x-ficha th{background:var(--chip);width:38%}
+.x-ops{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+.x-ops button{all:unset;cursor:pointer;font:600 16px var(--f-body);padding:9px 14px;border:2px solid var(--line);border-radius:10px;background:var(--surface)}
+.x-ops button[aria-pressed="true"]{border-color:var(--accent);background:var(--chip)}
+.x-ops button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.x-ops button.ok{border-color:var(--good);background:var(--good-bg)}.x-ops button.ko{border-color:var(--bad);background:var(--bad-bg)}
+.x-con{background:#0C0C0C;color:#E6E6E6;border-radius:10px;padding:12px 14px;font:500 15px/1.45 var(--f-mono);min-height:150px;max-height:340px;overflow:auto;cursor:text}
+.x-con pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}
+.x-con .lin{display:flex;gap:8px}.x-con .lin span{white-space:nowrap}
+.x-con input{all:unset;flex:1;min-width:0;color:#fff;caret-color:#fff;font:inherit}
+.x-ruf{border:2px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--surface)}
+.x-campo{display:block;margin:0 0 12px}.x-campo>span{display:block;font-weight:600;font-size:15px;margin-bottom:4px}
+.x-campo select,.x-campo output{display:block;width:100%;box-sizing:border-box;font:500 16px var(--f-body);padding:9px 10px;border:2px solid var(--line);border-radius:8px;background:var(--chip);color:inherit}
+.x-campo select:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+.x-cmd{display:block;width:100%;box-sizing:border-box;font:600 17px var(--f-mono);padding:11px 12px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.x-cmd:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+.x-mib{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:16px;align-items:start;margin:6px 0 14px}
+@media(max-width:820px){.x-mib{grid-template-columns:minmax(0,1fr)}}
+.x-campo input{display:block;width:100%;box-sizing:border-box;font:500 16px var(--f-mono);padding:9px 10px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.x-eje{font:600 15px/1.5 var(--f-mono);background:var(--chip);border-radius:8px;padding:10px 12px;margin:10px 0;overflow-wrap:anywhere}
+.lbl{min-width:0;max-width:100%}.lbl input{max-width:100%;box-sizing:border-box}
+</style></head><body>
+<div class="wrap">
+<header>
+  <div>
+    <div class="eyebrow">Tema 2 · Planificación y administración de redes · ASIR</div>
+    <h1>Laboratorio de Planificación de Redes · Tema 2</h1>
+  </div>
+</header>
+<nav class="tabs" role="tablist" aria-label="Sesiones">
+  <button class="tab" role="tab" data-t="wifi"><b>Wi-Fi</b><span>Sesión 4 · Canales, conexión, seguridad y señal</span></button>
+  <button class="tab" role="tab" data-t="ipv4"><b>IPv4 y ARP</b><span>Sesión 5 · Red, difusión, subredes y diagnóstico</span></button>
+  <button class="tab" role="tab" data-t="ipv6"><b>IPv6, DHCP y adaptadores</b><span>Sesión 6 · Abreviar, EUI-64, ámbitos y comandos</span></button>
+  <button class="tab" role="tab" data-t="snmp"><b>Integrar y vigilar</b><span>Sesión 7 · Mapas, diagnóstico y SNMP</span></button>
+</nav>
+<section class="panel" id="p-wifi" role="tabpanel" hidden>
+  <h2>Wi-Fi</h2>
+  <div id="r-wifi"></div>
+</section>
+<section class="panel" id="p-ipv4" role="tabpanel" hidden>
+  <h2>IPv4 y ARP</h2>
+  <div id="r-ipv4"></div>
+</section>
+<section class="panel" id="p-ipv6" role="tabpanel" hidden>
+  <h2>IPv6, DHCP y adaptadores</h2>
+  <div id="r-ipv6"></div>
+</section>
+<section class="panel" id="p-snmp" role="tabpanel" hidden>
+  <h2>Integrar y vigilar</h2>
+  <div id="r-snmp"></div>
+</section>
+</div>
+<script>
+
+/* ===== Kit de actividades ===== */
+const K=(function(){
+  const h=(tag,attrs={},...kids)=>{const e=document.createElement(tag);for(const k in attrs){if(k==='class')e.className=attrs[k];else if(k==='html')e.innerHTML=attrs[k];else if(k.startsWith('on'))e.addEventListener(k.slice(2),attrs[k]);else e.setAttribute(k,attrs[k])}kids.flat().forEach(c=>{if(c==null)return;e.append(c.nodeType?c:document.createTextNode(c))});return e};
+  const md=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`(.+?)`/g,'<span class="mono">$1</span>');
+  const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  function msg(el,cls,html){el.className='k-msg'+(cls?' '+cls:'');el.innerHTML=html}
+
+  // Selector de actividades dentro de una pestaña
+  function acts(root,list){
+    const seg=h('div',{class:'seg k-acts',role:'group','aria-label':'Actividad'});
+    const stage=h('div',{class:'k-stage'});
+    root.append(seg,stage);
+    const views=list.map(()=>null);
+    const btns=list.map((a,i)=>{const b=h('button',{'aria-pressed':i===0?'true':'false',onclick:()=>go(i)},a.label);seg.append(b);return b});
+    function go(i){btns.forEach((b,j)=>b.setAttribute('aria-pressed',j===i));views.forEach(v=>v&&(v.hidden=true));
+      if(!views[i]){views[i]=h('div');stage.append(views[i]);list[i].render(views[i])}views[i].hidden=false}
+    go(0);
+  }
+
+  // Clasificar: tocar ficha + tocar caja, o arrastrar
+  function sort(root,cfg){
+    root.append(h('p',{class:'lead',html:md(cfg.intro)}));
+    const score=h('div',{class:'k-score'});
+    const pool=h('div',{class:'k-pool','aria-label':'Fichas sin colocar'});
+    const m=h('div',{class:'k-msg',role:'status','aria-live':'polite'});
+    const grid=h('div',{class:'k-buckets'});
+    const bk={};
+    cfg.buckets.forEach(b=>{const el=h('div',{class:'k-bucket',tabindex:0,role:'button','aria-label':'Caja '+b.name,'data-b':b.id},h('h4',{html:md(b.name)+(b.sub?'<small>'+md(b.sub)+'</small>':'')}));
+      el.addEventListener('click',()=>{if(sel)drop(sel,b.id)});
+      el.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&sel){e.preventDefault();drop(sel,b.id)}});
+      bk[b.id]=el;grid.append(el)});
+    const row=h('div',{class:'row',style:'margin-top:14px'},
+      h('button',{class:'btn alt',onclick:reset},'Empezar de nuevo'),
+      h('button',{class:'btn alt',onclick:solve},'Ver solución'));
+    root.append(score,pool,m,grid,row);
+    let sel=null,ok=0,ko=0,chips=[];
+    const bname=id=>cfg.buckets.find(b=>b.id===id).name.replace(/\*\*/g,'');
+    function upd(){score.innerHTML=`<span>Colocadas: <b>${ok}/${cfg.items.length}</b></span><span>Fallos: <b>${ko}</b></span>`;
+      Object.values(bk).forEach(b=>b.classList.toggle('armed',!!sel))}
+    function pick(c){if(c.classList.contains('ok'))return;if(sel===c){c.classList.remove('sel');sel=null}else{sel&&sel.classList.remove('sel');sel=c;c.classList.add('sel');
+      msg(m,'','<b>'+md(c._it.t)+'</b>. Ahora toca la caja donde va (o arrástrala).')}upd()}
+    function drop(c,b){const it=c._it;c.classList.remove('sel');sel=null;
+      if(it.b===b||(Array.isArray(it.b)&&it.b.includes(b))){c.classList.add('ok');c.setAttribute('tabindex','-1');bk[b].append(c);ok++;
+        msg(m,'good','✓ <b>'+md(it.t)+'</b> → '+md(bname(b))+(it.why?'. '+md(it.why):''));
+        if(ok===cfg.items.length)msg(m,'good','<b>¡Completado!</b> '+ok+' fichas con '+ko+' fallo'+(ko===1?'':'s')+'. '+(it.why?md(it.why):''))}
+      else{ko++;c.classList.add('shake');setTimeout(()=>c.classList.remove('shake'),400);
+        msg(m,'bad','✗ <b>'+md(it.t)+'</b> no va en «'+md(bname(b))+'». '+(it.hint?md(it.hint):'Piénsalo otra vez.'))}
+      upd()}
+    function build(){pool.innerHTML='';Object.values(bk).forEach(b=>[...b.querySelectorAll('.k-chip')].forEach(c=>c.remove()));
+      chips=shuffle(cfg.items).map(it=>{const c=h('button',{class:'k-chip',type:'button',html:md(it.t)});c._it=it;
+        c.addEventListener('pointerdown',e=>startDrag(e,c));
+        c.addEventListener('click',e=>{if(c._dragged){c._dragged=false;return}pick(c)});
+        pool.append(c);return c});
+      ok=0;ko=0;sel=null;msg(m,'',cfg.start||'Toca una ficha y después la caja donde va. También puedes arrastrarla.');upd()}
+    function reset(){build()}
+    function solve(){chips.forEach(c=>{if(!c.classList.contains('ok')){const b=Array.isArray(c._it.b)?c._it.b[0]:c._it.b;c.classList.add('ok');c.classList.remove('sel');bk[b].append(c)}});sel=null;msg(m,'warn','Solución a la vista. Pulsa «Empezar de nuevo» para intentarlo sin ayuda.');upd()}
+    let dr=null;
+    function startDrag(e,c){if(c.classList.contains('ok')||e.button>0)return;dr={c,x:e.clientX,y:e.clientY,g:null,id:e.pointerId}}
+    window.addEventListener('pointermove',e=>{if(!dr||e.pointerId!==dr.id)return;
+      if(!dr.g){if(Math.hypot(e.clientX-dr.x,e.clientY-dr.y)<8)return;dr.g=dr.c.cloneNode(true);dr.g.classList.add('k-ghost');document.body.append(dr.g);dr.c.style.opacity=.35}
+      e.preventDefault();dr.g.style.left=e.clientX+'px';dr.g.style.top=e.clientY+'px';
+      Object.values(bk).forEach(b=>b.classList.remove('over'));const t=document.elementFromPoint(e.clientX,e.clientY);const b=t&&t.closest&&t.closest('.k-bucket');if(b&&grid.contains(b))b.classList.add('over')},{passive:false});
+    window.addEventListener('pointerup',e=>{if(!dr||e.pointerId!==dr.id)return;const d=dr;dr=null;if(!d.g)return;
+      d.g.remove();d.c.style.opacity='';d.c._dragged=true;setTimeout(()=>d.c._dragged=false,0);Object.values(bk).forEach(b=>b.classList.remove('over'));
+      const t=document.elementFromPoint(e.clientX,e.clientY);const b=t&&t.closest&&t.closest('.k-bucket');if(b&&grid.contains(b))drop(d.c,b.dataset.b)});
+    window.addEventListener('pointercancel',()=>{if(dr&&dr.g){dr.g.remove();dr.c.style.opacity=''}dr=null});
+    build();
+  }
+
+  // Ordenar
+  function order(root,cfg){
+    root.append(h('p',{class:'lead',html:md(cfg.intro)}));
+    if(cfg.top)root.append(h('div',{class:'k-olabel'},'▲ '+cfg.top));
+    const ol=h('ol',{class:'k-olist'});root.append(ol);
+    if(cfg.bottom)root.append(h('div',{class:'k-olabel'},'▼ '+cfg.bottom));
+    const m=h('div',{class:'k-msg',role:'status','aria-live':'polite'});
+    root.append(m,h('div',{class:'row'},h('button',{class:'btn',onclick:check},'Comprobar'),h('button',{class:'btn alt',onclick:()=>{cur=shuffleNotSorted();sel=-1;draw();msg(m,'','Ordena de nuevo.')}},'Mezclar'),h('button',{class:'btn alt',onclick:()=>{cur=cfg.items.map((_,i)=>i);sel=-1;draw(true);msg(m,'warn','Este es el orden correcto. Fíjate en las explicaciones en gris.')}},'Ver solución')));
+    let sel=-1,cur=shuffleNotSorted(),tries=0;
+    function shuffleNotSorted(){let a;do{a=shuffle(cfg.items.map((_,i)=>i))}while(a.every((v,i)=>v===i)&&a.length>1);return a}
+    function swap(i,j){if(j<0||j>=cur.length)return;[cur[i],cur[j]]=[cur[j],cur[i]];draw()}
+    function draw(showD){ol.innerHTML='';cur.forEach((v,i)=>{const it=cfg.items[v];
+      const li=h('li',{class:'k-oi'+(sel===i?' sel':''),tabindex:0},h('span',{class:'n'},String(i+1)),h('span',{class:'t',html:md(it.t)+(showD&&it.d?'<small>'+md(it.d)+'</small>':'')}),
+        h('span',{class:'mv'},h('button',{'aria-label':'Subir',onclick:e=>{e.stopPropagation();sel=-1;swap(i,i-1)}},'↑'),h('button',{'aria-label':'Bajar',onclick:e=>{e.stopPropagation();sel=-1;swap(i,i+1)}},'↓')));
+      li.addEventListener('click',()=>{if(sel<0){sel=i;draw()}else if(sel===i){sel=-1;draw()}else{const s=sel;sel=-1;swap(s,i)}});
+      ol.append(li)})}
+    function check(){tries++;let n=0;[...ol.children].forEach((li,i)=>{const good=cur[i]===i;if(good)n++;li.classList.add(good?'ok':'ko')});
+      if(n===cur.length){draw(true);[...ol.children].forEach(li=>li.classList.add('ok'));msg(m,'good','<b>¡Perfecto!</b> Todo en orden'+(tries>1?' (en '+tries+' intentos)':'')+'. '+(cfg.done?md(cfg.done):''))}
+      else msg(m,'bad',`<b>${n} de ${cur.length}</b> en su sitio (en verde). Mueve los rojos: toca uno y luego otro para intercambiarlos, o usa las flechas.`)}
+    draw();msg(m,'',cfg.start||'Toca un elemento y después otro para intercambiarlos, o usa las flechas ↑ ↓. Cuando acabes, pulsa «Comprobar».');
+  }
+
+  // Test de una pregunta cada vez
+  function quiz(root,cfg){
+    if(cfg.intro)root.append(h('p',{class:'lead',html:md(cfg.intro)}));
+    const box=h('div',{class:'k-q'});root.append(box);
+    let qs,i,ok,answered;
+    function start(){qs=(cfg.noShuffle?cfg.questions:shuffle(cfg.questions)).map(q=>{const o=q.o.map((t,j)=>({t,c:j===q.a}));return Object.assign({},q,{opts:cfg.fixed||q.fixed?o:shuffle(o)})});i=0;ok=0;draw()}
+    function draw(){box.innerHTML='';
+      if(i>=qs.length){box.append(h('div',{class:'k-end'},`Resultado: ${ok} de ${qs.length}`),h('p',{},ok===qs.length?'¡Todas bien!':ok>=qs.length*.7?'Muy bien. Repasa las que fallaste.':'Vuelve a intentarlo: lee bien la explicación de cada pregunta.'),h('button',{class:'btn',onclick:start},'Otra vez (en otro orden)'));return}
+      const q=qs[i];answered=false;
+      const bar=h('div',{class:'k-bar'},h('i',{style:`width:${i/qs.length*100}%`}));
+      const opts=h('div',{class:'k-opts'});const m=h('div',{class:'k-msg',role:'status','aria-live':'polite'},'Elige una respuesta.');
+      const next=h('button',{class:'btn',onclick:()=>{i++;draw()},hidden:''},i===qs.length-1?'Ver resultado':'Siguiente pregunta');
+      q.opts.forEach(o=>{const b=h('button',{class:'k-opt',html:md(o.t)});b.onclick=()=>{if(answered)return;answered=true;
+        if(o.c){ok++;b.classList.add('ok');msg(m,'good','✓ <b>Correcto.</b> '+md(q.why||''))}
+        else{b.classList.add('ko');[...opts.children].forEach((x,k)=>{if(q.opts[k].c)x.classList.add('ok')});msg(m,'bad','✗ <b>No.</b> '+md(q.why||''))}
+        [...opts.children].forEach(x=>x.setAttribute('disabled',''));next.hidden=false;next.focus()};opts.append(b)});
+      box.append(h('div',{class:'qn'},`Pregunta ${i+1} de ${qs.length} · aciertos: ${ok}`),bar,h('div',{class:'qt',html:md(q.q)}));
+      if(q.fig){const f=h('div',{class:'qfig'});q.fig(f);box.append(f)}
+      box.append(opts,m,next)}
+    start();
+  }
+  return {h,md,shuffle,msg,acts,sort,order,quiz};
+})();
+
+</script>
+<script>
+(function(){const tabs=[...document.querySelectorAll('.tab')];
+function show(id){if(!document.getElementById('p-'+id))id=tabs[0].dataset.t;tabs.forEach(t=>t.setAttribute('aria-selected',t.dataset.t===id));document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!=='p-'+id);try{history.replaceState(null,'','#'+id)}catch(e){}}
+tabs.forEach(t=>t.addEventListener('click',()=>show(t.dataset.t)));show((location.hash||'').slice(1));})();
+</script>
+<script>
+/* ================= Ejercicio de cálculo con casos al azar (T.calc) ================= */
+const T=(function(){
+  const {h,msg}=K;
+  const inp=(label,w,txt)=>h('input',{type:'text',inputmode:txt?'text':'decimal','aria-label':label,autocomplete:'off',style:`font:600 20px var(--f-mono);padding:8px 10px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:${w||'6em'}`});
+  const field=(label,el)=>h('label',{class:'lbl',style:'display:flex;flex-direction:column;gap:4px'},label,el);
+  const num=v=>parseFloat(String(v).replace(',','.'));
+  const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+  const pick=a=>a[Math.floor(Math.random()*a.length)];
+  // ejercicio aleatorio: cfg.intro, cfg.fields [{label,w}], cfg.make() -> {html, ans:[...], sol:'texto', eq:[fn]}
+  function calc(root,cfg){
+    root.append(h('p',{class:'lead',html:cfg.intro}));
+    const q=h('div',{class:'k-q'});root.append(q);
+    const ins=cfg.fields.map(f=>inp(f.label,f.w,f.text));
+    root.append(h('div',{class:'row',style:'gap:14px;align-items:end'},...ins.map((x,k)=>field(cfg.fields[k].label,x))));
+    const m=h('div',{class:'k-msg',role:'status','aria-live':'polite'}),sc=h('div',{class:'k-score'});
+    root.append(h('div',{class:'row',style:'margin-top:12px'},h('button',{class:'btn',onclick:chk},'Comprobar'),h('button',{class:'btn alt',onclick:sol},'Ver solución'),h('button',{class:'btn alt',onclick:nuevo},'Otro caso')),sc,m);
+    let C,ok=0,tot=0,done=false;
+    function nuevo(){C=cfg.make();done=false;q.innerHTML=C.html;ins.forEach(i=>{i.value='';i.style.borderColor=''});msg(m,'',cfg.start||'Calcula y pulsa «Comprobar».')}
+    function good(k,v){const f=cfg.fields[k];return f.text?String(v).trim().toUpperCase().replace(/\s+/g,'')===String(C.ans[k]).toUpperCase():num(v)===C.ans[k]}
+    function chk(){if(ins.some(i=>!i.value.trim())){msg(m,'warn','Rellena todas las casillas.');return}
+      let all=true;ins.forEach((i,k)=>{const g=good(k,i.value);i.style.borderColor=g?'var(--good)':'var(--bad)';if(!g)all=false});
+      if(!done){tot++;if(all)ok++;done=all}sc.innerHTML=`<span>Aciertos: <b>${ok}/${tot}</b></span>`;
+      msg(m,all?'good':'bad',all?'✓ <b>Correcto.</b> '+C.sol:'✗ Hay casillas mal (en rojo). Revisa el cálculo o pulsa «Ver solución».')}
+    function sol(){ins.forEach((i,k)=>{i.value=String(C.ans[k]);i.style.borderColor='var(--good)'});msg(m,'warn','Solución: '+C.sol);done=true}
+    nuevo();
+  }
+  return {calc,r,pick,num};
+})();
+
+/* ================= Utilidades de este tema ================= */
+const P2=(function(){
+  const {h,md,msg}=K,{pick}=T;
+  const ip2n=s=>s.split('.').reduce((a,b)=>a*256+ +b,0),n2ip=n=>[24,16,8,0].map(k=>Math.floor(n/2**k)%256).join('.');
+  const red=(n,p)=>Math.floor(n/2**(32-p))*2**(32-p),dif=(n,p)=>red(n,p)+2**(32-p)-1,masc=p=>n2ip(2**32-2**(32-p));
+  const ficha=f=>h('table',{class:'x-ficha'},h('tbody',{},...f.map(([a,b])=>h('tr',{},h('th',{scope:'row'},a),h('td',{},b)))));
+  // Elegir una respuesta en casos al azar: make() -> {f:[[campo,valor]…], q, r, por}
+  function elige(root,cfg){
+    const lead=h('p',{class:'lead',html:md(cfg.intro)}),sc=h('div',{class:'k-score'}),box=h('div'),ops=h('div',{class:'x-ops',role:'group','aria-label':'Respuesta'}),m=h('div',{class:'k-msg',role:'status','aria-live':'polite'});
+    root.append(lead,sc,box,ops,m,h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn',onclick:nuevo},cfg.otro||'Otro caso')));
+    let c,fin,ok=0,tot=0;
+    function nuevo(){fin=false;c=cfg.make();box.innerHTML='';box.append(ficha(c.f));if(c.q)box.append(h('p',{class:'lead',html:md(c.q)}));ops.innerHTML='';
+      cfg.ops.forEach(([k,t])=>ops.append(h('button',{type:'button','data-k':k,onclick:()=>resp(k)},t)));msg(m,'',cfg.start||'Lee los datos y elige.');marca()}
+    function resp(k){if(fin)return;fin=true;tot++;if(k===c.r)ok++;[...ops.children].forEach(b=>{if(b.dataset.k===c.r)b.classList.add('ok');else if(b.dataset.k===k)b.classList.add('ko')});msg(m,k===c.r?'good':'bad',(k===c.r?'✓ <b>Bien.</b> ':'✗ <b>No.</b> ')+md(c.por));marca()}
+    function marca(){sc.innerHTML=`<span>Aciertos: <b>${ok}/${tot}</b></span>`}
+    nuevo();
+  }
+  return {ip2n,n2ip,red,dif,masc,ficha,elige};
+})();
+/* ================= S4 · WI-FI ================= */
+(function(){
+  const {acts,sort,order,quiz}=K,{r,pick}=T,{elige}=P2;
+  acts(document.getElementById('r-wifi'),[
+    {label:'¿Se pisan?',render:el=>elige(el,{intro:'Dos redes Wi-Fi se oyen entre sí. ¿Qué pasa con sus **canales**?',otro:'Otras dos redes',
+      ops:[['co','Se turnan: mismo canal'],['ad','Se estorban: canales solapados'],['no','No se tocan']],
+      make(){if(Math.random()<.25){const C=[36,40,44,48,100,104,108],a=pick(C),b=Math.random()<.4?a:pick(C.filter(x=>x!==a));
+          return {f:[['Banda','5 GHz, canales de 20 MHz'],['Red A','Canal '+a],['Red B','Canal '+b]],r:a===b?'co':'no',por:a===b?'Mismo canal: se oyen, se entienden y se reparten el tiempo de aire con CSMA/CA.':'En 5 GHz los canales de 20 MHz están separados 20 MHz: no se solapan.'}}
+        let a,b;const q=pick(['co','ad','ad','no']);do{a=r(1,13);b=r(1,13)}while(q==='co'?a!==b:q==='ad'?(a===b||Math.abs(a-b)>3):Math.abs(a-b)<5);const d=Math.abs(a-b)*5;
+        return {f:[['Banda','2,4 GHz, unos 22 MHz por red'],['Red A',`Canal ${a} (${2407+5*a} MHz)`],['Red B',`Canal ${b} (${2407+5*b} MHz)`]],r:q,
+          por:q==='co'?'Mismo canal: se reparten el tiempo de aire con CSMA/CA. Van más lentas, pero funcionan.':q==='ad'?`Los centros están a ${d} MHz y cada red ocupa unos 22. Cada una es **ruido** para la otra y no se turnan: es peor que compartir canal.`:`Los centros están a ${d} MHz: más que los 22 que ocupa cada red.`}}})},
+    {label:'¿Qué le pasa a esta Wi-Fi?',render:el=>elige(el,{intro:'Son los datos de la conexión de un portátil. ¿Qué harías?',otro:'Otro portátil',
+      ops:[['ok','Nada: está bien'],['sen','Mejorar la cobertura'],['can','Cambiar el canal del AP'],['seg','Cambiar la seguridad']],
+      make(){const q=pick(['ok','sen','can','seg']),g5=q!=='can'&&Math.random()<.5,canal=q==='can'?pick([3,4,8,9]):g5?pick([36,44,100]):pick([1,6,11]),dbm=q==='sen'?-r(81,88):-r(48,62),seg=q==='seg'?pick(['WEP','WPA (TKIP)','Abierta']):pick(['WPA2 (AES)','WPA3 (SAE)']);
+        const v=g5?'Ninguna en su canal':q==='can'?'En los canales 1, 6 y 11':'En los otros dos canales de 1, 6 y 11';
+        return {f:[['SSID','Empresa'],['Banda y canal',`${g5?'5':'2,4'} GHz, canal ${canal}`],['Señal',`−${-dbm} dBm`],['Seguridad',seg],['Redes vecinas',v]],r:q,
+          por:{ok:`Señal de −${-dbm} dBm, canal sin solapar y cifrado actual. Se puede documentar y seguir.`,sen:`−${-dbm} dBm está por debajo de −80: la conexión es inestable. Hay que acercar un AP o poner otro.`,can:`El canal ${canal} se solapa con las redes de alrededor. En 2,4 GHz se usa el 1, el 6 o el 11.`,seg:seg==='Abierta'?'Sin cifrado, cualquiera puede ver el tráfico: WPA3, o WPA2 con una clave larga.':`${seg} está roto. Se pasa a WPA3, o a WPA2 con AES.`}[q]}}})},
+    {label:'Conéctate',render:el=>order(el,{intro:'Un portátil se conecta a la Wi-Fi de la empresa (WPA2-Enterprise). Ordena lo que pasa.',top:'Primero',bottom:'Al final',
+      items:[{t:'El AP anuncia la red con sus **beacons**',d:'Unas 10 por segundo, con el SSID y la seguridad.'},{t:'Autenticación 802.11 de «sistema abierto»',d:'No comprueba nada.'},{t:'El portátil envía la **association request**'},{t:'El AP acepta y le da su identificador (AID)'},{t:'802.1X: el servidor RADIUS valida al usuario'},{t:'Se crean las claves de cifrado de la sesión'},{t:'El portátil pide su dirección IP por DHCP',d:'Ya está conectado a nivel 2.'}],done:'La clave no se comprueba en la autenticación 802.11, sino después de asociarse.'})},
+    {label:'¿Qué seguridad?',render:el=>sort(el,{intro:'¿Es una buena medida, es insuficiente o hay que quitarlo?',
+      buckets:[{id:'si',name:'Hazlo'},{id:'no',name:'No protege',sub:'Se salta con facilidad'},{id:'fuera',name:'Quítalo ya'}],
+      items:[{t:'WPA3-Enterprise con RADIUS',b:'si'},{t:'Red aparte para los invitados',b:'si'},{t:'Cambiar la contraseña de administración del AP',b:'si'},{t:'Actualizar el firmware del AP',b:'si'},{t:'Ocultar el SSID',b:'no',why:'El nombre se ve en cuanto un cliente se conecta.'},{t:'Filtrar por dirección MAC',b:'no',why:'Una MAC se copia por software.'},{t:'Cifrado WEP',b:'fuera',why:'Se descifra en minutos.'},{t:'WPA con TKIP',b:'fuera'},{t:'WPS con PIN',b:'fuera',why:'El PIN se averigua por fuerza bruta.'}]})},
+    {label:'Test',render:el=>quiz(el,{questions:[
+      {q:'¿Qué gana una red al pasar de 2,4 a 5 GHz?',o:['Velocidad, a cambio de alcance','Alcance, a cambio de velocidad','Alcance y velocidad a la vez','Compatibilidad con equipos antiguos'],a:0},
+      {q:'¿Por qué los canales 1, 6 y 11 no se solapan?',o:['Sus centros están a 25 MHz','Usan antenas distintas','Son los únicos sin licencia','Sus centros están a 5 MHz'],a:0},
+      {q:'En una ESS con tres AP, ¿qué cambia de un AP a otro?',o:['El BSSID','El SSID','La contraseña','La puerta de enlace'],a:0,why:'El BSSID es la MAC de la radio de cada AP.'},
+      {q:'¿Por qué Wi-Fi no usa CSMA/CD?',o:['No puede oír mientras transmite','No tiene direcciones MAC','Las colisiones no le afectan','Solo hay un equipo por canal'],a:0},
+      {q:'¿Qué hace el emisor si no recibe el **ACK**?',o:['Vuelve a enviar la trama','Cambia de canal','Se desconecta del AP','Avisa al servidor DHCP'],a:0},
+      {q:'¿Para qué sirve **RTS/CTS**?',o:['Para reducir el problema del nodo oculto','Para cifrar las tramas de cada cliente','Para elegir el canal con menos redes vecinas','Para pasar de un AP a otro sin cortes'],a:0},
+      {q:'¿Qué norma es **Wi-Fi 6**?',o:['802.11ax','802.11ac','802.11be','802.11n'],a:0},
+      {q:'¿Qué señal es mejor?',o:['−50 dBm','−67 dBm','−80 dBm','−90 dBm'],a:0,why:'Cuanto más cerca de cero, más potencia.'},
+      {q:'¿Qué añade WPA2-Enterprise frente a WPA2-Personal?',o:['Valida a cada usuario con RADIUS','Usa una clave común más larga','Oculta el nombre de la red a todos','Aumenta la potencia de la señal'],a:0},
+      {q:'¿Con qué orden ves la señal y el canal en **Windows**?',o:['netsh wlan show interfaces','nmcli device wifi list','ipconfig /all','netsh interface show interface'],a:0}]})}
+  ]);
+})();
+/* ================= S5 · IPv4 Y ARP ================= */
+(function(){
+  const {acts,sort,order,quiz}=K,{calc,r,pick}=T,{ip2n,n2ip,red,dif,masc,elige}=P2;
+  const base=()=>pick([()=>`192.168.${r(1,99)}.0`,()=>`10.${r(1,99)}.${r(0,99)}.0`,()=>`172.${r(16,31)}.${r(0,99)}.0`])();
+  acts(document.getElementById('r-ipv4'),[
+    {label:'Red, difusión y hosts',render:el=>calc(el,{intro:'Usa el método del bloque: <b>256 − octeto interesante de la máscara</b>. Escribe las direcciones completas.',
+      fields:[{label:'Dirección de red',w:'10em',text:true},{label:'Difusión',w:'10em',text:true},{label:'Hosts útiles'}],
+      make(){const p=r(25,29),b=base(),n=ip2n(b)+r(1,254),R=red(n,p),D=dif(n,p),q=2**(32-p);
+        return {html:`<div class="qn">Equipo</div><div class="qt mono">${n2ip(n)}/${p}</div>`,ans:[n2ip(R),n2ip(D),q-2],sol:`Máscara ${masc(p)}, bloque de ${q}. El ${n%256} cae en el bloque que empieza en ${R%256}. Red <b>${n2ip(R)}</b>, difusión <b>${n2ip(D)}</b>, ${q} − 2 = <b>${q-2}</b> hosts.`}}})},
+    {label:'Divide la red',render:el=>calc(el,{intro:'Divide la red en <b>subredes iguales</b>, con los mínimos bits que hagan falta. La primera subred es la número 1.',
+      fields:[{label:'Prefijo nuevo: /'},{label:'Hosts por subred'},{label:'Red pedida',w:'10em',text:true}],
+      make(){const k=pick([2,3,4,5,6,7,8,10,12]),n=Math.ceil(Math.log2(k)),p=24+n,b=base(),j=r(2,k),q=2**(32-p),R=n2ip(ip2n(b)+(j-1)*q);
+        return {html:`<div class="qn">Red ${b}/24</div><div class="qt">Hacen falta ${k} subredes. ¿Cuál es la dirección de la número ${j}?</div>`,ans:[p,q-2,R],sol:`Con ${n} bit${n>1?'s':''} salen 2<sup>${n}</sup> = ${2**n} subredes: <b>/${p}</b>. Bloque de ${q}, <b>${q-2}</b> hosts. La número ${j} empieza en ${j-1} × ${q} = ${(j-1)*q}: <b>${R}</b>.`}}})},
+    {label:'¿Por quién pregunta ARP?',render:el=>elige(el,{intro:'El equipo **A** quiere enviar un paquete a **B** y su caché ARP está vacía. ¿Qué hace?',
+      ops:[['b','Pregunta por la MAC de B'],['r','Pregunta por la MAC del router'],['n','No usa ARP']],
+      make(){const p=r(25,28),n=ip2n(base()),q=2**(32-p),i=r(0,2**(p-24)-1),R=n+i*q,a=R+r(2,q-3),x=pick(['b','b','r','r','r','n']);let B;
+        if(x==='n')B='127.0.0.1';else if(x==='b'){let t;do{t=R+r(2,q-2)}while(t===a);B=n2ip(t)}else{let t;do{t=n+r(1,254)}while(red(t,p)===R||t===red(t,p)||t===dif(t,p));B=n2ip(t)}
+        return {f:[['A',`${n2ip(a)}/${p}`],['Router',n2ip(R+1)],['B',B]],r:x,por:x==='n'?'127.0.0.1 es el propio equipo: el paquete no sale a la red.':`La red de A es ${n2ip(R)}/${p}, de la .${R%256} a la .${dif(R,p)%256}. ${x==='b'?'B está dentro: la trama va directa y ARP pregunta por B.':'B está fuera: la trama va al router, y ARP pregunta por **la IP del router**.'}`}}})},
+    {label:'Encuentra el fallo',render:el=>elige(el,{intro:'Un PC tiene problemas de red. Compara su configuración con la de la oficina.',otro:'Otro PC',
+      ops:[['ok','La configuración está bien'],['ip','La IP no es de esta red'],['mas','La máscara está mal'],['gw','La puerta de enlace está mal'],['rep','La IP está repetida'],['dif','Es la dirección de difusión'],['dhcp','No ha contestado el DHCP']],
+      make(){const x=pick(['ok','ip','mas','gw','rep','dif','dhcp']),p=26,n=ip2n(`192.168.${r(1,99)}.0`),R=n+64*r(0,3),imp=R+r(40,50),srv=R+r(52,60);let ip=R+r(3,12),pp=p,gw=n2ip(R+1),por;
+        const otra=n+(((R-n)/64+r(1,3))%4)*64;
+        if(x==='ip'){ip=otra+r(3,12)}if(x==='mas')pp=28;if(x==='gw')gw=n2ip(otra+1);if(x==='rep')ip=imp;if(x==='dif')ip=dif(R,p);
+        const red26=`${n2ip(R)}/26 va de la .${R%256+1} a la .${dif(R,p)%256-1}`;
+        por={ok:`${red26}, y la IP, la máscara y la puerta de enlace encajan. Si no hay red, el problema es otro.`,ip:`${red26}: la .${ip%256} es de otra subred, y su puerta de enlace queda fuera de su red.`,mas:`Con /28 cree que su red acaba en la .${dif(ip,28)%256}. Ve a los de su trozo, pero al servidor (.${srv%256}) intenta llegar por el router.`,gw:`La puerta de enlace tiene que estar en su misma red: ${red26}. Con esa, llega a sus compañeros, pero no sale fuera.`,rep:`La .${ip%256} es la de la impresora. Con dos equipos en la misma IP, la conexión va y viene.`,dif:`La .${ip%256} es la última del bloque: es la difusión y no se puede poner en un equipo.`,dhcp:'169.254.x.x es APIPA: Windows se la pone sola cuando no contesta ningún servidor DHCP.'}[x];
+        return {f:[['Red de la oficina',n2ip(R)+'/26'],['Router',n2ip(R+1)],['Impresora · Servidor',`${n2ip(imp)} · ${n2ip(srv)}`],['IP del PC',x==='dhcp'?`169.254.${r(1,254)}.${r(1,254)}`:n2ip(ip)],['Máscara del PC',x==='dhcp'?'255.255.0.0':masc(pp)],['Puerta de enlace del PC',x==='dhcp'?'(vacía)':gw]],r:x,por}}})},
+    {label:'¿Qué dirección es?',render:el=>sort(el,{intro:'¿A qué grupo pertenece cada dirección?',
+      buckets:[{id:'pri',name:'Privada'},{id:'pub',name:'Pública'},{id:'esp',name:'Especial',sub:'no se pone a mano en un PC'}],
+      items:[{t:'10.200.3.4',b:'pri'},{t:'172.20.0.9',b:'pri',hint:'¿Hasta dónde llega 172.16.0.0/12?'},{t:'192.168.200.1',b:'pri'},{t:'172.32.0.9',b:'pub',why:'El bloque privado acaba en 172.31.255.255.'},{t:'192.169.1.1',b:'pub',why:'Solo 192.168 es privada.'},{t:'11.0.0.5',b:'pub'},{t:'8.8.8.8',b:'pub'},{t:'127.0.0.1',b:'esp',why:'El propio equipo.'},{t:'169.254.10.20',b:'esp',why:'APIPA.'},{t:'255.255.255.255',b:'esp',why:'Difusión limitada.'},{t:'224.0.0.5',b:'esp',why:'Clase D: multidifusión.'}]})},
+    {label:'Test',render:el=>quiz(el,{questions:[
+      {q:'¿Cuántos hosts útiles tiene una red **/27**?',o:['30','32','62','27'],a:0,why:'5 bits de host: 2⁵ − 2.'},
+      {q:'¿Qué máscara es **/28**?',o:['255.255.255.240','255.255.255.248','255.255.255.224','255.255.255.28'],a:0},
+      {q:'¿Cómo se obtiene la dirección de red?',o:['IP AND máscara','IP OR máscara','IP más máscara','Máscara menos IP'],a:0},
+      {q:'Un switch tiene 24 puertos en uso y ninguna VLAN. ¿Cuántos dominios de **difusión** hay?',o:['1','24','2','23'],a:0},
+      {q:'¿Qué dispositivo separa dominios de difusión?',o:['El router','El switch','El hub','El AP'],a:0},
+      {q:'¿A qué MAC se envía una **petición** ARP?',o:['FF:FF:FF:FF:FF:FF','A la del router, siempre','A la del equipo buscado','00:00:00:00:00:00'],a:0},
+      {q:'Capturas un paquete hacia un servidor de Internet. ¿Qué MAC de destino lleva?',o:['La del router local','La del servidor web','La de difusión','La del servidor DNS'],a:0},
+      {q:'¿Qué protocolo sustituyó a **RARP**?',o:['BOOTP y luego DHCP','ARP gratuito','NDP y luego DNS','ICMP'],a:0},
+      {q:'¿En qué consiste la suplantación ARP?',o:['En dar una MAC falsa para una IP ajena','En vaciar la caché de todos los equipos','En copiar la contraseña del router','En agotar las direcciones que reparte el DHCP'],a:0},
+      {q:'¿Qué orden muestra la caché ARP en **Linux**?',o:['ip neigh','ip route','arp -d *','ip -4 addr show'],a:0}]})}
+  ]);
+})();
+/* ================= S6 · IPv6, DHCP Y ADAPTADORES ================= */
+(function(){
+  const {acts,sort,order,quiz,h,md,msg}=K,{calc,r,pick}=T,{masc}=P2;
+  const hx=(n,l)=>n.toString(16).padStart(l,'0');
+  function dir6(){const g=[];const ini=pick([['2001','0db8'],['fd00',hx(r(1,4095),4)],['2a02',hx(r(1,4095),4)]]);g.push(...ini);while(g.length<8)g.push(hx(pick([r(1,15),r(16,255),r(256,4095),r(4096,65535)]),4));
+    const l=r(2,4),s=r(2,8-l);for(let i=s;i<s+l;i++)g[i]='0000';const lib=[];for(let i=2;i<8;i++)if(i<s-1||i>s+l)lib.push(i);if(lib.length&&Math.random()<.4)g[pick(lib)]='0000';
+    const c=g.map(x=>parseInt(x,16).toString(16)),a=c.slice(0,s).join(':')+'::'+c.slice(s+l).join(':');return {full:g.join(':'),ab:a,l}}
+  // Escribe el comando: se comprueba por piezas y se dice qué falta
+  function comando(root){
+    const lead=h('p',{class:'lead'}),inp=h('input',{class:'x-cmd',type:'text','aria-label':'Comando',autocomplete:'off',spellcheck:'false',autocapitalize:'off',onkeydown:e=>{if(e.key==='Enter')chk()}}),eje=h('div',{class:'x-eje',hidden:''}),m=h('div',{class:'k-msg',role:'status','aria-live':'polite'}),sc=h('div',{class:'k-score'});
+    root.append(lead,sc,inp,eje,m,h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn',onclick:chk},'Comprobar'),h('button',{class:'btn alt',onclick:()=>{eje.hidden=!eje.hidden}},'Ver un ejemplo'),h('button',{class:'btn alt',onclick:sol},'Ver solución'),h('button',{class:'btn alt',onclick:nuevo},'Otro encargo')));
+    let c,ok=0,tot=0,done,ult=-1;const esc=s=>s.replace(/[.*+?^${}()|[\]\\/]/g,'\\$&');
+    const E6='netsh interface ipv4 set address name="Ethernet" static 192.168.50.10 255.255.255.0 192.168.50.1',L6='nmcli connection modify "Conexión cableada 1" ipv4.method manual ipv4.addresses 192.168.50.10/24 ipv4.gateway 192.168.50.1 ipv4.dns 192.168.50.1';
+    const N=[/^netsh\s+(interface|int)\s+(ipv4|ip)\s/i,'Empieza por <b>netsh interface ipv4</b>.'],AD=[/\s(name=)?"?Ethernet"?(\s|$)/i,'Falta el nombre del adaptador: <b>name="Ethernet"</b>.'],CO=[/"Conexión cableada 1"/i,'El nombre de la conexión va entero y entre comillas: <b>"Conexión cableada 1"</b>.'],MO=[/^(sudo\s+)?nmcli\s+(connection|con|c)\s+/i,'Empieza por <b>nmcli connection</b>.'];
+    const TA=[()=>{const x=r(60,99),i=r(10,99),p=pick([24,25,26]),ip=`192.168.${x}.${p===24?i:p===25?r(10,99):r(10,60)}`,g=`192.168.${x}.1`;return {t:`**Windows 11.** Pon al adaptador **Ethernet** la IP **${ip}/${p}** y la puerta de enlace **${g}**.`,s:`netsh interface ipv4 set address name="Ethernet" static ${ip} ${masc(p)} ${g}`,e:E6,z:[N,[/\sset\s+address\s/i,'Para la dirección se usa <b>set address</b>.'],AD,[/\sstatic\s/i,'Falta decir que es fija: <b>static</b>.'],[new RegExp('\\s'+esc(ip)+'\\s'),'Revisa la IP.'],[new RegExp('\\s'+esc(masc(p))+'\\s'),`Aquí va la <b>máscara</b> en decimal: ¿cuál es la de /${p}?`],[new RegExp(esc(masc(p))+'\\s+'+esc(g)+'\\s*$'),'Al final, después de la máscara, va la puerta de enlace.']]}},
+      ()=>{const d=pick(['192.168.70.5','10.20.0.2','172.16.4.10']);return {t:`**Windows 11.** Pon **${d}** como servidor DNS principal de **Ethernet**.`,s:`netsh interface ipv4 set dnsservers name="Ethernet" static ${d} primary`,e:'netsh interface ipv4 set dnsservers name="Ethernet" static 192.168.50.1 primary',z:[N,[/\sset\s+dns(servers)?\s/i,'Para los DNS se usa <b>set dnsservers</b>.'],AD,[/\sstatic\s/i,'Falta <b>static</b>.'],[new RegExp('\\s'+esc(d)+'(\\s|$)'),'Revisa la IP del servidor DNS.']]}},
+      ()=>({t:'**Windows 11.** El adaptador **Ethernet** tiene una IP fija. Haz que vuelva a pedirla por **DHCP**.',s:'netsh interface ipv4 set address name="Ethernet" source=dhcp',e:E6+' ← así se pone fija',z:[N,[/\sset\s+address\s/i,'Es la dirección: <b>set address</b>.'],AD,[/\s(source=)?dhcp\s*$/i,'Falta de dónde sale la dirección: <b>source=dhcp</b>.']]}),
+      ()=>{const x=r(60,99),i=r(10,99),p=pick([24,25]),g=`192.168.${x}.1`,ip=`192.168.${x}.${i}`;return {t:`**Ubuntu 24.04.** En **«Conexión cableada 1»**, pon a mano la IP **${ip}/${p}**, con puerta de enlace y DNS **${g}**.`,s:`nmcli connection modify "Conexión cableada 1" ipv4.method manual ipv4.addresses ${ip}/${p} ipv4.gateway ${g} ipv4.dns ${g}`,e:L6,z:[MO,[/\s(modify|mod)\s/i,'Para cambiar la conexión se usa <b>modify</b>.'],CO,[/ipv4\.method\s+manual/,'Falta decir que es manual: <b>ipv4.method manual</b>.'],[new RegExp('ipv4\\.addresses\\s+'+esc(`${ip}/${p}`)+'(\\s|$)'),'La IP va con su prefijo detrás de <b>ipv4.addresses</b>.'],[new RegExp('ipv4\\.gateway\\s+'+esc(g)+'(\\s|$)'),'Falta la puerta de enlace: <b>ipv4.gateway</b>.'],[new RegExp('ipv4\\.dns\\s+'+esc(g)+'(\\s|$)'),'Falta el DNS: <b>ipv4.dns</b>.']]}},
+      ()=>({t:'**Ubuntu 24.04.** Ya has modificado **«Conexión cableada 1»**. Actívala para que se apliquen los cambios.',s:'nmcli connection up "Conexión cableada 1"',e:'nmcli connection down "Conexión cableada 1" ← así se desactiva',z:[MO,[/\sup\s/i,'Para activarla se usa <b>up</b>.'],CO]}),
+      ()=>({t:'**Windows 11.** Pide una dirección nueva al servidor DHCP.',s:'ipconfig /renew',e:'ipconfig /release ← así se libera la que tiene',z:[[/^ipconfig\s/i,'Es una opción de <b>ipconfig</b>.'],[/\s\/renew\s*$/i,'La opción que la renueva es <b>/renew</b>.']]})];
+    function nuevo(){let i;do{i=r(0,TA.length-1)}while(i===ult);ult=i;c=TA[i]();done=false;inp.value='';lead.innerHTML=md(c.t);eje.textContent=c.e;eje.hidden=true;msg(m,'','Escribe el comando entero y pulsa Intro.');marca()}
+    function chk(){const v=inp.value.trim().replace(/[“”]/g,'"');if(!v)return msg(m,'warn','Escribe el comando.');const f=c.z.find(z=>!z[0].test(v));if(!done){tot++;if(!f)ok++}if(!f)done=true;if(f)msg(m,'bad','✗ '+f[1]);else msg(m,'good','✓ <b>Correcto.</b> Después, comprueba siempre el resultado con ipconfig o con ip addr.');marca()}
+    function sol(){inp.value=c.s;done=true;msg(m,'warn','Solución: <b>'+c.s.replace(/</g,'&lt;')+'</b>')}
+    function marca(){sc.innerHTML=`<span>Bien: <b>${ok}</b> · Intentos: <b>${tot}</b></span>`}
+    nuevo();
+  }
+  acts(document.getElementById('r-ipv6'),[
+    {label:'Abrevia la dirección',render:el=>calc(el,{intro:'Quita los ceros a la izquierda de cada grupo y cambia por <b>::</b> la serie <b>más larga</b> de grupos a cero. Solo una vez.',
+      fields:[{label:'Dirección abreviada',w:'19em',text:true}],
+      make(){const d=dir6();return {html:`<div class="qn">Dirección completa</div><div class="qt mono" style="overflow-wrap:anywhere">${d.full}</div>`,ans:[d.ab],sol:`<b class="mono" style="overflow-wrap:anywhere">${d.ab}</b>. El :: sustituye a ${d.l} grupos seguidos.`}}})},
+    {label:'EUI-64',render:el=>calc(el,{intro:'Saca el <b>identificador de interfaz</b> a partir de la MAC: parte la MAC en dos, mete <b>FFFE</b> en medio e invierte el <b>séptimo bit</b> del primer byte. Escribe los cuatro grupos completos, sin quitar ceros.',
+      fields:[{label:'Identificador (4 grupos)',w:'13em',text:true}],
+      make(){const b=[4*r(0,63)+(Math.random()<.25?2:0),r(0,255),r(0,255),r(0,255),r(0,255),r(0,255)],H=b.map(x=>hx(x,2).toUpperCase()),f=hx(b[0]^2,2).toUpperCase();
+        return {html:`<div class="qn">MAC</div><div class="qt mono">${H.join(':')}</div>`,ans:[`${f}${H[1]}:${H[2]}FF:FE${H[3]}:${H[4]}${H[5]}`],sol:`Primer byte: ${H[0]} = ${b[0].toString(2).padStart(8,'0')} → ${(b[0]^2).toString(2).padStart(8,'0')} = <b>${f}</b>. Con FFFE en medio: <b class="mono">${f}${H[1]}:${H[2]}FF:FE${H[3]}:${H[4]}${H[5]}</b>.`}}})},
+    {label:'¿Qué tipo es?',render:el=>sort(el,{intro:'¿De qué tipo es cada dirección IPv6?',
+      buckets:[{id:'gua',name:'Global',sub:'2000::/3'},{id:'ll',name:'Enlace local',sub:'fe80::/10'},{id:'ula',name:'Local única',sub:'fd00::/8'},{id:'mul',name:'Multidifusión',sub:'ff00::/8'},{id:'lo',name:'Bucle local'}],
+      items:[{t:'2a02:9130:84::15',b:'gua'},{t:'2001:470:1f0b::2',b:'gua'},{t:'3ffe::1',b:'gua',why:'Empieza por 3: está en 2000::/3.'},{t:'fe80::1c2b:9aff:fe10:22',b:'ll'},{t:'fe80::1',b:'ll',why:'Los routers la usan como puerta de enlace.'},{t:'fd12:3456:789a::10',b:'ula'},{t:'fd00:50::1',b:'ula'},{t:'ff02::1',b:'mul',why:'Todos los nodos del enlace.'},{t:'ff02::2',b:'mul',why:'Todos los routers del enlace.'},{t:'::1',b:'lo'}]})},
+    {label:'¿Qué IP le da el DHCP?',render:el=>calc(el,{intro:'Este servidor da siempre <b>la primera dirección libre</b> del ámbito. Respeta las exclusiones y las reservas. ¿Qué dirección recibe el equipo?',
+      fields:[{label:'Dirección IP',w:'10em',text:true}],
+      make(){const x=r(10,99),a=pick([50,100,150]),b=a+r(30,50),ex=r(3,8),pre=`192.168.${x}.`,res=a+ex+r(1,4),imp=Math.random()<.3,tom=[];let k=a+ex;const cu=r(2,6);for(let i=0;tom.length<cu;i++){if(k+i!==res)tom.push(k+i)}
+        const lib=[];if(Math.random()<.5&&tom.length>2)lib.push(tom.splice(r(0,tom.length-2),1)[0]);let n=a+ex;while(tom.includes(n)||n===res)n++;const mac='00:1A:2B:'+[r(16,255),r(16,255),r(16,255)].map(v=>hx(v,2).toUpperCase()).join(':');
+        return {html:`<div class="qn">Servidor DHCP</div><div class="qt" style="font-size:18px;line-height:1.7">Ámbito: ${pre}${a} – ${pre}${b}<br>Exclusiones: ${pre}${a} – ${pre}${a+ex-1}<br>Reserva: ${mac} → ${pre}${res}<br>Concedidas: ${tom.map(v=>'.'+v).join(', ')}<br><b>Pide dirección: ${imp?'la impresora '+mac:'un portátil nuevo'}</b></div>`,ans:[pre+(imp?res:n)],
+          sol:imp?`Su MAC tiene una reserva: siempre recibe <b>${pre}${res}</b>.`:`Hasta la .${a+ex-1} están excluidas; la primera que no está concedida ni reservada es <b>${pre}${n}</b>.`}}})},
+    {label:'DORA',render:el=>order(el,{intro:'Un portátil se enciende y pide su configuración. Ordena los pasos.',top:'Primero',bottom:'Al final',
+      items:[{t:'**Discover**: el cliente busca un servidor',d:'En difusión: aún no tiene IP.'},{t:'**Offer**: el servidor le ofrece una dirección'},{t:'**Request**: el cliente pide esa dirección',d:'También en difusión, para que se enteren los demás servidores.'},{t:'**Acknowledge**: el servidor la confirma con su concesión'},{t:'Al 50 % del tiempo, el cliente intenta renovar (T1)'},{t:'Al 87,5 %, lo intenta con cualquier servidor (T2)'},{t:'Se acaba la concesión y deja de usar la dirección'}],done:'Discover y Request van en difusión: por eso el servidor solo atiende a su red, salvo que el router haga de relay.'})},
+    {label:'Escribe el comando',render:comando},
+    {label:'Test',render:el=>quiz(el,{questions:[
+      {q:'¿Cuántos bits tiene una dirección IPv6?',o:['128','64','32','256'],a:0},
+      {q:'¿Por qué solo se puede usar **::** una vez?',o:['Porque la dirección sería ambigua','Porque ocupa dos caracteres','Porque lo borra el router al enrutar','Porque solo vale para la parte de red'],a:0,why:'No se sabría cuántos grupos sustituye cada uno.'},
+      {q:'¿Qué sustituye a ARP en IPv6?',o:['NDP','DHCPv6','MLD','NAT64'],a:0},
+      {q:'¿Qué mensaje envía el router con el prefijo de la red?',o:['RA','RS','NS','NA'],a:0},
+      {q:'¿Qué hace falta para que funcione **SLAAC**?',o:['Un router que envíe RA','Un servidor DHCPv6 con estado','Una IP manual en cada equipo','Un túnel 6in4 con el operador'],a:0},
+      {q:'Hay que unir dos redes IPv6 a través de una que solo tiene IPv4. ¿Qué usas?',o:['Un túnel 6in4','Doble pila en los dos PC','EUI-64','Un servidor DHCPv6'],a:0},
+      {q:'¿Qué puertos usa DHCP?',o:['UDP 67 y 68','TCP 67 y 68','UDP 161 y 162','UDP 53 y 67'],a:0},
+      {q:'¿Qué es una **reserva** en un servidor DHCP?',o:['Una IP fija para una MAC','Un rango que no se reparte','Una IP para emergencias','El tiempo que dura la concesión'],a:0},
+      {q:'Cambias la IP en Ubuntu con la orden `ip` y reinicias. ¿Qué pasa?',o:['El cambio se pierde','El cambio se conserva','Netplan lo guarda solo','El adaptador deja de aparecer'],a:0,why:'Para que sea permanente: Netplan en Server o nmcli en Desktop.'},
+      {q:'¿Qué ventaja tiene `netplan try`?',o:['Vuelve atrás si no confirmas','Prueba la velocidad de la red','Escribe el archivo YAML por ti','Busca otra IP si está ocupada'],a:0}]})}
+  ]);
+})();
+/* ================= S7 · INTEGRAR Y VIGILAR ================= */
+(function(){
+  const {acts,sort,order,quiz,h,md,msg,shuffle}=K,{calc,r,pick}=T,{elige}=P2;
+  // Gestor SNMP simulado: la salida imita a snmpget y snmpwalk sin MIB instaladas
+  function gestor(root){
+    const lead=h('p',{class:'lead'}),sc=h('div',{class:'k-score'}),con=h('div',{class:'x-con',tabindex:0,'aria-label':'Salida'}),m=h('div',{class:'k-msg',role:'status','aria-live':'polite'});
+    const O=[['1.3.6.1.2.1.1.1.0','sysDescr.0'],['1.3.6.1.2.1.1.3.0','sysUpTime.0'],['1.3.6.1.2.1.1.5.0','sysName.0'],['1.3.6.1.2.1.2.2.1.8','ifOperStatus (columna)'],['1.3.6.1.2.1.2.2.1.10','ifInOctets (columna)']];
+    const campo=(t,e)=>h('label',{class:'x-campo'},h('span',{},t),e),eq=h('select',{'data-k':'eq'}),com=h('input',{type:'text','data-k':'com',autocomplete:'off',spellcheck:'false'}),op=h('select',{'data-k':'op'},h('option',{value:'get'},'Get'),h('option',{value:'walk'},'Walk')),oid=h('select',{'data-k':'oid'},...O.map(([v,t])=>h('option',{value:v},t+' · '+v)));
+    const res=h('input',{type:'text','data-k':'res',autocomplete:'off',spellcheck:'false',onkeydown:e=>{if(e.key==='Enter')chk()}});
+    root.append(lead,sc,h('div',{class:'x-mib'},h('div',{class:'x-ruf'},campo('Equipo',eq),campo('Comunidad',com),campo('Operación',op),campo('OID',oid),h('button',{class:'btn',onclick:go},'Consultar')),con),campo('Tu respuesta',res),m,h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn',onclick:chk},'Comprobar'),h('button',{class:'btn alt',onclick:nuevo},'Otra pregunta')));
+    let c,ok=0,tot=0,fin;
+    const tk=t=>{const s=Math.floor(t/100),d=Math.floor(s/86400),z=n=>String(n).padStart(2,'0');return `Timeticks: (${t}) ${d} days, ${Math.floor(s%86400/3600)}:${z(Math.floor(s%3600/60))}:${z(s%60)}.${z(t%100)}`};
+    function nuevo(){fin=false;const x=r(20,90),cm=pick(['lectura-aula','ver2027','monitor-red']),L=[['SW-P0-01','Switch 24 puertos, version 15.2'],['SW-P1-01','Switch 24 puertos, version 15.0'],['AP-P1-01','Punto de acceso Wi-Fi 6, version 6.5'],['IMP-P0-01','Impresora laser, version 2.41']];
+      const E=shuffle(L).slice(0,3).map(([n,d],i)=>{const k=n[0]==='S'?8:2,ca=n[0]==='S'?r(1,8):0;return {ip:`192.168.${x}.${i*10+r(2,9)}`,n,d,up:r(2,400)*8640000+r(100000,8000000),ifs:Array.from({length:k},(_,j)=>({s:j+1===ca?2:1,o:j+1===ca?0:r(1e6,4e9)})),ca}});
+      const sw=E.filter(e=>e.ca),tipos=['nom','dia',...(sw.length?['cae','cae','mas']:[])],q=pick(tipos),e=q==='cae'||q==='mas'?pick(sw):pick(E);
+      let T1,a,por;if(q==='nom'){T1=`¿Cómo se llama el equipo **${e.ip}**?`;a=e.n;por='Es sysName.0, con Get.'}
+      if(q==='dia'){T1=`¿Cuántos **días completos** lleva encendido **${e.ip}**?`;a=String(Math.floor(e.up/8640000));por='Es sysUpTime.0. El número entre paréntesis son centésimas de segundo.'}
+      if(q==='cae'){T1=`El switch **${e.ip}** tiene un puerto caído. ¿**Qué número** de interfaz es?`;a=String(e.ca);por='Es un Walk de ifOperStatus: 1 es up y 2 es down. El último número del OID es la interfaz.'}
+      if(q==='mas'){const z=e.ifs.reduce((p,v,j)=>v.o>e.ifs[p].o?j:p,0);T1=`¿Qué interfaz del switch **${e.ip}** ha **recibido más** datos?`;a=String(z+1);por='Es un Walk de ifInOctets: se busca el contador más alto. Una sola lectura da el total, no la velocidad.'}
+      c={E,cm,a,por};lead.innerHTML=md(T1+` La comunidad de lectura es **${cm}**.`);eq.innerHTML='';E.forEach(v=>eq.append(h('option',{value:v.ip},v.ip)));com.value='public';op.value='get';res.value='';con.innerHTML='<pre>Aquí sale la respuesta del agente.</pre>';msg(m,'','Elige equipo, comunidad, operación y OID. Consulta las veces que quieras.');marca()}
+    function go(){const e=c.E.find(v=>v.ip===eq.value),O1=oid.value,w=op.value==='walk',cmd=`$ ${w?'snmpwalk':'snmpget'} -v2c -c ${com.value} ${e.ip} ${O1}`,I=O1.replace(/^1\./,'iso.');let s;
+      if(com.value!==c.cm)s=`Timeout: No Response from ${e.ip}`;
+      else if(/2\.2\.1\.(8|10)$/.test(O1)){const st=O1.endsWith('.8');s=w?e.ifs.map((f,j)=>`${I}.${j+1} = ${st?'INTEGER: '+f.s:'Counter32: '+f.o}`).join('\n'):`${I} = No Such Instance currently exists at this OID`}
+      else s=`${I} = ${O1.endsWith('1.1.0')?`STRING: "${e.d}"`:O1.endsWith('1.3.0')?tk(e.up):`STRING: "${e.n}"`}`;
+      con.innerHTML='';con.append(h('pre',{},cmd+'\n'+s));
+      msg(m,/^Timeout/.test(s)?'warn':'',/^Timeout/.test(s)?'No contesta. En v2c, con una comunidad equivocada el agente calla: no dice que esté mal.':/No Such/.test(s)?'Es una columna de una tabla: con Get hay que añadir el número de interfaz. Con Walk salen todas.':'Lee la respuesta y contesta abajo.')}
+    function chk(){if(!res.value.trim())return msg(m,'warn','Escribe tu respuesta.');const b=res.value.trim().replace(/"/g,'').toUpperCase()===c.a;if(!fin){tot++;if(b)ok++}if(b)fin=true;msg(m,b?'good':'bad',b?'✓ <b>Correcto.</b> '+c.por:'✗ <b>No.</b> '+c.por);marca()}
+    function marca(){sc.innerHTML=`<span>Bien: <b>${ok}</b> · Intentos: <b>${tot}</b></span>`}
+    nuevo();
+  }
+  const mil=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+  acts(document.getElementById('r-snmp'),[
+    {label:'¿Dónde lo apuntas?',render:el=>sort(el,{intro:'¿En qué documento buscarías cada dato?',
+      buckets:[{id:'fis',name:'Mapa físico'},{id:'log',name:'Diagrama lógico'},{id:'tab',name:'Tabla de direccionamiento'}],
+      items:[{t:'En qué sala está el armario 1A',b:'fis'},{t:'Por qué pasillo va la bandeja',b:'fis'},{t:'Cuántos metros mide un cable',b:'fis'},{t:'En qué pared está colgado el AP',b:'fis'},{t:'Qué subredes hay y qué router las une',b:'log'},{t:'Qué interfaz de R1 va a SW1',b:'log'},{t:'Por dónde viajan los datos hasta Internet',b:'log'},{t:'Si la impresora tiene IP fija o reserva DHCP',b:'tab'},{t:'Qué puerta de enlace usa el servidor de ficheros',b:'tab'},{t:'La lista completa de IP ya asignadas',b:'tab'}]})},
+    {label:'De abajo arriba',render:el=>elige(el,{intro:'Un usuario dice que «no hay Internet». Mira las pruebas y di **dónde está el fallo**.',otro:'Otro aviso',
+      ops:[['fis','Capa física o enlace'],['ip','Configuración IP del PC'],['rou','Más allá del router'],['dns','El servicio DNS'],['cor','El cortafuegos del destino']],
+      make(){const q=pick(['fis','ip','rou','dns','cor']),x=r(10,99),S='Responde',N='No responde',luz=q!=='fis',gw=!['fis','ip'].includes(q),net=['dns','cor'].includes(q),nom=q==='cor';
+        const f=[['Luz del puerto',luz?'Encendida':'Apagada'],['IP del PC',q==='fis'?'Ninguna: medio desconectado':q==='ip'?`192.168.${x+1}.24/24`:`192.168.${x}.24/24`],[`Ping a la puerta de enlace (192.168.${x}.1)`,gw?S:N],['Ping a 8.8.8.8',net?S:N],['Ping a www.ejemplo.com',nom?S:N]];
+        if(q==='cor')f.push(['Ping a PC-07',N],['Carpeta compartida de PC-07','Se abre bien']);
+        return {f,r:q,por:{fis:'Sin luz en el puerto no hay enlace. Se mira el cable, la toma y el puerto del switch antes de tocar nada más.',ip:`Hay enlace, pero el PC está en la red 192.168.${x+1}.0 y la puerta de enlace es de la 192.168.${x}.0.`,rou:'La puerta de enlace responde: el PC y la red local están bien. El corte está en la salida del router o en el operador.',dns:'Se llega a Internet por IP, pero no por nombre: falla la resolución. Se confirma con nslookup.',cor:'Internet va, y la carpeta de PC-07 se abre: está conectado. Windows no contesta a ping si el cortafuegos lo bloquea.'}[q]}}})},
+    {label:'Integra la impresora',render:el=>order(el,{intro:'Llega una impresora de red para recepción. Ordena el trabajo.',top:'Primero',bottom:'Al final',
+      items:[{t:'Decidir la toma, la red y qué IP tendrá',d:'Con reserva DHCP, para que no cambie.'},{t:'Crear la reserva en el DHCP con su MAC'},{t:'Conectarla a la toma con un latiguillo comprobado'},{t:'Entrar en su web y cambiar la contraseña de administración'},{t:'Hacerle ping e imprimir una página desde un PC'},{t:'Añadirla al mapa, a la tabla y al inventario'}],done:'Planificar, conectar, configurar, verificar y documentar.'})},
+    {label:'Gestor SNMP',render:gestor},
+    {label:'¿Cuánto tráfico pasa?',render:el=>calc(el,{intro:'Dos lecturas del contador <b>ifInOctets</b> de un puerto de <b>1 Gbit/s</b>. Resta, pasa los bytes a bits (<b>× 8</b>) y divide entre el tiempo.',
+      fields:[{label:'Mbit/s'},{label:'% de uso del puerto'}],
+      make(){const t=pick([10,60,300]),v=pick([20,40,50,80,120,200,250,400,600,850]),d=v*1e6/8*t,a=r(1e6,9e8);
+        return {html:`<div class="qn">Puerto 7 de SW1</div><div class="qt" style="font-size:19px;line-height:1.7">Primera lectura: ${mil(a)} bytes<br>Segunda, ${t} segundos después: ${mil(a+d)} bytes</div>`,ans:[v,v/10],sol:`${mil(d)} bytes × 8 = ${mil(d*8)} bits. Entre ${t} s son ${mil(d*8/t)} bit/s = <b>${v} Mbit/s</b>, el <b>${v/10} %</b> de 1000.`}}})},
+    {label:'Test',render:el=>quiz(el,{questions:[
+      {q:'¿Qué es la **MIB**?',o:['La lista de datos que ofrece un agente','El programa que dibuja las gráficas','La contraseña de lectura del equipo','El aviso que llega cuando cae un enlace'],a:0},
+      {q:'¿Quién envía un **trap**?',o:['El agente','El gestor','El router, siempre','El servidor DNS'],a:0},
+      {q:'¿En qué puerto recibe los traps el gestor?',o:['UDP 162','UDP 161','TCP 162','UDP 68'],a:0},
+      {q:'¿Qué versión de SNMP **cifra**?',o:['v3 con authPriv','v2c con comunidad','v1 con comunidad','v3 con authNoPriv'],a:0},
+      {q:'¿Qué se hace con las comunidades **public** y **private**?',o:['Cambiarlas','Dejarlas para el fabricante','Usarlas solo en los switches','Guardarlas en el DNS'],a:0},
+      {q:'¿Qué operación cambia un valor del equipo?',o:['Set','Get','GetBulk','Inform'],a:0},
+      {q:'Los errores de un puerto suben poco a poco. ¿Qué miras primero?',o:['El cable y sus conectores','La licencia del gestor','La comunidad de escritura','El servidor DNS de la empresa'],a:0},
+      {q:'¿Qué mide **iperf3**?',o:['El rendimiento real entre dos equipos','Los routers que hay hasta un destino','El tiempo que tarda una consulta DNS','Los puertos abiertos que tiene un equipo'],a:0},
+      {q:'¿Qué equipos llevan IP fija o reserva?',o:['Servidores, impresoras y AP','Los portátiles de las visitas','Los móviles de los empleados','Solo el router del operador'],a:0},
+      {q:'Responde 8.8.8.8, pero no www.ejemplo.com. ¿Con qué lo confirmas?',o:['nslookup','arp -a','iperf3','ipconfig /release'],a:0}]})}
+  ]);
+})();
+</script></body></html>
