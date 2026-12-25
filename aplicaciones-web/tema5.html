@@ -1,0 +1,738 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Laboratorio de Aplicaciones Web · Tema 5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Open+Sans:wght@400;600;700&family=Poppins:wght@600;700&display=swap">
+<style>
+:root{
+  --bg:#F4F6F8; --surface:#FFFFFF; --ink:#0E1B32; --muted:#55697C; --line:#C9D5DF;
+  --accent:#00B8CF; --accent-ink:#17627C; --chip:#DFF5F9; --warn:#C9741F; --warn-bg:#FCE6CC;
+  --bad:#C2412D; --bad-bg:#FBE1DC; --good:#1F8A5B; --good-bg:#DDF2E7;
+  --lamp:#FFC93C; --lamp-glow:rgba(255,201,60,.55); --lamp-off:#DCE3EA;
+  --l-app:#FBE3C4; --l-tcp:#CFEAF7; --l-ip:#D9EBD0; --l-eth:#E6DCF4;
+  --f-head:'Poppins',system-ui,sans-serif; --f-body:'Open Sans',system-ui,sans-serif; --f-mono:'IBM Plex Mono',ui-monospace,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0B1628; --surface:#12223A; --ink:#E6EEF6; --muted:#93A7BC; --line:#2A4362;
+  --accent:#2BD3EA; --accent-ink:#6FE3F2; --chip:#143553; --warn:#F0A961; --warn-bg:#4A3218;
+  --bad:#F37563; --bad-bg:#4A1E1A; --good:#43C88D; --good-bg:#163B2B;
+  --lamp:#FFD25A; --lamp-glow:rgba(255,210,90,.45); --lamp-off:#24384F;
+  --l-app:#5A3E1E; --l-tcp:#18405C; --l-ip:#27482D; --l-eth:#3B3059; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0B1628; --surface:#12223A; --ink:#E6EEF6; --muted:#93A7BC; --line:#2A4362;
+  --accent:#2BD3EA; --accent-ink:#6FE3F2; --chip:#143553; --warn:#F0A961; --warn-bg:#4A3218;
+  --bad:#F37563; --bad-bg:#4A1E1A; --good:#43C88D; --good-bg:#163B2B;
+  --lamp:#FFD25A; --lamp-glow:rgba(255,210,90,.45); --lamp-off:#24384F;
+  --l-app:#5A3E1E; --l-tcp:#18405C; --l-ip:#27482D; --l-eth:#3B3059; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:400 18px/1.5 var(--f-body)}
+.wrap{max-width:1240px;margin:0 auto;padding:20px 20px 48px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;border-top:6px solid var(--accent);padding-top:18px}
+.eyebrow{font:600 13px/1.2 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent-ink)}
+h1{font:700 clamp(28px,4vw,40px)/1.1 var(--f-head);margin:6px 0 0;text-wrap:balance}
+.speed{display:flex;align-items:center;gap:10px;font:600 15px var(--f-body);color:var(--muted)}
+nav.tabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin:20px 0 22px}
+.tab{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:12px 14px;background:var(--surface);border:2px solid var(--line);border-radius:10px;min-width:0}
+.tab b{font:600 17px/1.25 var(--f-head)}
+.tab span{font:600 12px var(--f-mono);color:var(--muted);letter-spacing:.03em}
+.tab[aria-selected="true"]{border-color:var(--accent);background:var(--chip)}
+.tab:focus-visible,.btn:focus-visible,.seg button:focus-visible,.bulb:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px clamp(16px,3vw,30px) 26px}
+.panel h2{font:700 clamp(24px,3vw,30px)/1.2 var(--f-head);margin:0;text-wrap:balance}
+.lead{color:var(--muted);margin:6px 0 18px;max-width:70ch}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.btn{all:unset;cursor:pointer;font:600 17px var(--f-head);padding:12px 20px;border-radius:10px;background:var(--ink);color:var(--surface);text-align:center}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn[disabled]{opacity:.4;cursor:default}
+.seg{display:inline-flex;border:2px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{all:unset;cursor:pointer;padding:10px 18px;font:600 16px var(--f-head)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+input[type=number],select{font:600 20px var(--f-mono);padding:8px 10px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:7.5em}
+select{width:auto}
+label.lbl{font:600 15px var(--f-body);color:var(--muted)}
+.note{background:var(--chip);border-radius:10px;padding:14px 18px;margin-top:18px;max-width:80ch}
+.note b{font-family:var(--f-head)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:860px){.grid2{grid-template-columns:1fr}}
+.svgbox{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.svgbox svg{display:block;width:100%;min-width:560px;height:auto}
+svg text{font-family:var(--f-body);fill:var(--ink)}
+.mono{font-family:var(--f-mono)}
+.log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;max-height:420px;overflow:auto}
+.log li{padding:10px 12px;border-left:4px solid var(--accent);background:var(--bg);border-radius:6px;font-size:16px}
+.log li.bad{border-color:var(--bad);background:var(--bad-bg)}
+.log li.good{border-color:var(--good);background:var(--good-bg)}
+.log li.warn{border-color:var(--warn);background:var(--warn-bg)}
+.side h3{font:600 15px var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--accent-ink);margin:0 0 10px}
+
+/* ===== Kit de actividades (clasificar, ordenar, test) ===== */
+.k-acts{margin:0 0 18px}
+.k-stage{min-height:120px}
+.k-msg{border-radius:12px;padding:12px 16px;background:var(--bg);border:2px solid var(--line);font-size:17px;margin:12px 0;min-height:52px}
+.k-msg.good{background:var(--good-bg);border-color:var(--good)}
+.k-msg.bad{background:var(--bad-bg);border-color:var(--bad)}
+.k-msg.warn{background:var(--warn-bg);border-color:var(--warn)}
+.k-msg b{font-family:var(--f-head)}
+.k-score{font:600 15px var(--f-mono);color:var(--muted);display:flex;gap:18px;flex-wrap:wrap}
+.k-score b{color:var(--ink)}
+.k-pool{display:flex;flex-wrap:wrap;gap:8px;padding:12px;border:2px dashed var(--line);border-radius:12px;min-height:64px;background:var(--bg);margin:10px 0 14px}
+.k-pool:empty::after{content:'¡Todas colocadas!';font:600 16px var(--f-head);color:var(--good);padding:8px}
+.k-chip{all:unset;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;padding:9px 13px;border-radius:10px;border:2px solid var(--line);background:var(--surface);font:600 16px/1.3 var(--f-body);max-width:100%;overflow-wrap:anywhere}
+.k-chip.sel{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent)}
+.k-chip.ok{background:var(--good-bg);border-color:var(--good);cursor:default}
+.k-chip.shake{animation:kshake .35s}
+.k-chip:focus-visible,.k-bucket:focus-visible,.k-opt:focus-visible,.k-oi:focus-visible,.k-tok:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.k-ghost{position:fixed;z-index:50;pointer-events:none;opacity:.92;transform:translate(-50%,-50%) scale(1.05);box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.k-buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px}
+.k-bucket{border:2px solid var(--line);border-radius:12px;padding:10px;background:var(--surface);min-height:120px;display:flex;flex-direction:column;gap:6px;cursor:pointer;min-width:0}
+.k-bucket.over{border-color:var(--accent);background:var(--chip)}
+.k-bucket.armed{border-style:dashed;border-color:var(--accent)}
+.k-bucket h4{margin:0 0 4px;font:700 17px/1.2 var(--f-head)}
+.k-bucket h4 small{display:block;font:600 12px var(--f-mono);color:var(--muted);letter-spacing:.03em;margin-top:2px}
+.k-bucket .k-chip{font-size:14px;padding:6px 9px}
+@keyframes kshake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.k-olist{list-style:none;margin:10px 0;padding:0;display:flex;flex-direction:column;gap:8px;max-width:860px}
+.k-oi{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--surface);cursor:pointer}
+.k-oi .n{font:700 18px var(--f-mono);color:var(--muted);min-width:1.6em;text-align:center}
+.k-oi .t{font:600 17px/1.35 var(--f-body)}
+.k-oi .t small{display:block;font-weight:400;color:var(--muted);font-size:14px}
+.k-oi .mv{display:flex;gap:4px}
+.k-oi .mv button{all:unset;cursor:pointer;width:38px;height:38px;border-radius:8px;border:2px solid var(--line);text-align:center;font:700 18px/34px var(--f-mono);background:var(--bg)}
+.k-oi.sel{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent)}
+.k-oi.ok{border-color:var(--good);background:var(--good-bg)}
+.k-oi.ko{border-color:var(--bad);background:var(--bad-bg)}
+.k-olabel{font:600 13px var(--f-mono);color:var(--accent-ink);text-transform:uppercase;letter-spacing:.06em}
+.k-q{max-width:900px}
+.k-q .qn{font:600 14px var(--f-mono);color:var(--muted)}
+.k-q .qt{font:700 clamp(20px,2.4vw,24px)/1.3 var(--f-head);margin:6px 0 14px;text-wrap:pretty}
+.k-q .qfig{margin:0 0 14px}
+.k-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px}
+.k-opt{all:unset;cursor:pointer;padding:14px 16px;border:2px solid var(--line);border-radius:10px;background:var(--surface);font:600 17px/1.35 var(--f-body)}
+.k-opt:hover{border-color:var(--accent)}
+.k-opt.ok{border-color:var(--good);background:var(--good-bg)}
+.k-opt.ko{border-color:var(--bad);background:var(--bad-bg)}
+.k-opt[disabled]{cursor:default}
+.k-bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:6px 0 12px;max-width:900px}
+.k-bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+.k-end{font:700 24px var(--f-head);margin:8px 0}
+.k-two{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px;align-items:start}
+.k-two.wide{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)}
+@media (max-width:900px){.k-two,.k-two.wide{grid-template-columns:minmax(0,1fr)}}
+.k-two>*{min-width:0}
+.k-tok{all:unset;cursor:pointer;font:700 clamp(18px,2.4vw,26px) var(--f-mono);padding:8px 12px;border-radius:8px;border:2px solid var(--line);background:var(--surface)}
+.k-tok.seen{background:var(--chip);border-color:var(--accent)}
+.k-tok.sel{box-shadow:0 0 0 3px var(--accent)}
+.k-toks{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.k-tbl{border-collapse:collapse;font-size:16px;width:100%}
+.k-tbl th,.k-tbl td{border:1px solid var(--line);padding:7px 9px;text-align:left}
+.k-tbl th{background:var(--bg);font:600 13px var(--f-mono);text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.k-tbl tr.hl td{background:var(--warn-bg)}
+.k-tbl tr.new td{background:var(--good-bg);animation:pop .4s}
+.k-tbl td.fk,.k-tbl td.pk{font-family:var(--f-mono);font-weight:700}
+.k-tbl td.fk button{all:unset;cursor:pointer;color:var(--accent-ink);text-decoration:underline;text-underline-offset:3px}
+.k-tbl td.chg{background:var(--good-bg);font-weight:700}
+.k-tblwrap{overflow-x:auto;border-radius:10px;border:1px solid var(--line);background:var(--surface)}
+.k-cap{font:700 16px var(--f-head);margin:14px 0 6px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.k-cap small{font:600 12px var(--f-mono);color:var(--muted)}
+.k-mission{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.k-mission li{padding:10px 12px;border-radius:8px;background:var(--bg);border-left:4px solid var(--line);font-size:16px}
+.k-mission li.cur{border-color:var(--accent);background:var(--chip)}
+.k-mission li.done{border-color:var(--good);background:var(--good-bg)}
+.k-mission li.done::before{content:'✓ ';font-weight:700;color:var(--good)}
+.k-term{background:#0C1220;color:#D8E1EA;border-radius:12px;padding:14px 16px;font:500 15px/1.5 var(--f-mono);min-height:340px;max-height:460px;overflow:auto;border:2px solid var(--line)}
+.k-term .pr{color:#7FE3A0}
+.k-term .ps{color:#7CC4FF}
+.k-term .er{color:#FF9C8C}
+.k-term .wn{color:#FFD27A}
+.k-term pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}
+.k-term .in{display:flex;gap:8px;align-items:center}
+.k-term input{all:unset;flex:1;min-width:0;color:#fff;caret-color:#7FE3A0}
+.k-chips2{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.k-chips2 button{all:unset;cursor:pointer;font:600 14px var(--f-mono);padding:6px 10px;border-radius:8px;border:2px solid var(--line);background:var(--bg)}
+.k-chips2 button:focus-visible{outline:3px solid var(--accent)}
+.k-dm{border:2px solid var(--line);border-radius:10px;background:var(--surface);font:400 15px var(--f-body);overflow:hidden}
+.k-dm .tb{background:var(--bg);padding:6px 10px;border-bottom:1px solid var(--line);font:600 14px var(--f-body)}
+.k-dm ul{list-style:none;margin:0;padding:4px 0 8px}
+.k-dm li{margin:0}
+.k-dm .cat,.k-dm .dev{all:unset;cursor:pointer;display:flex;gap:8px;align-items:center;padding:5px 10px;width:100%;box-sizing:border-box}
+.k-dm .dev{padding-left:34px}
+.k-dm .cat:hover,.k-dm .dev:hover{background:var(--chip)}
+.k-dm .dev.sel{background:var(--chip);outline:2px solid var(--accent);outline-offset:-2px}
+.k-dm .ic{width:18px;height:18px;flex:none}
+.k-dm .car{width:14px;font:700 13px var(--f-mono);color:var(--muted)}
+.k-props{border:2px solid var(--line);border-radius:10px;background:var(--surface)}
+.k-props .ptabs{display:flex;border-bottom:2px solid var(--line)}
+.k-props .ptabs button{all:unset;cursor:pointer;padding:8px 14px;font:600 15px var(--f-body)}
+.k-props .ptabs button[aria-pressed="true"]{background:var(--chip);box-shadow:inset 0 -3px 0 var(--accent)}
+.k-props .pbody{padding:14px 16px;font-size:16px;min-height:170px}
+.k-props .pbody .mono{background:var(--bg);padding:8px 10px;border-radius:6px;display:block;overflow-wrap:anywhere;margin-top:6px}
+.k-svgfig{border:1px solid var(--line);border-radius:12px;background:var(--bg);overflow:hidden}
+.k-svgfig svg{display:block;width:100%;height:auto}
+.seg.k-acts,.k-stage .seg{display:flex;flex-wrap:wrap;width:fit-content;max-width:100%}
+.k-q .qt b{color:var(--accent-ink)}
+.readouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:20px 0;max-width:900px}
+.ro{background:var(--bg);border-radius:10px;padding:10px 14px;min-width:0}
+.ro small{display:block;font:600 13px var(--f-mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.ro div{font:700 26px var(--f-mono);overflow-wrap:anywhere}
+.ro.big div{font-size:44px;line-height:1.1}
+.sum{font:600 20px var(--f-mono);margin:4px 0 0;color:var(--accent-ink);overflow-wrap:anywhere}
+.target{font:700 20px var(--f-head);padding:8px 14px;border-radius:8px;background:var(--warn-bg)}
+.target.ok{background:var(--good-bg);color:var(--good)}
+svg g[role=button]:focus{outline:none}svg g[role=button]:focus-visible .slot{stroke:var(--accent);stroke-width:5}
+.lbl{font:600 15px var(--f-body);color:var(--muted)}
+select{font:600 17px var(--f-body);padding:8px 10px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+
+select,label.lbl{max-width:100%;min-width:0}
+.hdr-note{font:600 14px var(--f-body);color:var(--muted)}
+
+.x-caso{border-left:5px solid var(--accent);background:var(--chip);border-radius:0 10px 10px 0;padding:12px 16px;margin:8px 0 14px;font-size:18px;max-width:820px}
+.x-ficha{border-collapse:collapse;width:100%;max-width:720px;margin:6px 0 14px}.x-ficha th,.x-ficha td{border:1px solid var(--line);padding:8px 12px;text-align:left;overflow-wrap:anywhere}.x-ficha th{background:var(--chip);width:38%}
+.x-ops{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+.x-ops button{all:unset;cursor:pointer;font:600 16px var(--f-body);padding:9px 14px;border:2px solid var(--line);border-radius:10px;background:var(--surface)}
+.x-ops button:focus-visible,.x-win button:focus-visible,.x-re button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.x-ops button[aria-pressed="true"]{border-color:var(--accent);background:var(--chip)}.x-ops button.ok{border-color:var(--good);background:var(--good-bg)}.x-ops button.ko{border-color:var(--bad);background:var(--bad-bg)}
+.x-win{border:2px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden;margin:8px 0 14px;max-width:900px}
+.x-win .cab{background:var(--chip);padding:8px 14px;font:600 15px var(--f-body);border-bottom:1px solid var(--line)}
+.x-win .cu{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr)}@media(max-width:640px){.x-win .cu{grid-template-columns:minmax(0,1fr)}}
+.x-win .nav{border-right:1px solid var(--line);padding:8px}.x-win .pa{padding:12px 14px;min-height:240px;min-width:0}@media(max-width:640px){.x-win .nav{border-right:0;border-bottom:1px solid var(--line)}}
+.x-win .nav button,.x-win .pa button.op{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;padding:8px 10px;border-radius:7px;font:500 16px var(--f-body)}
+.x-win .nav button:hover,.x-win .pa button.op:hover{background:var(--chip)}.x-win .nav button[aria-current="true"]{background:var(--chip);font-weight:700}
+.x-win .pa button.op{border:1px solid var(--line);margin-bottom:7px}.x-win .pa button.op.ok{border-color:var(--good);background:var(--good-bg)}.x-win .pa button.op.ko{border-color:var(--bad);background:var(--bad-bg)}
+.x-win h4{margin:2px 0 10px;font:600 19px var(--f-head)}.x-win .pa p{margin:4px 0 10px}
+.x-dos{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}@media(max-width:820px){.x-dos{grid-template-columns:minmax(0,1fr)}}
+.x-con{background:#0C0C0C;color:#E6E6E6;border-radius:10px;padding:12px 14px;font:500 15px/1.45 var(--f-mono);height:340px;overflow:auto;cursor:text}.x-con.ub{background:#300A24}.x-con.ub .lin span{color:#8AE234}
+.x-con pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}.x-con .lin{display:flex;flex-wrap:wrap;gap:0 8px}.x-con .lin span{white-space:pre}.x-con input{all:unset;flex:1;min-width:150px;color:#fff;caret-color:#fff;font:inherit}.x-con:focus-within{box-shadow:0 0 0 3px var(--accent)}
+.x-lista{list-style:none;margin:0 0 12px;padding:0}.x-lista li{padding:8px 10px;border:2px solid var(--line);border-radius:10px;margin-bottom:7px;font-size:15.5px;overflow-wrap:anywhere}.x-lista li.ok{border-color:var(--good);background:var(--good-bg)}.x-lista li.now{border-color:var(--accent)}
+.x-chu{font-size:15px;margin:10px 0 0}.x-chu code{display:block;margin:5px 0;overflow-wrap:anywhere;font:600 14px var(--f-mono)}
+.x-esc{border-radius:10px;border:2px solid var(--line);padding:26px 12px 12px 58px;background:#EDE7EC;color:#1c1c1c;position:relative;min-height:150px}.x-esc.os{background:#2B1226;color:#f2f2f2}.x-esc .b{position:absolute;left:0;right:0;top:0;height:18px;background:#111;border-radius:8px 8px 0 0}.x-esc .d{position:absolute;left:0;top:18px;bottom:0;width:44px;background:rgba(0,0,0,.45);border-radius:0 0 0 8px}.x-esc .v{background:#fff;border-radius:8px;padding:12px 14px;line-height:1.4}.x-esc.os .v{background:#383838}
+.x-dev{list-style:none;margin:0;padding:0}.x-dev .g{font:600 14px var(--f-body);color:var(--muted);padding:6px 6px 2px}
+.x-cola{width:100%;border-collapse:collapse}.x-cola td,.x-cola th{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;font-size:15.5px;overflow-wrap:anywhere}
+.x-fila{border:2px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:9px;max-width:820px}.x-fila .x-ops{margin:6px 0 2px}.x-fila.ok{border-color:var(--good);background:var(--good-bg)}.x-fila.ko{border-color:var(--bad);background:var(--bad-bg)}.x-fila .t{font-weight:600}
+.x-re{background:#0F4C8A;color:#fff;border-radius:10px;padding:24px 26px;margin:8px 0 14px;max-width:900px;min-height:330px}.x-re h4{font:400 28px var(--f-body);margin:0 0 16px}.x-re .m{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px}
+.x-re button{all:unset;box-sizing:border-box;cursor:pointer;background:#1F66AE;border:2px solid #6FA6DC;padding:12px 14px;font:600 17px var(--f-body)}.x-re button:hover{background:#2B79C9}.x-re button small{display:block;font:400 14px var(--f-body);margin-top:3px}.x-re button.at{border:0;background:none;padding:4px 0 12px;font-size:16px;text-decoration:underline}
+.x-form{max-width:820px}.x-form label{display:flex;gap:10px;align-items:center;padding:9px 12px;border:1px solid var(--line);border-radius:9px;margin-bottom:8px;flex-wrap:wrap;background:var(--surface)}.x-form input[type=checkbox]{width:20px;height:20px}
+.x-form select,.x-form input[type=text],.x-form input[type=number]{font:600 16px var(--f-mono);padding:6px 9px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);max-width:100%;box-sizing:border-box}.x-form input[type=number]{width:90px}.x-form input[type=text]{width:190px}
+.x-chk{list-style:none;padding:0;margin:10px 0 0;max-width:820px}.x-chk li{padding:4px 0}
+.k-score{margin-bottom:10px}
+
+.r-et{font:600 15px var(--f-body);margin-top:8px}
+.r-svg{display:block;width:100%;max-width:900px;height:auto;margin:6px 0 12px;border:2px solid var(--line);border-radius:12px;background:var(--surface)}
+.r-svg text{font-family:var(--f-body);fill:var(--ink);font-weight:600}.r-svg .sw{fill:#1F3A56}.r-svg .bl{fill:#fff}.r-svg .bx{fill:var(--chip);stroke:var(--line);stroke-width:2}
+.r-svg .pt{cursor:pointer;outline:none}.r-svg .pt rect.j{fill:#0E1A28;stroke:#8FA6BC;stroke-width:2}.r-svg .pt:hover rect.j,.r-svg .pt:focus-visible rect.j{stroke:#00C2E0;stroke-width:4}.r-svg .pt.on rect.j{fill:#00C2E0}
+.r-svg .cb{fill:none;stroke-width:6;stroke-linecap:round;opacity:.92}.r-svg .cb.mal{stroke-dasharray:9 7}
+.r-tab{border-collapse:collapse;margin:0 0 12px}.r-tab th,.r-tab td{border:1px solid var(--line);padding:6px 12px;text-align:left;font-size:16px}.r-tab th{background:var(--chip)}.r-tab tr.ok td{background:var(--good-bg)}.r-tab tr.ko td{background:var(--bad-bg)}
+.r-scroll{overflow-x:auto}
+.w-ed{display:block;width:100%;box-sizing:border-box;min-height:300px;resize:vertical;background:#0E1A28;color:#E8EEF5;border:2px solid var(--line);border-radius:10px;padding:12px 14px;font:500 15px/1.5 var(--f-mono);tab-size:2}.w-ed:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+.w-nav{border:2px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;color:#1c1c1c;margin:8px 0 12px}.w-nav .u{background:#E7EAEE;padding:7px 12px;font:500 14px var(--f-mono);overflow-wrap:anywhere}.w-nav .c{min-height:150px}.w-nav .in{padding:14px 18px}.w-nav h4{margin:0 0 8px;font:700 20px var(--f-head);color:#1c1c1c}.w-nav p{margin:0 0 8px}
+.w-nav .foto{height:46px;border-radius:6px;background:linear-gradient(120deg,#8FB8DE,#D5EBDD);max-width:260px}.w-nav .mal{border:1px solid #B32D2E;border-left-width:5px;padding:10px 12px}
+.w-nav button{font:600 15px var(--f-body);padding:7px 14px;border-radius:6px;border:1px solid #2271B1;background:#2271B1;color:#fff;cursor:pointer}
+.w-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.w-tabs button,.w-b{font:600 15px var(--f-body);padding:7px 13px;border-radius:8px;border:2px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}.w-tabs button[aria-pressed="true"]{border-color:var(--accent);background:var(--chip)}.w-tabs button:focus-visible,.w-b:focus-visible,.w-nav button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.w-fi{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between;padding:8px 10px;border-bottom:1px solid var(--line);font:500 15.5px var(--f-mono)}.w-fi.s{padding-left:28px}.w-fi span{overflow-wrap:anywhere;min-width:0}
+.w-l{list-style:none;padding:0;margin:0 0 12px;max-width:820px}.w-l li{padding:4px 0}.w-l li.ok{color:var(--good);font-weight:600}
+.w-t{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:2px 12px;font:500 14.5px var(--f-mono);margin:0 0 12px}
+</style></head><body>
+<div class="wrap">
+<header>
+  <div>
+    <div class="eyebrow">Tema 5 · Aplicaciones web · SMR</div>
+    <h1>Laboratorio de Aplicaciones Web · Tema 5</h1>
+  </div>
+</header>
+<nav class="tabs" role="tablist" aria-label="Sesiones">
+  <button class="tab" role="tab" data-t="piezas"><b>Plantillas y plugins</b><span>Sesión 1 · El aspecto, los plugins, los widgets y el menú</span></button>
+  <button class="tab" role="tab" data-t="copias"><b>Copias y restauración</b><span>Sesión 2 · Las dos mitades, phpMyAdmin y el desastre</span></button>
+  <button class="tab" role="tab" data-t="seguridad"><b>Seguridad y actualizaciones</b><span>Sesión 3 · Cerrar puertas, versiones y averías</span></button>
+  <button class="tab" role="tab" data-t="foros"><b>Foros y accesos</b><span>Sesión 4 · Quién ve, quién escribe y quién modera</span></button>
+</nav>
+<section class="panel" id="p-piezas" role="tabpanel" hidden>
+  <h2>Plantillas y plugins</h2>
+  <div id="r-piezas"></div>
+</section>
+<section class="panel" id="p-copias" role="tabpanel" hidden>
+  <h2>Copias y restauración</h2>
+  <div id="r-copias"></div>
+</section>
+<section class="panel" id="p-seguridad" role="tabpanel" hidden>
+  <h2>Seguridad y actualizaciones</h2>
+  <div id="r-seguridad"></div>
+</section>
+<section class="panel" id="p-foros" role="tabpanel" hidden>
+  <h2>Foros y accesos</h2>
+  <div id="r-foros"></div>
+</section>
+</div>
+<script>
+
+/* ===== Kit de actividades ===== */
+const K=(function(){
+  const h=(tag,attrs={},...kids)=>{const e=document.createElement(tag);for(const k in attrs){if(k==='class')e.className=attrs[k];else if(k==='html')e.innerHTML=attrs[k];else if(k.startsWith('on'))e.addEventListener(k.slice(2),attrs[k]);else e.setAttribute(k,attrs[k])}kids.flat().forEach(c=>{if(c==null)return;e.append(c.nodeType?c:document.createTextNode(c))});return e};
+  const md=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`(.+?)`/g,'<span class="mono">$1</span>');
+  const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  function msg(el,cls,html){el.className='k-msg'+(cls?' '+cls:'');el.innerHTML=html}
+
+  // Selector de actividades dentro de una pestaña
+  function acts(root,list){
+    const seg=h('div',{class:'seg k-acts',role:'group','aria-label':'Actividad'});
+    const stage=h('div',{class:'k-stage'});
+    root.append(seg,stage);
+    const views=list.map(()=>null);
+    const btns=list.map((a,i)=>{const b=h('button',{'aria-pressed':i===0?'true':'false',onclick:()=>go(i)},a.label);seg.append(b);return b});
+    function go(i){btns.forEach((b,j)=>b.setAttribute('aria-pressed',j===i));views.forEach(v=>v&&(v.hidden=true));
+      if(!views[i]){views[i]=h('div');stage.append(views[i]);list[i].render(views[i])}views[i].hidden=false}
+    go(0);
+  }
+
+  // Clasificar: tocar ficha + tocar caja, o arrastrar
+  function sort(root,cfg){
+    root.append(h('p',{class:'lead',html:md(cfg.intro)}));
+    const score=h('div',{class:'k-score'});
+    const pool=h('div',{class:'k-pool','aria-label':'Fichas sin colocar'});
+    const m=h('div',{class:'k-msg',role:'status','aria-live':'polite'});
+    const grid=h('div',{class:'k-buckets'});
+    const bk={};
+    cfg.buckets.forEach(b=>{const el=h('div',{class:'k-bucket',tabindex:0,role:'button','aria-label':'Caja '+b.name,'data-b':b.id},h('h4',{html:md(b.name)+(b.sub?'<small>'+md(b.sub)+'</small>':'')}));
+      el.addEventListener('click',()=>{if(sel)drop(sel,b.id)});
+      el.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&sel){e.preventDefault();drop(sel,b.id)}});
+      bk[b.id]=el;grid.append(el)});
+    const row=h('div',{class:'row',style:'margin-top:14px'},
+      h('button',{class:'btn alt',onclick:reset},'Empezar de nuevo'),
+      h('button',{class:'btn alt',onclick:solve},'Ver solución'));
+    root.append(score,pool,m,grid,row);
+    let sel=null,ok=0,ko=0,chips=[];
+    const bname=id=>cfg.buckets.find(b=>b.id===id).name.replace(/\*\*/g,'');
+    function upd(){score.innerHTML=`<span>Colocadas: <b>${ok}/${cfg.items.length}</b></span><span>Fallos: <b>${ko}</b></span>`;
+      Object.values(bk).forEach(b=>b.classList.toggle('armed',!!sel))}
+    function pick(c){if(c.classList.contains('ok'))return;if(sel===c){c.classList.remove('sel');sel=null}else{sel&&sel.classList.remove('sel');sel=c;c.classList.add('sel');
+      msg(m,'','<b>'+md(c._it.t)+'</b>. Ahora toca la caja donde va (o arrástrala).')}upd()}
+    function drop(c,b){const it=c._it;c.classList.remove('sel');sel=null;
+      if(it.b===b||(Array.isArray(it.b)&&it.b.includes(b))){c.classList.add('ok');c.setAttribute('tabindex','-1');bk[b].append(c);ok++;
+        msg(m,'good','✓ <b>'+md(it.t)+'</b> → '+md(bname(b))+(it.why?'. '+md(it.why):''));
+        if(ok===cfg.items.length)msg(m,'good','<b>¡Completado!</b> '+ok+' fichas con '+ko+' fallo'+(ko===1?'':'s')+'. '+(it.why?md(it.why):''))}
+      else{ko++;c.classList.add('shake');setTimeout(()=>c.classList.remove('shake'),400);
+        msg(m,'bad','✗ <b>'+md(it.t)+'</b> no va en «'+md(bname(b))+'». '+(it.hint?md(it.hint):'Piénsalo otra vez.'))}
+      upd()}
+    function build(){pool.innerHTML='';Object.values(bk).forEach(b=>[...b.querySelectorAll('.k-chip')].forEach(c=>c.remove()));
+      chips=shuffle(cfg.items).map(it=>{const c=h('button',{class:'k-chip',type:'button',html:md(it.t)});c._it=it;
+        c.addEventListener('pointerdown',e=>startDrag(e,c));
+        c.addEventListener('click',e=>{if(c._dragged){c._dragged=false;return}pick(c)});
+        pool.append(c);return c});
+      ok=0;ko=0;sel=null;msg(m,'',cfg.start||'Toca una ficha y después la caja donde va. También puedes arrastrarla.');upd()}
+    function reset(){build()}
+    function solve(){chips.forEach(c=>{if(!c.classList.contains('ok')){const b=Array.isArray(c._it.b)?c._it.b[0]:c._it.b;c.classList.add('ok');c.classList.remove('sel');bk[b].append(c)}});sel=null;msg(m,'warn','Solución a la vista. Pulsa «Empezar de nuevo» para intentarlo sin ayuda.');upd()}
+    let dr=null;
+    function startDrag(e,c){if(c.classList.contains('ok')||e.button>0)return;dr={c,x:e.clientX,y:e.clientY,g:null,id:e.pointerId}}
+    window.addEventListener('pointermove',e=>{if(!dr||e.pointerId!==dr.id)return;
+      if(!dr.g){if(Math.hypot(e.clientX-dr.x,e.clientY-dr.y)<8)return;dr.g=dr.c.cloneNode(true);dr.g.classList.add('k-ghost');document.body.append(dr.g);dr.c.style.opacity=.35}
+      e.preventDefault();dr.g.style.left=e.clientX+'px';dr.g.style.top=e.clientY+'px';
+      Object.values(bk).forEach(b=>b.classList.remove('over'));const t=document.elementFromPoint(e.clientX,e.clientY);const b=t&&t.closest&&t.closest('.k-bucket');if(b&&grid.contains(b))b.classList.add('over')},{passive:false});
+    window.addEventListener('pointerup',e=>{if(!dr||e.pointerId!==dr.id)return;const d=dr;dr=null;if(!d.g)return;
+      d.g.remove();d.c.style.opacity='';d.c._dragged=true;setTimeout(()=>d.c._dragged=false,0);Object.values(bk).forEach(b=>b.classList.remove('over'));
+      const t=document.elementFromPoint(e.clientX,e.clientY);const b=t&&t.closest&&t.closest('.k-bucket');if(b&&grid.contains(b))drop(d.c,b.dataset.b)});
+    window.addEventListener('pointercancel',()=>{if(dr&&dr.g){dr.g.remove();dr.c.style.opacity=''}dr=null});
+    build();
+  }
+
+  // Ordenar
+  function order(root,cfg){
+    root.append(h('p',{class:'lead',html:md(cfg.intro)}));
+    if(cfg.top)root.append(h('div',{class:'k-olabel'},'▲ '+cfg.top));
+    const ol=h('ol',{class:'k-olist'});root.append(ol);
+    if(cfg.bottom)root.append(h('div',{class:'k-olabel'},'▼ '+cfg.bottom));
+    const m=h('div',{class:'k-msg',role:'status','aria-live':'polite'});
+    root.append(m,h('div',{class:'row'},h('button',{class:'btn',onclick:check},'Comprobar'),h('button',{class:'btn alt',onclick:()=>{cur=shuffleNotSorted();sel=-1;draw();msg(m,'','Ordena de nuevo.')}},'Mezclar'),h('button',{class:'btn alt',onclick:()=>{cur=cfg.items.map((_,i)=>i);sel=-1;draw(true);msg(m,'warn','Este es el orden correcto. Fíjate en las explicaciones en gris.')}},'Ver solución')));
+    let sel=-1,cur=shuffleNotSorted(),tries=0;
+    function shuffleNotSorted(){let a;do{a=shuffle(cfg.items.map((_,i)=>i))}while(a.every((v,i)=>v===i)&&a.length>1);return a}
+    function swap(i,j){if(j<0||j>=cur.length)return;[cur[i],cur[j]]=[cur[j],cur[i]];draw()}
+    function draw(showD){ol.innerHTML='';cur.forEach((v,i)=>{const it=cfg.items[v];
+      const li=h('li',{class:'k-oi'+(sel===i?' sel':''),tabindex:0},h('span',{class:'n'},String(i+1)),h('span',{class:'t',html:md(it.t)+(showD&&it.d?'<small>'+md(it.d)+'</small>':'')}),
+        h('span',{class:'mv'},h('button',{'aria-label':'Subir',onclick:e=>{e.stopPropagation();sel=-1;swap(i,i-1)}},'↑'),h('button',{'aria-label':'Bajar',onclick:e=>{e.stopPropagation();sel=-1;swap(i,i+1)}},'↓')));
+      li.addEventListener('click',()=>{if(sel<0){sel=i;draw()}else if(sel===i){sel=-1;draw()}else{const s=sel;sel=-1;swap(s,i)}});
+      ol.append(li)})}
+    function check(){tries++;let n=0;[...ol.children].forEach((li,i)=>{const good=cur[i]===i;if(good)n++;li.classList.add(good?'ok':'ko')});
+      if(n===cur.length){draw(true);[...ol.children].forEach(li=>li.classList.add('ok'));msg(m,'good','<b>¡Perfecto!</b> Todo en orden'+(tries>1?' (en '+tries+' intentos)':'')+'. '+(cfg.done?md(cfg.done):''))}
+      else msg(m,'bad',`<b>${n} de ${cur.length}</b> en su sitio (en verde). Mueve los rojos: toca uno y luego otro para intercambiarlos, o usa las flechas.`)}
+    draw();msg(m,'',cfg.start||'Toca un elemento y después otro para intercambiarlos, o usa las flechas ↑ ↓. Cuando acabes, pulsa «Comprobar».');
+  }
+
+  // Test de una pregunta cada vez
+  function quiz(root,cfg){
+    if(cfg.intro)root.append(h('p',{class:'lead',html:md(cfg.intro)}));
+    const box=h('div',{class:'k-q'});root.append(box);
+    let qs,i,ok,answered;
+    function start(){qs=(cfg.noShuffle?cfg.questions:shuffle(cfg.questions)).map(q=>{const o=q.o.map((t,j)=>({t,c:j===q.a}));return Object.assign({},q,{opts:cfg.fixed||q.fixed?o:shuffle(o)})});i=0;ok=0;draw()}
+    function draw(){box.innerHTML='';
+      if(i>=qs.length){box.append(h('div',{class:'k-end'},`Resultado: ${ok} de ${qs.length}`),h('p',{},ok===qs.length?'¡Todas bien!':ok>=qs.length*.7?'Muy bien. Repasa las que fallaste.':'Vuelve a intentarlo: lee bien la explicación de cada pregunta.'),h('button',{class:'btn',onclick:start},'Otra vez (en otro orden)'));return}
+      const q=qs[i];answered=false;
+      const bar=h('div',{class:'k-bar'},h('i',{style:`width:${i/qs.length*100}%`}));
+      const opts=h('div',{class:'k-opts'});const m=h('div',{class:'k-msg',role:'status','aria-live':'polite'},'Elige una respuesta.');
+      const next=h('button',{class:'btn',onclick:()=>{i++;draw()},hidden:''},i===qs.length-1?'Ver resultado':'Siguiente pregunta');
+      q.opts.forEach(o=>{const b=h('button',{class:'k-opt',html:md(o.t)});b.onclick=()=>{if(answered)return;answered=true;
+        if(o.c){ok++;b.classList.add('ok');msg(m,'good','✓ <b>Correcto.</b> '+md(q.why||''))}
+        else{b.classList.add('ko');[...opts.children].forEach((x,k)=>{if(q.opts[k].c)x.classList.add('ok')});msg(m,'bad','✗ <b>No.</b> '+md(q.why||''))}
+        [...opts.children].forEach(x=>x.setAttribute('disabled',''));next.hidden=false;next.focus()};opts.append(b)});
+      box.append(h('div',{class:'qn'},`Pregunta ${i+1} de ${qs.length} · aciertos: ${ok}`),bar,h('div',{class:'qt',html:md(q.q)}));
+      if(q.fig){const f=h('div',{class:'qfig'});q.fig(f);box.append(f)}
+      box.append(opts,m,next)}
+    start();
+  }
+  return {h,md,shuffle,msg,acts,sort,order,quiz};
+})();
+
+</script>
+<script>
+(function(){const tabs=[...document.querySelectorAll('.tab')];
+function show(id){if(!document.getElementById('p-'+id))id=tabs[0].dataset.t;tabs.forEach(t=>t.setAttribute('aria-selected',t.dataset.t===id));document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!=='p-'+id);try{history.replaceState(null,'','#'+id)}catch(e){}}
+tabs.forEach(t=>t.addEventListener('click',()=>show(t.dataset.t)));show((location.hash||'').slice(1));})();
+</script>
+<script>
+/* ================= Ejercicio de cálculo con casos al azar (T.calc) ================= */
+const T=(function(){
+  const {h,msg}=K;
+  const inp=(label,w,txt)=>h('input',{type:'text',inputmode:txt?'text':'decimal','aria-label':label,autocomplete:'off',style:`font:600 20px var(--f-mono);padding:8px 10px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:${w||'6em'}`});
+  const field=(label,el)=>h('label',{class:'lbl',style:'display:flex;flex-direction:column;gap:4px'},label,el);
+  const num=v=>parseFloat(String(v).replace(',','.'));
+  const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+  const pick=a=>a[Math.floor(Math.random()*a.length)];
+  // ejercicio aleatorio: cfg.intro, cfg.fields [{label,w}], cfg.make() -> {html, ans:[...], sol:'texto', eq:[fn]}
+  function calc(root,cfg){
+    root.append(h('p',{class:'lead',html:cfg.intro}));
+    const q=h('div',{class:'k-q'});root.append(q);
+    const ins=cfg.fields.map(f=>inp(f.label,f.w,f.text));
+    root.append(h('div',{class:'row',style:'gap:14px;align-items:end'},...ins.map((x,k)=>field(cfg.fields[k].label,x))));
+    const m=h('div',{class:'k-msg',role:'status','aria-live':'polite'}),sc=h('div',{class:'k-score'});
+    root.append(h('div',{class:'row',style:'margin-top:12px'},h('button',{class:'btn',onclick:chk},'Comprobar'),h('button',{class:'btn alt',onclick:sol},'Ver solución'),h('button',{class:'btn alt',onclick:nuevo},'Otro caso')),sc,m);
+    let C,ok=0,tot=0,done=false;
+    function nuevo(){C=cfg.make();done=false;q.innerHTML=C.html;ins.forEach(i=>{i.value='';i.style.borderColor=''});msg(m,'',cfg.start||'Calcula y pulsa «Comprobar».')}
+    function good(k,v){const f=cfg.fields[k];return f.text?String(v).trim().toUpperCase().replace(/\s+/g,'')===String(C.ans[k]).toUpperCase():num(v)===C.ans[k]}
+    function chk(){if(ins.some(i=>!i.value.trim())){msg(m,'warn','Rellena todas las casillas.');return}
+      let all=true;ins.forEach((i,k)=>{const g=good(k,i.value);i.style.borderColor=g?'var(--good)':'var(--bad)';if(!g)all=false});
+      if(!done){tot++;if(all)ok++;done=all}sc.innerHTML=`<span>Aciertos: <b>${ok}/${tot}</b></span>`;
+      msg(m,all?'good':'bad',all?'✓ <b>Correcto.</b> '+C.sol:'✗ Hay casillas mal (en rojo). Revisa el cálculo o pulsa «Ver solución».')}
+    function sol(){ins.forEach((i,k)=>{i.value=String(C.ans[k]);i.style.borderColor='var(--good)'});msg(m,'warn','Solución: '+C.sol);done=true}
+    nuevo();
+  }
+  return {calc,r,pick,num};
+})();
+
+/* ================= Utilidades de este tema ================= */
+const W5=(function(){
+  const {h,md,msg}=K;
+  const bolsa=l=>{let b=[];return ()=>{if(!b.length)b=K.shuffle(l);return b.pop()}};
+  const ficha=f=>h('table',{class:'x-ficha'},h('tbody',{},...f.map(([a,b])=>h('tr',{},h('th',{scope:'row'},a),h('td',{},b)))));
+  const aviso=()=>h('div',{class:'k-msg',role:'status','aria-live':'polite'});
+  // Elegir una respuesta en casos al azar: make() -> {f?, q?, ops?, r, por}
+  function elige(root,cfg){
+    const sc=h('div',{class:'k-score'}),box=h('div'),ops=h('div',{class:'x-ops',role:'group','aria-label':'Respuesta'}),m=aviso();
+    root.append(h('p',{class:'lead',html:md(cfg.intro)}),sc,box,ops,m,h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn',onclick:nuevo},cfg.otro||'Otro caso')));
+    let c,fin,ok=0,tot=0;
+    function nuevo(){fin=false;c=cfg.make();box.innerHTML='';if(c.q)box.append(h('div',{class:'x-caso',html:md(c.q)}));if(c.f)box.append(ficha(c.f));if(c.g)box.append(c.g);ops.innerHTML='';
+      (c.ops||cfg.ops).forEach(([k,t])=>ops.append(h('button',{type:'button','data-k':k,onclick:()=>resp(k)},t)));root.dataset.r=c.r;msg(m,'',cfg.start||'Lee el caso y elige.');marca()}
+    function resp(k){if(fin)return;fin=true;tot++;if(k===c.r)ok++;[...ops.children].forEach(b=>{if(b.dataset.k===c.r)b.classList.add('ok');else if(b.dataset.k===k)b.classList.add('ko')});msg(m,k===c.r?'good':'bad',(k===c.r?'✓ <b>Bien.</b> ':'✗ <b>No.</b> ')+md(c.por));marca()}
+    function marca(){sc.innerHTML=`<span>Aciertos: <b>${ok}/${tot}</b></span>`}
+    nuevo();
+  }
+  // Terminal: exec(linea) -> texto; prompt() -> texto
+  function term(cls,prompt,exec,et){
+    const con=h('div',{class:'x-con '+cls}),pr=h('span',{},''),inp=h('input',{type:'text','aria-label':et||'Escribe la orden',autocomplete:'off',autocapitalize:'off',spellcheck:'false'}),lin=h('div',{class:'lin'},pr,inp);let his=[],hi=0;
+    const out=t=>{lin.before(h('pre',{},t));con.scrollTop=con.scrollHeight};
+    con.append(lin);con.addEventListener('click',()=>{if(!String(getSelection()))inp.focus()});
+    inp.addEventListener('keydown',e=>{if(e.key==='Enter'){const v=inp.value;inp.value='';out(prompt()+v);if(v.trim()){his.push(v);hi=his.length;const o=exec(v.trim().replace(/\s+/g,' '));if(o)out(o)}pr.textContent=prompt();con.scrollTop=con.scrollHeight}
+      else if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();hi=Math.max(0,Math.min(his.length,hi+(e.key==='ArrowUp'?-1:1)));inp.value=his[hi]||''}});
+    return {con,out,limpia(){con.innerHTML='';con.append(lin);inp.value='';his=[];hi=0;pr.textContent=prompt()},inp};
+  }
+  // Varias preguntas de dos opciones a la vez: filas [[texto, true/false, por]]
+  function filas(caja,fi,a,b){const est=fi.map(()=>null);caja.innerHTML='';
+    const li=fi.map((f,i)=>{const mk=(t,v)=>h('button',{type:'button','aria-pressed':'false',onclick:e=>{est[i]=v;[...e.target.parentNode.children].forEach(x=>x.setAttribute('aria-pressed',x===e.target));d.className='x-fila';p.textContent=''}},t),p=h('div',{class:'por'}),d=h('div',{class:'x-fila'},h('div',{class:'t',html:md(f[0])}),h('div',{class:'x-ops'},mk(a,true),mk(b,false)),p);caja.append(d);return [d,p]});
+    return ()=>{if(est.includes(null))return null;let n=0;fi.forEach((f,i)=>{const g=est[i]===f[1];if(g)n++;li[i][0].className='x-fila '+(g?'ok':'ko');li[i][1].innerHTML=(g?'✓ ':'✗ ')+md(f[2])});return n===fi.length}}
+  // Varios datos por caso: campos [{n,ops:[[k,t]]}], make() -> {q, r:[k…], por}
+  function multi(root,cfg){
+    const sc=h('div',{class:'k-score'}),box=h('div'),fs=h('div'),m=aviso();let c,est,ok=0,tot=0,hecho;
+    root.append(h('p',{class:'lead',html:md(cfg.intro)}),sc,box,fs,h('div',{class:'row'},h('button',{class:'btn',onclick:chk},'Comprobar'),h('button',{class:'btn alt',onclick:nuevo},cfg.otro||'Otro caso')),m);
+    function nuevo(){c=cfg.make();est=cfg.campos.map(()=>null);hecho=false;root._r=c.r;box.innerHTML='';box.append(h('div',{class:'x-caso',html:md(c.q)}));fs.innerHTML='';
+      cfg.campos.forEach((f,i)=>{const g=h('div',{class:'x-ops',role:'group','aria-label':f.n,'data-f':i});f.ops.forEach(([k,t])=>g.append(h('button',{type:'button','data-k':k,'aria-pressed':'false',onclick:e=>{est[i]=k;[...g.children].forEach(b=>{b.className='';b.setAttribute('aria-pressed',b===e.target)})}},t)));fs.append(h('div',{class:'r-et'},f.n),g)});
+      msg(m,'','Elige uno de cada fila y pulsa «Comprobar».');pinta()}
+    function pinta(){sc.innerHTML=`<span>A la primera: <b>${ok}/${tot}</b></span>`}
+    function chk(){if(est.includes(null))return msg(m,'warn','Falta elegir en alguna fila.');let n=0;est.forEach((v,i)=>{const g=v===c.r[i];if(g)n++;[...fs.querySelectorAll('[data-f="'+i+'"] button')].forEach(b=>b.className=b.dataset.k===v?(g?'ok':'ko'):'')});
+      const t=n===est.length;if(!hecho){hecho=true;tot++;if(t)ok++;pinta()}msg(m,t?'good':'bad',t?'✓ <b>Bien.</b> '+md(c.por):'✗ Lo rojo está mal. '+(c.pista?md(c.pista):'Vuelve a leer el caso.'))}
+    nuevo();
+  }
+  const NS='http://www.w3.org/2000/svg';
+  const svg=(n,a={},...k)=>{const e=document.createElementNS(NS,n);for(const x in a)x.startsWith('on')?e.addEventListener(x.slice(2),a[x]):e.setAttribute(x,a[x]);k.flat(Infinity).forEach(c=>c!=null&&e.append(c));return e};
+  return {bolsa,ficha,aviso,elige,term,filas,multi,svg};
+})();
+/* ================= S1 · PLANTILLAS, PLUGINS Y MENÚS ================= */
+(function(){
+  const {acts,sort,quiz,h,md,msg}=K,{pick}=T,{bolsa,elige,aviso}=W5;
+  const DO=[['e','Estilos'],['n','Navegación'],['p','El pie'],['g','Esa página'],['t','La plantilla']];
+  const donde=bolsa([
+    ['La letra de toda la web es muy pequeña.','e','**Estilos** cambia toda la web de una vez.'],
+    ['El cliente quiere los botones y los títulos con el verde de su logo, en todas partes.','e','Los colores de toda la web están en **Estilos**.'],
+    ['Quieren otra pareja de colores para la web entera.','e','Es de toda la web: **Estilos**.'],
+    ['Falta la página «Horario» arriba, donde se elige a qué página ir.','n','La página existe, pero no está en el **menú**.'],
+    ['«Contacto» sale el primero arriba y tiene que ir el último.','n','El orden del menú se cambia en **Navegación**.'],
+    ['Han borrado la página «Ofertas» y arriba sigue el enlace, que da un 404.','n','Se quita del **menú**: borrar la página no lo quita.'],
+    ['El teléfono tiene que verse abajo en todas las páginas.','p','Lo que va en el **pie** sale en todas.'],
+    ['Abajo, en todas las páginas, pone el horario del año pasado.','p','Está abajo y en todas: es el **pie**.'],
+    ['En «Quiénes somos» hay una falta de ortografía.','g','Es el texto de una sola **página**.'],
+    ['En la página «Precios» falta el corte infantil.','g','Es contenido de esa **página**.'],
+    ['Ninguna noticia debe enseñar la fecha.','t','Es la forma de todas las entradas: su **plantilla**.'],
+    ['La página del error 404 está vacía y quieren que lleve un buscador.','t','El error 404 tiene su propia **plantilla**.']]);
+  function plug(){const f=n=>n.toLocaleString('es-ES'),nec=Math.random()<.72,co=nec?pick([['Reservar cita con calendario','Citas fáciles'],['Vender con carrito','Mi tienda'],['Un formulario de contacto','Formulario rápido'],['Hacer un foro','Foro vecinal'],['Copias automáticas en la nube','Copia segura'],['Limitar los intentos de entrada','Portero']]):pick([['Poner una galería de fotos','Galería Plus','el bloque **Galería**'],['Poner una tabla de precios','Tablas Pro','el bloque **Tabla**'],['Repartir el texto en dos columnas','Dos Columnas','el bloque **Columnas**'],['Poner un botón','Botones Bonitos','el bloque **Botones**']]);
+    const malo=nec?pick([0,0,0,1,2,3]):0,act=malo===1?`Hace ${pick([3,4,5])} años`:pick(['Hace 2 semanas','Hace 1 mes','Hace 6 días']),pr=malo===2?'Sin probar con tu versión: lo último, WordPress 6.4':'WordPress 7.2',de=malo===3?'Una web de descargas: el de pago, «gratis»':'El catálogo oficial de WordPress',n=malo===1?pick([200,400]):pick([40000,200000,1000000]);
+    const por=!nec?`WordPress ya lo trae: ${co[2]}. Un plugin menos que cuidar.`:['Hace falta, está al día, es compatible y viene de buen sitio.','Lleva años **sin actualizar**: si tiene un fallo, nadie lo arregla.','No está probado con **tu versión** de WordPress.','Un plugin de pago «gratis» suele traer **regalo**. Solo del catálogo oficial o de su autor.'][malo];
+    return {f:[['El cliente pide',co[0]],['Plugin',co[1]],['Última actualización',act],['Probado con',pr],['Lo usan',f(n)+' webs'],['Viene de',de]],r:!nec?'n':malo?'o':'i',por}}
+  function entra(){const b=Math.random()<.5,q=pick([['Quiere cambiar el **menú**.',b?'en':'am'],['Quiere poner un **calendario** en el pie.',b?'ee':'aw'],['Quiere otra **letra** en toda la web.',b?'es':'ap']]);
+    return {f:[['En Apariencia sale',b?'Temas · Editor · Fuentes':'Temas · Personalizar · Widgets · Menús']],q:q[0],r:q[1],ops:[['en','Editor → Navegación'],['ee','Editor → el pie'],['es','Editor → Estilos'],['am','Apariencia → Menús'],['aw','Apariencia → Widgets'],['ap','Apariencia → Personalizar']],por:b?'Hay **Editor**: es un tema **de bloques** y todo se cambia ahí dentro.':'Hay **Widgets** y **Menús**: es un tema **clásico** y cada cosa tiene su sitio en Apariencia.'}}
+  // Editor del plugin
+  const BASE=`<?php
+/*
+Plugin Name: Aviso de la tienda
+Description: Pone un aviso arriba de todas las páginas.
+Version: 1.0
+*/
+add_action( 'wp_body_open', function () {
+  echo '<p style="background:#ffd54f; color:black; text-align:center">Cerrado del 1 al 15 de agosto</p>';
+} );`;
+  function lee(t){const nm=(t.match(/Plugin Name:[ \t]*(.*)/)||[])[1],ver=(t.match(/Version:[ \t]*(.*)/)||[])[1];
+    if(!/^<\?php/.test(t.trim()))return {er:'Falta <?php al principio: PHP no sabe que es código y lo escribe tal cual en la web.',txt:1};
+    if(!/\/\*[\s\S]*?\*\//.test(t)||!nm||!nm.trim())return {er:'No se encuentra la ficha (Plugin Name entre /* y */): WordPress no lo reconoce como plugin.'};
+    const c=t.replace(/\/\*[\s\S]*?\*\//,'').replace('<?php','').trim();
+    const g=c.match(/^add_action\(\s*'wp_body_open'\s*,\s*function\s*\(\s*\)\s*\{\s*echo\s+'([^']*)'\s*(;?)\s*\}\s*\)\s*(;?)$/);
+    if(!g)return {er:'PHP no entiende el código. Mira las comillas simples, los paréntesis y las llaves.'};if(!g[2])return {er:'Falta el punto y coma al final de la línea del echo.'};if(!g[3])return {er:'Falta el punto y coma del final.'};
+    const d=new DOMParser().parseFromString(g[1],'text/html'),p=d.querySelector('p');if(!p)return {er:'El aviso tiene que ir dentro de <p> y </p>.'};
+    if(!/<\/p>\s*$/.test(g[1]))return {er:'Falta cerrar el párrafo con </p>.'};
+    return {nm:nm.trim(),ver:(ver||'').trim(),tx:p.textContent.trim(),st:{background:p.style.background||p.style.backgroundColor,color:p.style.color,align:p.style.textAlign,fs:p.style.fontSize}}}
+  const norm=c=>{const e=h('i');e.style.color='';e.style.color=c;return e.style.color},rgb=c=>{const e=h('i',{style:'display:none'});e.style.color=c;document.body.append(e);const v=c&&e.style.color?getComputedStyle(e).color:'';e.remove();return v};
+  const RE=[
+    ['Que el aviso ponga **Abrimos el lunes 5**.',x=>x.tx==='Abrimos el lunes 5','El texto está entre `>` y `</p>`.',t=>t.replace('Cerrado del 1 al 15 de agosto','Abrimos el lunes 5')],
+    ['El fondo, **rojo** (`red`), y la letra, **blanca** (`white`).',x=>rgb(x.st.background)===rgb('red')&&rgb(x.st.color)===rgb('white'),'Son `background` y `color`, dentro de `style`.',t=>t.replace('#ffd54f','red').replace('color:black','color:white')],
+    ['Que en la lista de plugins se llame **Avisos Ribera**.',x=>x.nm==='Avisos Ribera','Está en la ficha, en `Plugin Name`.',t=>t.replace('Aviso de la tienda','Avisos Ribera')],
+    ['Has cambiado cosas: pon la versión **1.1**.',x=>x.ver==='1.1','Está en la ficha, en `Version`.',t=>t.replace('Version: 1.0','Version: 1.1')],
+    ['La letra del aviso, a **24 píxeles**. Hay que añadir `font-size:24px`.',x=>x.st.fs==='24px','Se añade dentro de `style`, separado por un punto y coma.',t=>t.replace('text-align:center','text-align:center; font-size:24px')]];
+  function editor(root){let i=0,hechos=0;const ta=h('textarea',{class:'w-ed',spellcheck:'false','aria-label':'Código del plugin',wrap:'soft'}),nav=h('div',{class:'w-nav'}),li=h('div'),m=aviso(),q=h('div',{class:'x-caso'}),sc=h('div',{class:'k-score'});
+    root.append(h('p',{class:'lead',html:md('Este es el plugin de los apuntes. Cambia el código como pide el cliente y mira la web. Si el código está mal, verás lo mismo que verías en clase.')}),sc,q,h('div',{class:'x-dos'},ta,h('div',{},nav,li)),h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn',onclick:chk},'Comprobar'),h('button',{class:'btn alt',onclick:()=>{ta.value=RE[i][3](BASE);ver();msg(m,'','Así quedaría. Compáralo con el tuyo.')}},'Ver solución'),h('button',{class:'btn alt',onclick:()=>{i=(i+1)%RE.length;pon()}},'Otro encargo'),h('button',{class:'btn alt',onclick:()=>{ta.value=BASE;ver()}},'Volver al código del principio')),m);
+    ta.addEventListener('input',ver);
+    function pon(){root._i=i;ta.value=BASE;q.innerHTML='<b>Encargo '+(i+1)+' de '+RE.length+'.</b> '+md(RE[i][0]);msg(m,'','Cambia el código y pulsa «Comprobar».');sc.innerHTML=`<span>Encargos hechos: <b>${hechos}</b></span>`;ver()}
+    function ver(){const x=lee(ta.value);nav.innerHTML='';li.innerHTML='';nav.append(h('div',{class:'u'},'localhost/taller'));const c=h('div',{class:'c'});nav.append(c);
+      if(x.er){const sin=/reconoce/.test(x.er);if(x.txt)c.append(h('div',{class:'in'},h('p',{style:'font:500 13px var(--f-mono);overflow-wrap:anywhere'},ta.value.slice(0,170)+'…'),h('h4',{},'Taller Ribera')));else if(sin)c.append(h('div',{class:'in'},h('h4',{},'Taller Ribera'),h('p',{},'Bienvenidos a nuestro taller.')));else c.append(h('div',{class:'in'},h('div',{class:'mal'},'Ha habido un error crítico en esta web.')));li.append(h('p',{},h('b',{},'Plugins: '),x.txt?'sale en la lista, pero no hace nada útil.':sin?'no sale en la lista.':'no se puede entrar en /wp-admin.'));return x}
+      const p=h('p',{},x.tx);p.style.cssText='margin:0;padding:10px';p.style.background=x.st.background||'';p.style.color=x.st.color||'';p.style.textAlign=x.st.align||'';p.style.fontSize=x.st.fs||'';c.append(p,h('div',{class:'in'},h('h4',{},'Taller Ribera'),h('p',{},'Bienvenidos a nuestro taller.')));li.append(h('p',{},h('b',{},'Plugins: '),`${x.nm} · Versión ${x.ver||'—'} · Activo`));return x}
+    function chk(){const x=ver();if(x.er)return msg(m,'bad','✗ '+x.er.replace(/</g,'&lt;'));if(RE[i][1](x)){hechos++;sc.innerHTML=`<span>Encargos hechos: <b>${hechos}</b></span>`;return msg(m,'good','✓ <b>Hecho.</b> '+md(RE[i][2]))}msg(m,'bad','✗ El plugin funciona, pero no es lo que pide. '+md(RE[i][2]))}
+    pon()}
+  acts(document.getElementById('r-piezas'),[
+    {label:'¿Dónde lo cambias?',render:el=>elige(el,{intro:'Un tema **de bloques**, como Ipsum. El cliente pide algo: ¿dónde lo cambias? Piensa si es de **toda** la web, de **un tipo** de página o de **una** sola.',ops:DO,otro:'Otro encargo',make(){const c=donde();return {q:c[0],r:c[1],por:c[2]}}})},
+    {label:'¿Instalas el plugin?',render:el=>elige(el,{intro:'Tu WordPress es el **7.2**. Lee la ficha y decide. Primero, si hace falta; después, si es de fiar.',ops:[['i','Lo instalo'],['o','Busco otro'],['n','No hace falta: ya lo trae']],otro:'Otro plugin',make:plug})},
+    {label:'Cambia el plugin',render:editor},
+    {label:'¿Por dónde entras?',render:el=>elige(el,{intro:'Te llama un cliente y te dice qué ve en **Apariencia**. Con eso sabes qué familia de tema tiene. ¿Por dónde entra?',otro:'Otro cliente',make:entra})},
+    {label:'Arregla el menú',render:el=>sort(el,{intro:'El menú de un taller tiene once opciones. Repártelas para que arriba queden **pocas** y con lo que busca el **cliente**.',buckets:[{id:'m',name:'Menú principal',sub:'Lo más buscado'},{id:'s',name:'Submenú «Nosotros»',sub:'Quiénes son'},{id:'p',name:'El pie',sub:'Tiene que estar, pero nadie lo busca'}],items:[
+      {t:'Precios',b:'m',why:'Mejor que «Tarificación de servicios».'},{t:'Pedir cita',b:'m',why:'Es a lo que viene la mayoría.'},{t:'Contacto',b:'m',why:'Al final del menú.'},{t:'Servicios',b:'m'},{t:'Noticias',b:'m'},{t:'Historia del taller',b:'s'},{t:'Nuestra filosofía',b:'s'},{t:'El equipo',b:'s'},{t:'Instalaciones',b:'s'},{t:'Aviso legal',b:'p',why:'Tiene que estar en todas las páginas, y el pie sale en todas.'},{t:'Política de privacidad',b:'p'}]})},
+    {label:'Test',render:el=>quiz(el,{questions:[
+      {q:'¿Qué es una **plantilla** dentro de un tema?',o:['El diseño de un tipo de página','El diseño completo de toda la web','Una función que se añade','El texto de la portada'],a:0},
+      {q:'Cambias de tema. ¿Qué pasa con tus entradas?',o:['Siguen: están en la base de datos','Se borran y hay que escribirlas otra vez','Se quedan guardadas dentro del tema viejo','Pasan a borrador'],a:0},
+      {q:'¿Dónde pones el teléfono para que salga en **todas** las páginas?',o:['En la parte del pie','En la portada','En una entrada','En «Quiénes somos»'],a:0},
+      {q:'Has instalado un plugin y no hace nada. ¿Qué falta?',o:['Activarlo','Reiniciar el ordenador','Pagarlo','Borrar la caché de PHP'],a:0},
+      {q:'¿En qué carpeta están los plugins?',o:['wp-content','wp-admin','wp-includes','uploads'],a:0},
+      {q:'En **Apariencia** no sale «Widgets». ¿Por qué?',o:['El tema es de bloques','Falta un plugin','No eres administrador','WordPress está sin actualizar'],a:0},
+      {q:'¿Qué hace `echo` en un plugin?',o:['Escribe HTML en la página','Repite el plugin dos veces','Borra el aviso anterior','Guarda una entrada'],a:0},
+      {q:'Creas la página «Horario» y no sale arriba. ¿Por qué?',o:['Falta ponerla en el menú','Falta un plugin de horarios','Las páginas tardan un día en salir','Solo salen arriba las entradas'],a:0},
+      {q:'Un tema de pago aparece «gratis» en una web de descargas. ¿Qué haces?',o:['Buscarlo en la web de su autor','Instalarlo y mirar si va bien','Instalarlo solo en la web de un cliente','Usarlo un mes'],a:0,why:'Suele llevar código escondido.'},
+      {q:'Lo que en WordPress es un **widget**, en Joomla es…',o:['un módulo','un menú','una plantilla','un componente'],a:0}]})}
+  ]);
+})();
+/* ================= S2 · COPIAS Y RESTAURACIÓN ================= */
+(function(){
+  const {acts,sort,quiz,h,md,msg}=K,{pick,r}=T,{bolsa,elige,filas,aviso}=W5;
+  const fre=bolsa([
+    ['Una tienda en línea con 80 pedidos al día.','h','Perder un día son 80 pedidos. Cada pocas horas y automática.'],['Una web de entradas de cine: se venden a todas horas.','h','Entran datos sin parar.'],['Las citas de una clínica dental, que se piden por la web.','h','Si se pierden las citas de hoy, mañana hay un lío en la puerta.'],
+    ['Un periódico escolar que publica todas las mañanas.','d','Cambia una vez al día: una copia al día.'],['El blog de recetas de una cocinera, con una nueva cada tarde.','d','Se perdería, como mucho, una receta.'],['La web de un club que sube cada noche los resultados.','d','Una copia al día, después de subirlos.'],
+    ['Una peluquería que cambia los precios dos veces al año.','s','Casi no cambia: con una a la semana sobra.'],['La web de una boda que ya se ha celebrado.','s','Ya no cambia casi nada.'],['La web de un fontanero: quién es y su teléfono.','s','No entra nada nuevo casi nunca.']]);
+  const que=bolsa([
+    ['Importas la copia y sale **#1050 - La tabla ya existe**.','v','Las tablas viejas siguen ahí: hay que **eliminarlas** antes.'],['Has pulsado **Vaciar**, importas y sale **#1050**.','v','Vaciar quita los datos y deja las tablas. Hace falta **Eliminar**.'],
+    ['Abres la web y sale el **asistente de instalación**.','b','WordPress no encuentra sus tablas: la base de datos está **vacía**. No lo rellenes.'],['Has eliminado las tablas y la web te pide **elegir idioma** como el primer día.','b','Es el asistente: falta **importar** la copia.'],
+    ['Se leen las entradas, pero todas las **fotos** salen rotas.','f','Las fotos son archivos: falta la carpeta **uploads**.'],['La web avisa de que no encuentra el **tema** activo.','f','Los temas son archivos, en `wp-content`.'],
+    ['Has copiado la web en `copia`, pero al pulsar el menú vuelves a `taller`.','d','WordPress guarda su **dirección**. Se arregla con WP_HOME y WP_SITEURL.'],['Mudas la web a otro servidor y los enlaces siguen yendo a **localhost**.','d','La dirección vieja viaja dentro de la base de datos.']]);
+  // ¿Qué se pierde?
+  function pierde(root){const ca=h('div'),q=h('div',{class:'x-caso'}),m=aviso(),sc=h('div',{class:'k-score'});let c,ok=0,tot=0,he;
+    root.append(h('p',{class:'lead',html:md('La web se ha roto y **restauras la copia**. Todo vuelve a como estaba a la hora de la copia. ¿Qué verás en la web?')}),sc,q,ca,h('div',{class:'row'},h('button',{class:'btn',onclick:chk},'Comprobar'),h('button',{class:'btn alt',onclick:nuevo},'Otro día')),m);
+    function nuevo(){he=false;const H=r(3,12),cu=(ant)=>{const x=ant?r(0,H-1):r(H+1,H+8);return `${x}:${pick(['05','15','20','40','50'])}`};
+      const li=[];const E=[
+        a=>['Entrada **«Ofertas»**, escrita a las '+cu(a)+'.',a,a?'Se escribió antes de la copia: está dentro.':'Se escribió después: la copia no la tiene.'],
+        a=>['Página **«Horario»**, borrada a las '+cu(a)+'.',!a,a?'Cuando se hizo la copia ya no estaba.':'En la copia todavía estaba: vuelve.'],
+        a=>['Comentario de **Lucía**, de las '+cu(a)+'.',a,a?'Es anterior a la copia.':'Llegó después de la copia. Se pierde.'],
+        a=>['Usuario **becario**, borrado a las '+cu(a)+'.',!a,a?'Se borró antes: en la copia no está.':'Vuelve, y con él su acceso. Habrá que borrarlo otra vez.'],
+        a=>['Foto de la **fachada**, subida a las '+cu(a)+'.',a,a?'Estaba en la carpeta cuando se copió.':'Se subió después: no está en la copia de los archivos.']];
+      const as=K.shuffle([true,false,pick([true,false]),pick([true,false])]);K.shuffle(E).slice(0,4).forEach((f,i)=>li.push(f(as[i])));
+      q.innerHTML=md(`Copia completa: hoy a las **${H}:00**. Restauras a las **${H+9}:00**.`);root._L=li.map(x=>x[1]);c=filas(ca,li,'Está','No está');msg(m,'','Mira la hora de cada cosa y compárala con la de la copia.');pinta()}
+    function pinta(){sc.innerHTML=`<span>A la primera: <b>${ok}/${tot}</b></span>`}
+    function chk(){const x=c();if(x===null)return msg(m,'warn','Te falta contestar alguna.');if(!he){he=true;tot++;if(x)ok++;pinta()}msg(m,x?'good':'bad',x?'✓ <b>Todas.</b> Antes de restaurar, apunta lo que se va a perder y avisa.':'✗ Mira las rojas: la hora manda.')}
+    nuevo()}
+  // Simulador de phpMyAdmin
+  const TB=['commentmeta','comments','links','options','postmeta','posts','termmeta','terms','term_relationships','term_taxonomy','usermeta','users'].map(x=>'wp_'+x);
+  function pma(root){let s;const P=[['copia','Exporta la base de datos **taller**'],['nueva','Escribe en la web la entrada «Después de la copia»'],['desastre','Provoca el desastre: **elimina** las tablas de taller'],['mira','Abre la web y mira qué sale'],['imp','**Importa** la copia'],['fin','Abre la web y compruébala']];
+    const li=h('ul',{class:'w-l'}),izq=h('div',{class:'nav'}),pa=h('div',{class:'pa'}),nav=h('div',{class:'w-nav'}),m=aviso();
+    root.append(h('p',{class:'lead',html:md('Haz el ejercicio de la práctica **sin peligro**: copia, desastre y restauración. Aquí sí puedes equivocarte.')}),li,h('div',{class:'x-win'},h('div',{class:'cab'},'phpMyAdmin'),h('div',{class:'cu'},izq,pa)),nav,h('div',{class:'row'},h('button',{class:'btn alt',onclick:ini},'Empezar de nuevo')),m);
+    function ini(){s={db:'',tab:'Estructura',t:{taller:'ok',instituto:'ok'},ent:['Bienvenidos al taller'],copia:null,sel:false,ac:'',pend:null,web:'—',he:{}};root._s=s;msg(m,'','Empieza por elegir la base de datos a la izquierda.');pinta()}
+    const hecho=k=>{s.he[k]=true};
+    function pinta(){li.innerHTML='';P.forEach(([k,t],i)=>li.append(h('li',{class:s.he[k]?'ok':'',html:(s.he[k]?'✓ ':(i+1)+'. ')+md(t)})));
+      izq.innerHTML='';['taller','instituto'].forEach(d=>izq.append(h('button',{type:'button','aria-current':String(s.db===d),onclick:()=>{s.db=d;s.tab='Estructura';s.sel=false;s.pend=null;pinta()}},d+(s.t[d]==='nada'?' (vacía)':''))));
+      pa.innerHTML='';if(!s.db)pa.append(h('p',{},'Elige una base de datos.'));else{pa.append(h('h4',{},'Base de datos: '+s.db),h('div',{class:'w-tabs'},...['Estructura','Exportar','Importar'].map(t=>h('button',{type:'button','aria-pressed':String(s.tab===t),onclick:()=>{s.tab=t;s.pend=null;pinta()}},t))));({Estructura:est,Exportar:exp,Importar:imp})[s.tab]()}
+      navega()}
+    function est(){if(s.t[s.db]==='nada')return pa.append(h('p',{},'No se han encontrado tablas en la base de datos.'));
+      pa.append(h('div',{class:'w-t'},...TB.map(t=>h('span',{},(s.sel?'☑ ':'☐ ')+(s.db==='taller'?t:t.replace('wp_','ins_'))))),h('p',{},s.t[s.db]==='vac'?'12 tablas, 0 filas.':'12 tablas, 214 filas.'));
+      if(s.pend)return pa.append(h('p',{html:md(`¿Seguro que quieres **${s.pend==='eli'?'eliminar':'vaciar'}** las 12 tablas de **${s.db}**?`)}),h('div',{class:'w-tabs'},h('button',{type:'button',onclick:si},'Sí'),h('button',{type:'button',onclick:()=>{s.pend=null;pinta()}},'No')));
+      pa.append(h('div',{class:'w-tabs'},h('button',{type:'button','aria-pressed':String(s.sel),onclick:()=>{s.sel=!s.sel;pinta()}},'Seleccionar todo'),h('button',{type:'button',onclick:()=>pide('vac')},'Vaciar'),h('button',{type:'button',onclick:()=>pide('eli')},'Eliminar')))}
+    function pide(k){if(!s.sel)return msg(m,'warn','Primero marca las tablas con «Seleccionar todo».');s.pend=k;pinta()}
+    function si(){const k=s.pend;s.pend=null;s.sel=false;
+      if(s.db!=='taller'){pinta();return msg(m,'bad','✗ <b>¡Alto!</b> Esa es la base de datos del instituto, no la del taller. En la vida real ya la habrías borrado. Comprueba el nombre dos veces.')}
+      if(!s.copia){pinta();return msg(m,'bad','✗ <b>¡Para!</b> Todavía no hay copia. Si sigues, la web se pierde para siempre. Primero, Exportar.')}
+      s.t.taller=k==='eli'?'nada':'vac';s.ent=[];if(k==='eli'&&s.he.nueva)hecho('desastre');pinta();msg(m,k==='eli'?'':'warn',k==='eli'?'Tablas eliminadas. Abre la web.':'Las tablas siguen ahí, pero sin datos. Fíjate en la diferencia con «Eliminar».')}
+    function exp(){pa.append(h('p',{html:md('Método: **Rápido** · Formato: **SQL**')}),h('button',{class:'w-b',type:'button',onclick(){if(s.t[s.db]==='nada')return msg(m,'warn','No hay tablas: el archivo saldría vacío.');
+      if(s.db!=='taller')return msg(m,'warn','Has descargado instituto.sql. Es una copia, pero no la que necesitas.');if(s.t.taller==='vac')return msg(m,'bad','✗ Las tablas están vacías: esa copia no tendría datos. Usa la que ya tenías.');s.copia=s.ent.slice();hecho('copia');pinta();msg(m,'good','✓ Se ha descargado <b>taller.sql</b>. La otra mitad es la carpeta: en clase cópiala también.')}},'Exportar'))}
+    function imp(){pa.append(h('p',{html:s.copia?md('Archivo: `taller.sql`'):'No tienes ningún archivo .sql. Primero hay que exportar.'}));if(s.copia)pa.append(h('button',{class:'w-b',type:'button',onclick(){
+      if(s.db!=='taller')return msg(m,'bad','✗ Vas a importar el taller en la base de datos del instituto. Elige taller.');
+      if(s.t.taller!=='nada')return msg(m,'bad','✗ <b>#1050 - La tabla «wp_commentmeta» ya existe.</b> '+(s.t.taller==='vac'?'Vaciar no quita las tablas. ':'')+'Antes hay que eliminar las tablas.');
+      s.t.taller='ok';s.ent=s.copia.slice();if(s.he.mira)hecho('imp');pinta();msg(m,'good','✓ Importación ejecutada exitosamente. '+(s.he.mira?'Ahora falta comprobar la web.':'Pero te has saltado el paso de mirar la web rota.'))}},'Importar'))}
+    function navega(){nav.innerHTML='';const c=h('div',{class:'in'});nav.append(h('div',{class:'u'},'localhost/taller'),h('div',{class:'c'},c));
+      if(s.web==='—')c.append(h('p',{},'Navegador cerrado.'));else if(s.t.taller==='nada')c.append(h('h4',{},'WordPress'),h('p',{},'Español · English · Français…'),h('p',{},'Bienvenido al proceso de instalación de WordPress.'),h('button',{type:'button',onclick:()=>msg(m,'bad','✗ <b>No lo rellenes.</b> Crearías una web nueva y vacía. Lo que falta es importar la copia.')},'Continuar'));
+      else if(s.t.taller==='vac')c.append(h('div',{class:'mal'},'Error al establecer una conexión con la base de datos'));
+      else{c.append(h('h4',{},'Taller Ribera'),h('div',{class:'foto'}),...s.ent.map(e=>h('p',{},'• '+e)));if(!s.ent.includes('Después de la copia')&&!s.he.desastre)c.append(h('button',{type:'button',onclick(){if(!s.copia)return msg(m,'warn','Haz primero la copia: así verás qué pasa con lo que se escribe después.');s.ent.push('Después de la copia');hecho('nueva');pinta();msg(m,'','Entrada publicada. La copia es anterior: no la lleva.')}},'Escribir la entrada'))}
+      c.append(h('p',{style:'margin-top:12px'},h('button',{type:'button',onclick(){s.web='x';if(s.t.taller==='nada'&&s.he.desastre)hecho('mira');if(s.t.taller==='ok'&&s.he.imp)hecho('fin');pinta();
+        if(s.he.fin)msg(m,'good','✓ <b>Web recuperada.</b> Falta la entrada «Después de la copia»: se escribió más tarde. Eso es restaurar: volver al momento de la copia.');else if(s.t.taller==='nada')msg(m,'','Es el asistente: la base de datos está vacía. Vuelve a phpMyAdmin.');else if(s.t.taller==='vac')msg(m,'warn','Las tablas existen, pero no tienen ni un dato: WordPress no puede arrancar.');else msg(m,'','La web funciona.')}},s.web==='—'?'Abrir la web':'Recargar la web'))) }
+    ini()}
+  acts(document.getElementById('r-copias'),[
+    {label:'Las dos mitades',render:el=>sort(el,{intro:'¿En qué mitad de la web está cada cosa? Es lo que tendrías que copiar para no perderla.',buckets:[{id:'b',name:'Base de datos',sub:'Se exporta: .sql'},{id:'a',name:'Archivos',sub:'Se copia la carpeta'}],items:[
+      {t:'El texto de «Quiénes somos»',b:'b'},{t:'La foto de la fachada',b:'a',why:'En wp-content, carpeta uploads.'},{t:'La contraseña de los usuarios',b:'b',why:'Cifrada, en la tabla wp_users.'},{t:'El plugin «Aviso de la tienda»',b:'a',why:'Es una carpeta con un archivo PHP.'},{t:'Los comentarios',b:'b'},{t:'El nombre de la web',b:'b',why:'Los ajustes están en la tabla wp_options.',hint:'Se cambia en Ajustes. ¿Dónde se guardan los ajustes?'},{t:'El tema Ipsum',b:'a'},{t:'wp-config.php',b:'a',why:'Es un archivo, y el más delicado.',hint:'Lleva los datos para entrar en la base de datos, pero él está fuera de ella.'},{t:'El menú',b:'b'},{t:'Un PDF con las tarifas',b:'a',why:'Lo que se sube a la biblioteca va a uploads.'}]})},
+    {label:'phpMyAdmin: el desastre',render:pma},
+    {label:'¿Qué vuelve?',render:pierde},
+    {label:'¿Cada cuánto?',render:el=>elige(el,{intro:'¿Cada cuánto haces la copia? Pregúntate: ¿cuánto se puede permitir **perder**?',ops:[['h','Cada pocas horas'],['d','Cada día'],['s','Cada semana']],otro:'Otra web',make(){const c=fre();return {q:c[0],r:c[1],por:c[2]}}})},
+    {label:'¿Qué ha fallado?',render:el=>elige(el,{intro:'Estás restaurando o mudando una web y pasa esto. ¿Qué es?',ops:[['v','No se han eliminado las tablas'],['b','La base de datos está vacía'],['f','Falta la mitad de los archivos'],['d','Guarda la dirección vieja']],otro:'Otro caso',make(){const c=que();return {q:c[0],r:c[1],por:c[2]}}})},
+    {label:'Test',render:el=>quiz(el,{questions:[
+      {q:'¿Qué dos cosas hay que copiar de una web con WordPress?',o:['La base de datos y los archivos','Las entradas y todas las páginas','El tema y los plugins','Las fotos y los usuarios'],a:0},
+      {q:'¿Qué hay dentro de un archivo **.sql**?',o:['Órdenes para crear tablas y datos','Las fotos de la web, comprimidas','Una captura de cada página','El programa WordPress entero'],a:0},
+      {q:'¿Por qué **Herramientas → Exportar** no es una copia completa?',o:['No lleva fotos, ajustes ni plugins','No lleva entradas, páginas ni comentarios','Solo funciona con Joomla','Borra la web al terminar'],a:0},
+      {q:'¿Dónde **no** se guarda nunca una copia?',o:['En htdocs','En un disco externo','En la nube del cliente','En otro ordenador'],a:0,why:'Cualquiera podría descargarla.'},
+      {q:'¿Qué diferencia hay entre **Vaciar** y **Eliminar**?',o:['Eliminar quita también las tablas','Vaciar quita también las tablas','Vaciar se puede deshacer y Eliminar no','Ninguna'],a:0},
+      {q:'Importas y sale **#1050**. ¿Qué haces?',o:['Eliminar las tablas y volver a importar','Reinstalar WordPress y volver a empezar','Cambiar la contraseña de la base de datos','Reiniciar Apache'],a:0},
+      {q:'Sale el asistente de instalación después de un desastre. ¿Qué haces?',o:['Importar la copia','Rellenarlo con los mismos datos de antes','Borrar la carpeta de la web','Cambiar de tema'],a:0},
+      {q:'¿Cuál es el mejor nombre para una copia?',o:['taller_2027-04-01.sql','copia_buena_final.sql','web2.sql','la_de_ayer.sql'],a:0},
+      {q:'¿Cuándo se hace copia **siempre**?',o:['Antes de actualizar','Los lunes','Al cambiar una foto','Después de cada comentario'],a:0},
+      {q:'¿Cómo sabes que una copia sirve?',o:['Restaurándola en una web de pruebas','Mirando que el nombre lleve la fecha','Comprobando que pesa más que la anterior','Porque no ha dado error'],a:0}]})}
+  ]);
+})();
+/* ================= S3 · SEGURIDAD Y ACTUALIZACIONES ================= */
+(function(){
+  const {acts,sort,order,quiz,h,md,msg}=K,{pick,r}=T,{bolsa,elige,aviso}=W5;
+  function version(){const a=r(5,7),b=r(0,8),c=r(0,11),v=(x,y,z)=>z?`${x}.${y}.${z}`:`${x}.${y}`,k=pick(['me','me','ma','ma','ma','vi']);let n,por;
+    if(k==='me'){n=[a,b,c+pick([1,1,2])];por='Solo cambia el **último** número: arreglos y seguridad. Cuanto antes.'}
+    else if(k==='ma'){n=Math.random()<.25?[a+1,0,0]:[a,b+1,0];por='Cambia algo **antes** del último punto: trae cosas nuevas. Copia, prueba y después la web.'}
+    else{if(c>1)n=[a,b,r(1,c-1)];else if(b)n=[a,b-1,r(1,9)];else n=[a-1,9,r(1,4)];por='Es **más antigua** que la tuya. Solo se pone para volver atrás si la nueva da problemas.'}
+    return {f:[['Tienes',v(a,b,c)],['Te ofrecen',v(...n)]],r:k,por}}
+  function coment(){const ap=pick([true,false,false]),en=pick([0,0,1,2,4]),lim=2,bad=Math.random()<.3,w=pick(['casino','apuestas']),r1=bad?'p':ap||en>=lim?'m':'s';
+    return {f:[['Aprobar a mano','**'+(ap?'Sí':'No')+'**'],['Retener si tiene…',lim+' enlaces o más'],['Lista de no permitidas',w],['El comentario',(bad?`«Gana dinero: ${w} en línea»`:pick(['«Muy buen servicio»','«¿Abrís los sábados?»','«Yo fui la semana pasada»']))+(en?`, con ${en} enlace${en>1?'s':''}`:', sin enlaces')]].map(([a,b])=>[a,b.replace(/\*\*/g,'')]),r:r1,
+      por:bad?`Lleva una palabra de la lista de **no permitidas**: ni se retiene, va directo a la papelera.`:ap?'Se aprueba todo **a mano**: espera a que alguien lo lea.':en>=lim?`Tiene ${en} enlaces y el límite es ${lim}: se **retiene**.`:'Pasa todas las reglas.'}}
+  // Averías: explorador de archivos + navegador
+  const PL=['formulario-rapido','galeria-citas','limite-intentos','aviso-tienda','foro-taller'];
+  const TI=['err','man','bd','blo','err2'],ti=bolsa(TI);
+  function averia(root){let s,ok=0;const q=h('div',{class:'x-caso'}),sc=h('div',{class:'k-score'}),ex=h('div',{class:'x-win'}),nav=h('div',{class:'w-nav'}),tb=h('div',{class:'w-tabs'}),m=aviso();
+    root.append(h('p',{class:'lead',html:md('Una web ha dejado de funcionar. Mira qué se ve en el **navegador** y arréglala desde la **carpeta**. Tiene que quedar **todo** encendido menos lo que esté roto.')}),sc,q,h('div',{class:'x-dos'},h('div',{},tb,nav),ex),h('div',{class:'row'},h('button',{class:'btn',onclick:chk},'Ya está arreglada'),h('button',{class:'btn alt',onclick:nueva},'Otra avería')),m);
+    function nueva(){const t=ti(),n=K.shuffle(PL.filter(p=>p!=='limite-intentos'));s={t,mal:t==='err'||t==='err2'?n[0]:t==='blo'?'limite-intentos':null,off:{},man:t==='man',bd:t==='bd',pag:'web',vis:{},hecho:false};root._s=s;
+      q.innerHTML=md({err:'«La web está caída y no puedo entrar. Yo no he tocado nada».',err2:`«Ayer mi sobrino cambió una cosa en **${s.mal}** y ahora no va nada».`,man:'«Se fue la luz mientras se actualizaba y desde entonces no funciona».',bd:'«He puesto los archivos de la versión nueva a mano. La web va, pero la administración me sale rara».',blo:'«He fallado la contraseña varias veces y ahora no me deja entrar. La web se ve bien».'}[t]);msg(m,'','Abre la web y /wp-admin. Lee lo que pone.');pinta()}
+    const roto=()=>s.mal&&s.t!=='blo'&&!s.off[s.mal];
+    function pinta(){sc.innerHTML=`<span>Arregladas: <b>${ok}</b></span>`;tb.innerHTML='';[['web','La web'],['adm','/wp-admin']].forEach(([k,t])=>tb.append(h('button',{type:'button','aria-pressed':String(s.pag===k),onclick:()=>{s.pag=k;pinta()}},t)));
+      s.vis[s.pag]=true;nav.innerHTML='';const c=h('div',{class:'in'});nav.append(h('div',{class:'u'},'localhost/taller'+(s.pag==='adm'?'/wp-admin':'')),h('div',{class:'c'},c));
+      if(s.man)c.append(h('div',{class:'mal'},'No disponible por mantenimiento programado. Vuelve a comprobarlo en un minuto.'));
+      else if(roto())c.append(h('div',{class:'mal'},'Ha habido un error crítico en esta web.'));
+      else if(s.pag==='web')c.append(h('h4',{},'Taller Ribera'),h('div',{class:'foto'}),h('p',{},'Bienvenidos a nuestro taller.'),...(s.off['aviso-tienda']?[]:[h('p',{},'Aviso: cerrado en agosto')]));
+      else if(s.t==='blo'&&!s.off['limite-intentos'])c.append(h('h4',{},'Acceder'),h('div',{class:'mal'},'Demasiados intentos fallidos. Prueba otra vez dentro de 20 minutos.'));
+      else if(s.bd)c.append(h('h4',{},'Es necesario actualizar la base de datos'),h('p',{},'WordPress se ha actualizado. Hay que poner la base de datos a la misma versión.'),h('button',{type:'button',onclick(){s.bd=false;pinta();msg(m,'','Base de datos actualizada.')}},'Actualizar la base de datos'));
+      else c.append(h('h4',{},'Escritorio'),h('p',{},'Plugins activos: '+(PL.filter(p=>!s.off[p]).join(', ')||'ninguno')));
+      ex.innerHTML='';const f=(t,k,b,a)=>h('div',{class:'w-fi'+(k?' s':'')},h('span',{},t),b?h('button',{type:'button',class:'w-b','data-a':a||t,onclick:b[1]},b[0]):'');
+      ex.append(h('div',{class:'cab'},'C:\\xampp\\htdocs\\taller'));if(s.man)ex.append(f('.maintenance',0,['Borrar',()=>{s.man=false;pinta();msg(m,'','Archivo borrado. Recarga la web. Y acuérdate: la actualización se quedó a medias, hay que repetirla.')}]));
+      ex.append(f('wp-config.php',0,['Borrar',()=>msg(m,'bad','✗ Ahí están los datos para entrar en la base de datos. No se borra.')],'cfg'),f('📁 wp-content\\plugins',0));
+      PL.forEach(p=>ex.append(f((s.off[p]?p+'-x':p),1,[s.off[p]?'Quitar la -x':'Poner -x',()=>{s.off[p]=!s.off[p];pinta();msg(m,'',s.off[p]?`<b>${p}</b> ahora se llama ${p}-x: WordPress no lo encuentra y lo desactiva.`:`<b>${p}</b> vuelve a su nombre y a funcionar.`)}],p)))}
+    function chk(){if(s.hecho)return msg(m,'','Esta ya está. Pide otra avería.');const of=PL.filter(p=>s.off[p]);
+      if(s.man||roto())return msg(m,'bad','✗ La web sigue sin verse. '+(s.man?'Lee el mensaje: ¿qué archivo ha dejado la actualización?':'«Error crítico» suele ser un plugin. Apágalos de uno en uno, o todos y ve encendiendo.'));
+      if(s.bd)return msg(m,'bad','✗ La web va, pero mira /wp-admin.');if(s.t==='blo'&&!s.off['limite-intentos'])return msg(m,'bad','✗ Sigues sin poder entrar en /wp-admin. ¿Qué plugin te está bloqueando?');
+      const so=of.filter(p=>p!==s.mal);if(so.length)return msg(m,'warn','La web funciona, pero has dejado apagado algo que estaba bien: <b>'+so.join(', ')+'</b>. Devuélvele el nombre.');
+      s.hecho=true;ok++;pinta();msg(m,'good','✓ <b>Arreglada.</b> '+md({err:`El culpable era **${s.mal}**. Ahora se busca una versión nueva o se cambia por otro.`,err2:`Era **${s.mal}**: un punto y coma basta para tumbar la web entera.`,man:'El archivo `.maintenance` avisa a los visitantes durante una actualización. Si se corta, se queda ahí.',bd:'Pasa siempre que los archivos son nuevos y la base de datos no. Es normal.',blo:'Has entrado sin esperar. Ahora se le quita la -x y se vuelve a activar.'}[s.t]))}
+    nueva()}
+  acts(document.getElementById('r-seguridad'),[
+    {label:'¿Qué puerta cierra?',render:el=>sort(el,{intro:'Cada medida cierra una de las cuatro puertas. ¿Cuál?',buckets:[{id:'v',name:'Plugins y temas viejos'},{id:'c',name:'Contraseñas malas'},{id:'p',name:'Permisos de más'},{id:'s',name:'Comentarios'}],items:[
+      {t:'Borrar los plugins que no se usan',b:'v',why:'Aunque estén inactivos, sus archivos siguen ahí.'},{t:'Actualizar cada semana',b:'v'},{t:'Activar las actualizaciones automáticas de un plugin',b:'v'},{t:'Bloquear 20 minutos después de varios fallos',b:'c',why:'Corta la fuerza bruta.'},{t:'Pedir un código del móvil al entrar',b:'c',why:'Aunque la roben, la contraseña sola no basta.'},{t:'Usar la que propone WordPress',b:'c'},{t:'Bajar al becario de administrador a autor',b:'p'},{t:'Borrar la cuenta de quien se ha ido',b:'p',why:'Y su contenido se asigna a otro.'},{t:'Retener lo que lleve muchos enlaces',b:'s'},{t:'Una lista de palabras no permitidas',b:'s'}]})},
+    {label:'¿Menor o mayor?',render:el=>elige(el,{intro:'Compara las dos versiones, número a número, empezando por la izquierda. Ojo: después del 9 va el **10**.',ops:[['me','Menor: cuanto antes'],['ma','Mayor: probar antes'],['vi','Es más antigua']],otro:'Otra versión',make:version})},
+    {label:'Actualiza en orden',render:el=>order(el,{intro:'Hay cuatro plugins por actualizar en la web de un cliente. Ordena el trabajo.',top:'Primero',bottom:'Lo último',items:[{t:'Copiar la base de datos y los archivos',d:'Sin copia no se empieza.'},{t:'Leer qué cambia y qué PHP necesita'},{t:'Actualizar un solo plugin'},{t:'Probar la web y lo que hace ese plugin'},{t:'Repetir con los demás, de uno en uno'},{t:'Escribir el registro de cambios',d:'Qué, de qué versión a cuál y cuándo.'}],done:'Si algo falla, sabes cuál ha sido y tienes a dónde volver.'})},
+    {label:'¿Sale el comentario?',render:el=>elige(el,{intro:'Un visitante escribe un comentario. Con estos ajustes, ¿qué pasa? Primero se miran las palabras; después, lo demás.',ops:[['s','Sale publicado'],['m','Queda pendiente'],['p','Va a la papelera']],otro:'Otro comentario',make:coment})},
+    {label:'Arregla la web',render:averia},
+    {label:'Test',render:el=>quiz(el,{questions:[
+      {q:'¿Dónde están casi todos los fallos de seguridad de WordPress?',o:['En los plugins','En el propio WordPress','En phpMyAdmin','En las fotos que se suben'],a:0},
+      {q:'¿Qué es la **fuerza bruta**?',o:['Probar miles de contraseñas','Borrar la base de datos','Llenar la web de visitas','Romper el servidor a golpes'],a:0},
+      {q:'De 7.2.1 a **7.2.2**. ¿Qué haces?',o:['Actualizar cuanto antes','Esperar al verano','Cambiar antes de tema','Nada, porque solo trae dibujos nuevos'],a:0},
+      {q:'¿Qué se hace **antes** de actualizar?',o:['Una copia de las dos mitades','Borrar los comentarios pendientes','Desinstalar el tema activo','Avisar a Google'],a:0},
+      {q:'¿Por qué se actualiza **de una en una**?',o:['Para saber cuál da problemas','Para gastar menos Internet','Porque WordPress no deja más','Para que la web vaya más rápida'],a:0},
+      {q:'Sale «Ha habido un error crítico» y no puedes entrar. ¿Qué haces?',o:['Cambiar el nombre a la carpeta del plugin','Instalar otra vez WordPress encima de lo que hay','Borrar la base de datos entera','Esperar veinte minutos'],a:0},
+      {q:'¿Para qué sirve `DISALLOW_FILE_EDIT`?',o:['Cierra el editor de código','Impide subir fotos','Bloquea los comentarios','Oculta la carpeta de la web'],a:0},
+      {q:'La web lleva una hora «en mantenimiento». ¿Qué borras?',o:['.maintenance','wp-config.php','wp-content','index.php'],a:0},
+      {q:'¿Qué mira **Salud del sitio**?',o:['Si la web tiene problemas o mejoras','Cuántas visitas ha tenido la web hoy','Si los usuarios han escrito bien','La temperatura del servidor'],a:0},
+      {q:'¿Qué haces con un plugin **inactivo** que no vas a usar?',o:['Borrarlo','Dejarlo por si acaso','Activarlo una vez al mes','Cambiarle el nombre'],a:0}]})}
+  ]);
+})();
+/* ================= S4 · FOROS Y REGLAS DE ACCESO ================= */
+(function(){
+  const {acts,sort,quiz,h,md,msg}=K,{pick}=T,{bolsa,elige,multi,aviso}=W5;
+  const RO={v:'Visitante, sin entrar',s:'Spectator',p:'Participant',m:'Moderator',k:'Keymaster',b:'Blocked'};
+  // Comprobado con bbPress 2.6.25
+  const acc=(vis,cer,ro)=>{if(ro==='b')return 'n';const ve=vis==='pub'||(vis==='pri'&&'pmk'.includes(ro))||(vis==='ocu'&&'mk'.includes(ro));if(!ve)return 'n';if(ro==='k')return 'e';if(cer)return 'l';return 'pm'.includes(ro)?'e':'l'};
+  const NV={pub:'Público',pri:'Privado',ocu:'Oculto'};
+  function quien(){const vis=pick(['pub','pri','pri','ocu']),cer=Math.random()<.35,ro=pick(['v','v','s','p','p','p','m','m','k','b']),a=acc(vis,cer,ro);
+    const por=ro==='b'?'**Blocked**: no ve ningún foro.':a==='n'?(vis==='ocu'?'**Oculto**: solo moderadores y Keymaster.':ro==='v'?'**Privado**: hay que entrar con un usuario.':'**Privado**: el Spectator solo lee los públicos.'):ro==='k'?'El **Keymaster** puede con todo, también con un foro cerrado.':cer?'Está **cerrado**: se lee y nada más, incluso siendo Moderator.':ro==='v'?'**Público**: lo lee todo el mundo, pero para escribir hay que entrar.':ro==='s'?'El **Spectator** solo lee.':vis==='pri'&&ro==='p'?'**Privado** es para cualquier usuario registrado que participe. ¡También un cliente!':'Lo ve y, como está abierto, escribe.';
+    return {f:[['Visibilidad',NV[vis]],['Estado',cer?'Cerrado':'Abierto'],['Quién entra',RO[ro]]],r:a,por}}
+  const pide=bolsa([
+    ['Los turnos y las vacaciones de la plantilla. La web tiene clientes registrados.',['a','ocu'],'Con **privado** lo verían los clientes registrados.'],
+    ['Los jefes comentan las quejas de los clientes, sin que ellos lo vean.',['a','ocu'],'Hay clientes con usuario: tiene que ser **oculto**.'],
+    ['Las ofertas de la semana. Las ve cualquiera y nadie contesta.',['c','pub'],'**Cerrado** para que nadie conteste, **público** para que se vea.'],
+    ['Las normas del foro, a la vista de todo el mundo.',['c','pub'],'Se leen y no se discuten.'],
+    ['Dudas de clientes. Que las encuentre también quien busque en Google.',['a','pub'],'Google no tiene usuario: solo entra en lo **público**.'],
+    ['Un foro de vecinos donde lee cualquiera y escriben los registrados.',['a','pub'],'Los visitantes leen, y para escribir hay que entrar.'],
+    ['Un sitio donde los socios registrados se ayuden entre ellos, sin que lo lea un visitante.',['a','pri'],'**Privado**: solo quien entra con su usuario.'],
+    ['Los alumnos de una academia se resuelven dudas. Fuera de la academia, nadie.',['a','pri'],'Todos tienen usuario: **privado**.'],
+    ['Los manuales, para leerlos solo los clientes registrados. Nadie contesta.',['c','pri'],'**Cerrado** y **privado**.'],
+    ['El calendario de partidos: solo para socios con usuario, y sin comentarios.',['c','pri'],'Lo ven los socios y nadie escribe.']]);
+  const mod=bolsa([
+    ['Una pregunta de facturas está en el foro de averías.','v','No está mal: está en el **sitio equivocado**.'],['Alguien ha abierto en «Avisos» una duda sobre su batería.','v','Se lleva a «Dudas», y ahí la contestan.'],
+    ['Las normas del foro tienen que verse siempre las primeras.','f','**Fijar** (*Stick*).'],['«Cerramos del 1 al 15»: que no se pierda entre los demás temas.','f','Se **fija** arriba hasta que pase.'],
+    ['La duda está resuelta desde hace un año y la gente sigue contestando otras cosas.','c','Se **cierra**: se puede leer, pero no sigue.'],['Dos usuarios llevan treinta mensajes discutiendo. Aún no hay insultos.','c','Se **cierra** antes de que vaya a más.'],
+    ['Un mensaje publica el teléfono y la dirección de otra persona.','p','Fuera de la vista **ya**. Después se avisa a quien lo escribió.'],['El mismo anuncio de gafas, en cinco foros.','p','Es *spam*: **a la papelera** o a la lista de spam.'],['Una respuesta con un insulto. Es la primera vez.','p','Se quita y se le avisa. Bloquear es el último paso.'],
+    ['Un usuario al que ya has avisado dos veces vuelve a insultar.','b','Ya estaba **avisado**: toca bloquear.'],['Una cuenta solo pone anuncios. Le has borrado diez y has avisado.','b','No va a parar: se **bloquea**.']]);
+  // Encuentra el foro mal puesto
+  const FO=[{n:'Avisos',d:'Lo lee todo el mundo. Solo escribe el dueño.',v:'pub',c:true,mal:[['pub',false],['pri',true]]},{n:'Dudas de clientes',d:'Lo lee cualquiera. Escriben los registrados.',v:'pub',c:false,mal:[['pub',true],['pri',false]]},{n:'Club de clientes',d:'Solo lo ven los registrados, y escriben.',v:'pri',c:false,mal:[['pub',false],['ocu',false],['pri',true]]},{n:'Solo plantilla',d:'Solo lo ven moderadores y dueño.',v:'ocu',c:false,mal:[['pri',false],['pub',false]]}];
+  function busca(root){let s,ok=0,tot=0;const sc=h('div',{class:'k-score'}),us=h('div',{class:'w-tabs'}),nav=h('div',{class:'w-nav'}),op=h('div',{class:'x-ops',role:'group','aria-label':'Foro mal puesto'}),m=aviso();
+    root.append(h('p',{class:'lead',html:md('Un compañero ha montado cuatro foros y **uno está mal puesto**. Entra con cada usuario, mira qué puede hacer y compáralo con lo que **debería** pasar.')}),sc,W5.ficha(FO.map(f=>[f.n,f.d])),h('div',{class:'r-et'},'Entrar como…'),us,nav,h('div',{class:'r-et'},'¿Qué foro está mal?'),op,m,h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn',onclick:nuevo},'Otros foros')));
+    function nuevo(){const i=T.r(0,3),x=pick(FO[i].mal);s={i,u:'',vis:{},f:FO.map((f,j)=>j===i?{v:x[0],c:x[1]}:{v:f.v,c:f.c}),fin:false,fa:false};root._s=s;op.innerHTML='';FO.forEach((f,j)=>op.append(h('button',{type:'button','data-k':j,onclick:e=>resp(j,e.target)},f.n)));msg(m,'','Empieza por el visitante.');pinta()}
+    function pinta(){sc.innerHTML=`<span>A la primera: <b>${ok}/${tot}</b></span>`;us.innerHTML='';[['v','Visitante'],['p','cliente1 (Participant)'],['m','modera1 (Moderator)'],['k','Tu usuario (Keymaster)']].forEach(([k,t])=>us.append(h('button',{type:'button','data-u':k,'aria-pressed':String(s.u===k),onclick:()=>{s.u=k;s.vis[k]=true;pinta();msg(m,'',k==='k'?'Con el tuyo, <b>todo funciona siempre</b>. No prueba nada.':'Compáralo con la tabla de arriba.')}},t)));
+      nav.innerHTML='';const c=h('div',{class:'in'});nav.append(h('div',{class:'u'},'localhost/taller/forums/'),h('div',{class:'c'},c));if(!s.u)return c.append(h('p',{},'Elige con quién entras.'));
+      c.append(h('table',{class:'x-cola'},h('tbody',{},...FO.map((f,j)=>{const a=acc(s.f[j].v,s.f[j].c,s.u);return h('tr',{},h('td',{},h('b',{},f.n)),h('td',{},{n:'No sale. Con su dirección: 404',l:'Se puede leer',e:'Se puede leer y escribir'}[a]))}))))}
+    function resp(j,b){if(s.fin)return;if(!Object.keys(s.vis).some(k=>k!=='k'))return msg(m,'warn','Todavía no has probado con nadie que no seas tú. Entra como visitante o como cliente.');
+      if(j===s.i){s.fin=true;tot++;if(!s.fa)ok++;b.classList.add('ok');const f=s.f[j],g=FO[j];pinta();return msg(m,'good','✓ <b>Ese es.</b> '+md(`Está **${NV[f.v].toLowerCase()} y ${f.c?'cerrado':'abierto'}**, y tenía que ser **${NV[g.v].toLowerCase()} y ${g.c?'cerrado':'abierto'}**.`))}
+      s.fa=true;b.classList.add('ko');msg(m,'bad','✗ Ese hace lo que dice la tabla. Prueba con otro usuario.')}
+    nuevo()}
+  acts(document.getElementById('r-foros'),[
+    {label:'¿Qué usas?',render:el=>sort(el,{intro:'¿Qué necesita cada uno?',buckets:[{id:'c',name:'Comentarios',sub:'Se opina de una entrada'},{id:'f',name:'Un foro',sub:'Pregunta cualquiera y queda ordenado'},{id:'m',name:'Un grupo de mensajería',sub:'Rápido y entre pocos'}],items:[
+      {t:'Un periódico quiere opiniones de cada noticia',b:'c'},{t:'Los alumnos se resuelven dudas, y que sirvan para el año que viene',b:'f',why:'Con título y buscador se encuentran después.'},{t:'Cuatro amigos quedan para cenar',b:'m'},{t:'Una marca de drones quiere que sus clientes se ayuden',b:'f'},{t:'Los del taller avisan de que llegan tarde',b:'m',why:'Mañana ya no le importa a nadie.'},{t:'Una bloguera quiere saber si sus recetas han salido bien',b:'c',why:'Se habla de cada receta, en su página.'},{t:'Una asociación de vecinos, con temas de obras, ruidos y fiestas',b:'f',why:'Muchos temas que abre la gente.'},{t:'Un museo pide que cuenten qué les pareció la exposición de este mes',b:'c',why:'El museo empieza con una entrada y la gente contesta.',hint:'¿Quién empieza la conversación?'}]})},
+    {label:'Estado y visibilidad',render:el=>multi(el,{intro:'Te piden un foro. Elige si se puede **escribir** y quién lo **ve**.',otro:'Otro foro',campos:[{n:'Estado',ops:[['a','Abierto'],['c','Cerrado']]},{n:'Visibilidad',ops:[['pub','Público'],['pri','Privado'],['ocu','Oculto']]}],make(){const c=pide();return {q:c[0],r:c[1],por:c[2],pista:'¿Contesta alguien? ¿Y un cliente con usuario, tiene que verlo?'}}})},
+    {label:'¿Qué puede hacer?',render:el=>elige(el,{intro:'Alguien abre un foro de bbPress. ¿Qué puede hacer? Primero, si lo **ve**; después, si **escribe**.',ops:[['e','Leer y escribir'],['l','Solo leer'],['n','Nada: 404']],otro:'Otro caso',make:quien})},
+    {label:'El foro mal puesto',render:busca},
+    {label:'Modera',render:el=>elige(el,{intro:'Eres quien modera. ¿Qué haces? Lo más suave que lo arregle.',ops:[['f','Fijar'],['v','Mover'],['c','Cerrar el tema'],['p','A la papelera'],['b','Bloquear al usuario']],otro:'Otro caso',make(){const c=mod();return {q:c[0],r:c[1],por:c[2]}}})},
+    {label:'Test',render:el=>quiz(el,{questions:[
+      {q:'En un foro, ¿qué es un **tema** (*topic*)?',o:['Una conversación con título','El diseño de la web','Una norma','Un grupo de usuarios registrados'],a:0},
+      {q:'¿Con qué se añade un foro a WordPress?',o:['Con el plugin bbPress','Con el tema Ipsum','Con phpMyAdmin','Con un menú nuevo'],a:0},
+      {q:'¿Quién ve un foro **privado**?',o:['Cualquier participante registrado','Solo el administrador de la web','Solo la plantilla de la empresa','Cualquiera, aunque no entre'],a:0},
+      {q:'¿Dónde pones los turnos de la plantilla?',o:['En un foro oculto','En un foro privado','En uno público y cerrado','En los comentarios'],a:0},
+      {q:'¿Qué permite un foro **cerrado** a un participante?',o:['Leer lo que hay','Abrir temas','Responder','Borrar temas de otros'],a:0},
+      {q:'Abres la dirección de un foro que no puedes ver. ¿Qué sale?',o:['Un 404','Un error crítico','El asistente de instalación','La petición de una clave'],a:0},
+      {q:'¿Qué rol del foro tiene el administrador de WordPress?',o:['Keymaster','Moderator','Participant','Spectator'],a:0},
+      {q:'¿Por qué no se deja escribir a **anónimos**?',o:['Porque se llena de spam','La web va más lenta','No sabrían','Porque bbPress no lo permite nunca'],a:0},
+      {q:'Las normas tienen que salir siempre arriba. ¿Qué haces?',o:['Fijar ese tema','Cerrar el foro','Publicarlas cada semana','Ponerlas en un foro oculto'],a:0},
+      {q:'¿Cómo se prueban las reglas de acceso?',o:['Entrando con cada tipo de usuario','Entrando con el administrador','Mirando los ajustes dos veces','Esperando a que alguien se queje'],a:0}]})}
+  ]);
+})();
+</script></body></html>
