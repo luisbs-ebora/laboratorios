@@ -469,9 +469,9 @@ const W5=(function(){
     ['La letra de toda la web es muy pequeña.','e','**Estilos** cambia toda la web de una vez.'],
     ['El cliente quiere los botones y los títulos con el verde de su logo, en todas partes.','e','Los colores de toda la web están en **Estilos**.'],
     ['Quieren otra pareja de colores para la web entera.','e','Es de toda la web: **Estilos**.'],
-    ['Falta la página «Horario» arriba, donde se elige a qué página ir.','n','La página existe, pero no está en el **menú**.'],
+    ['Falta la página «Horario» arriba, donde se elige a qué página ir.','n','La página existe, pero el **menú** se ordenó a mano y falta añadirla.'],
     ['«Contacto» sale el primero arriba y tiene que ir el último.','n','El orden del menú se cambia en **Navegación**.'],
-    ['Han borrado la página «Ofertas» y arriba sigue el enlace, que da un 404.','n','Se quita del **menú**: borrar la página no lo quita.'],
+    ['Arriba hay un enlace a una dirección que ya no existe: da un 404.','n','Es un enlace escrito a mano: se quita del **menú**.'],
     ['El teléfono tiene que verse abajo en todas las páginas.','p','Lo que va en el **pie** sale en todas.'],
     ['Abajo, en todas las páginas, pone el horario del año pasado.','p','Está abajo y en todas: es el **pie**.'],
     ['En «Quiénes somos» hay una falta de ortografía.','g','Es el texto de una sola **página**.'],
@@ -534,7 +534,7 @@ add_action( 'wp_body_open', function () {
       {q:'¿En qué carpeta están los plugins?',o:['wp-content','wp-admin','wp-includes','uploads'],a:0},
       {q:'En **Apariencia** no sale «Widgets». ¿Por qué?',o:['El tema es de bloques','Falta un plugin','No eres administrador','WordPress está sin actualizar'],a:0},
       {q:'¿Qué hace `echo` en un plugin?',o:['Escribe HTML en la página','Repite el plugin dos veces','Borra el aviso anterior','Guarda una entrada'],a:0},
-      {q:'Creas la página «Horario» y no sale arriba. ¿Por qué?',o:['Falta ponerla en el menú','Falta un plugin de horarios','Las páginas tardan un día en salir','Solo salen arriba las entradas'],a:0},
+      {q:'Ordenaste el menú **a mano**. Publicas «Horario» y no sale arriba. ¿Por qué?',o:['Falta añadirla al menú','Falta un plugin de horarios','Las páginas tardan un día en salir','Solo salen arriba las entradas'],a:0},
       {q:'Un tema de pago aparece «gratis» en una web de descargas. ¿Qué haces?',o:['Buscarlo en la web de su autor','Instalarlo y mirar si va bien','Instalarlo solo en la web de un cliente','Usarlo un mes'],a:0,why:'Suele llevar código escondido.'},
       {q:'Lo que en WordPress es un **widget**, en Joomla es…',o:['un módulo','un menú','una plantilla','un componente'],a:0}]})}
   ]);
