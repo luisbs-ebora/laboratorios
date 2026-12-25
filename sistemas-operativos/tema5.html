@@ -1,0 +1,901 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Laboratorio de Sistemas Operativos · Tema 5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Open+Sans:wght@400;600;700&family=Poppins:wght@600;700&display=swap">
+<style>
+:root{
+  --bg:#F4F6F8; --surface:#FFFFFF; --ink:#0E1B32; --muted:#55697C; --line:#C9D5DF;
+  --accent:#00B8CF; --accent-ink:#17627C; --chip:#DFF5F9; --warn:#C9741F; --warn-bg:#FCE6CC;
+  --bad:#C2412D; --bad-bg:#FBE1DC; --good:#1F8A5B; --good-bg:#DDF2E7;
+  --lamp:#FFC93C; --lamp-glow:rgba(255,201,60,.55); --lamp-off:#DCE3EA;
+  --l-app:#FBE3C4; --l-tcp:#CFEAF7; --l-ip:#D9EBD0; --l-eth:#E6DCF4;
+  --f-head:'Poppins',system-ui,sans-serif; --f-body:'Open Sans',system-ui,sans-serif; --f-mono:'IBM Plex Mono',ui-monospace,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0B1628; --surface:#12223A; --ink:#E6EEF6; --muted:#93A7BC; --line:#2A4362;
+  --accent:#2BD3EA; --accent-ink:#6FE3F2; --chip:#143553; --warn:#F0A961; --warn-bg:#4A3218;
+  --bad:#F37563; --bad-bg:#4A1E1A; --good:#43C88D; --good-bg:#163B2B;
+  --lamp:#FFD25A; --lamp-glow:rgba(255,210,90,.45); --lamp-off:#24384F;
+  --l-app:#5A3E1E; --l-tcp:#18405C; --l-ip:#27482D; --l-eth:#3B3059; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0B1628; --surface:#12223A; --ink:#E6EEF6; --muted:#93A7BC; --line:#2A4362;
+  --accent:#2BD3EA; --accent-ink:#6FE3F2; --chip:#143553; --warn:#F0A961; --warn-bg:#4A3218;
+  --bad:#F37563; --bad-bg:#4A1E1A; --good:#43C88D; --good-bg:#163B2B;
+  --lamp:#FFD25A; --lamp-glow:rgba(255,210,90,.45); --lamp-off:#24384F;
+  --l-app:#5A3E1E; --l-tcp:#18405C; --l-ip:#27482D; --l-eth:#3B3059; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:400 18px/1.5 var(--f-body)}
+.wrap{max-width:1240px;margin:0 auto;padding:20px 20px 48px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;border-top:6px solid var(--accent);padding-top:18px}
+.eyebrow{font:600 13px/1.2 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent-ink)}
+h1{font:700 clamp(28px,4vw,40px)/1.1 var(--f-head);margin:6px 0 0;text-wrap:balance}
+.speed{display:flex;align-items:center;gap:10px;font:600 15px var(--f-body);color:var(--muted)}
+nav.tabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin:20px 0 22px}
+.tab{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:12px 14px;background:var(--surface);border:2px solid var(--line);border-radius:10px;min-width:0}
+.tab b{font:600 17px/1.25 var(--f-head)}
+.tab span{font:600 12px var(--f-mono);color:var(--muted);letter-spacing:.03em}
+.tab[aria-selected="true"]{border-color:var(--accent);background:var(--chip)}
+.tab:focus-visible,.btn:focus-visible,.seg button:focus-visible,.bulb:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px clamp(16px,3vw,30px) 26px}
+.panel h2{font:700 clamp(24px,3vw,30px)/1.2 var(--f-head);margin:0;text-wrap:balance}
+.lead{color:var(--muted);margin:6px 0 18px;max-width:70ch}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.btn{all:unset;cursor:pointer;font:600 17px var(--f-head);padding:12px 20px;border-radius:10px;background:var(--ink);color:var(--surface);text-align:center}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn[disabled]{opacity:.4;cursor:default}
+.seg{display:inline-flex;border:2px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{all:unset;cursor:pointer;padding:10px 18px;font:600 16px var(--f-head)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+input[type=number],select{font:600 20px var(--f-mono);padding:8px 10px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:7.5em}
+select{width:auto}
+label.lbl{font:600 15px var(--f-body);color:var(--muted)}
+.note{background:var(--chip);border-radius:10px;padding:14px 18px;margin-top:18px;max-width:80ch}
+.note b{font-family:var(--f-head)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:860px){.grid2{grid-template-columns:1fr}}
+.svgbox{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.svgbox svg{display:block;width:100%;min-width:560px;height:auto}
+svg text{font-family:var(--f-body);fill:var(--ink)}
+.mono{font-family:var(--f-mono)}
+.log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;max-height:420px;overflow:auto}
+.log li{padding:10px 12px;border-left:4px solid var(--accent);background:var(--bg);border-radius:6px;font-size:16px}
+.log li.bad{border-color:var(--bad);background:var(--bad-bg)}
+.log li.good{border-color:var(--good);background:var(--good-bg)}
+.log li.warn{border-color:var(--warn);background:var(--warn-bg)}
+.side h3{font:600 15px var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--accent-ink);margin:0 0 10px}
+
+/* ===== Kit de actividades (clasificar, ordenar, test) ===== */
+.k-acts{margin:0 0 18px}
+.k-stage{min-height:120px}
+.k-msg{border-radius:12px;padding:12px 16px;background:var(--bg);border:2px solid var(--line);font-size:17px;margin:12px 0;min-height:52px}
+.k-msg.good{background:var(--good-bg);border-color:var(--good)}
+.k-msg.bad{background:var(--bad-bg);border-color:var(--bad)}
+.k-msg.warn{background:var(--warn-bg);border-color:var(--warn)}
+.k-msg b{font-family:var(--f-head)}
+.k-score{font:600 15px var(--f-mono);color:var(--muted);display:flex;gap:18px;flex-wrap:wrap}
+.k-score b{color:var(--ink)}
+.k-pool{display:flex;flex-wrap:wrap;gap:8px;padding:12px;border:2px dashed var(--line);border-radius:12px;min-height:64px;background:var(--bg);margin:10px 0 14px}
+.k-pool:empty::after{content:'¡Todas colocadas!';font:600 16px var(--f-head);color:var(--good);padding:8px}
+.k-chip{all:unset;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;padding:9px 13px;border-radius:10px;border:2px solid var(--line);background:var(--surface);font:600 16px/1.3 var(--f-body);max-width:100%;overflow-wrap:anywhere}
+.k-chip.sel{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent)}
+.k-chip.ok{background:var(--good-bg);border-color:var(--good);cursor:default}
+.k-chip.shake{animation:kshake .35s}
+.k-chip:focus-visible,.k-bucket:focus-visible,.k-opt:focus-visible,.k-oi:focus-visible,.k-tok:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.k-ghost{position:fixed;z-index:50;pointer-events:none;opacity:.92;transform:translate(-50%,-50%) scale(1.05);box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.k-buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px}
+.k-bucket{border:2px solid var(--line);border-radius:12px;padding:10px;background:var(--surface);min-height:120px;display:flex;flex-direction:column;gap:6px;cursor:pointer;min-width:0}
+.k-bucket.over{border-color:var(--accent);background:var(--chip)}
+.k-bucket.armed{border-style:dashed;border-color:var(--accent)}
+.k-bucket h4{margin:0 0 4px;font:700 17px/1.2 var(--f-head)}
+.k-bucket h4 small{display:block;font:600 12px var(--f-mono);color:var(--muted);letter-spacing:.03em;margin-top:2px}
+.k-bucket .k-chip{font-size:14px;padding:6px 9px}
+@keyframes kshake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.k-olist{list-style:none;margin:10px 0;padding:0;display:flex;flex-direction:column;gap:8px;max-width:860px}
+.k-oi{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--surface);cursor:pointer}
+.k-oi .n{font:700 18px var(--f-mono);color:var(--muted);min-width:1.6em;text-align:center}
+.k-oi .t{font:600 17px/1.35 var(--f-body)}
+.k-oi .t small{display:block;font-weight:400;color:var(--muted);font-size:14px}
+.k-oi .mv{display:flex;gap:4px}
+.k-oi .mv button{all:unset;cursor:pointer;width:38px;height:38px;border-radius:8px;border:2px solid var(--line);text-align:center;font:700 18px/34px var(--f-mono);background:var(--bg)}
+.k-oi.sel{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent)}
+.k-oi.ok{border-color:var(--good);background:var(--good-bg)}
+.k-oi.ko{border-color:var(--bad);background:var(--bad-bg)}
+.k-olabel{font:600 13px var(--f-mono);color:var(--accent-ink);text-transform:uppercase;letter-spacing:.06em}
+.k-q{max-width:900px}
+.k-q .qn{font:600 14px var(--f-mono);color:var(--muted)}
+.k-q .qt{font:700 clamp(20px,2.4vw,24px)/1.3 var(--f-head);margin:6px 0 14px;text-wrap:pretty}
+.k-q .qfig{margin:0 0 14px}
+.k-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px}
+.k-opt{all:unset;cursor:pointer;padding:14px 16px;border:2px solid var(--line);border-radius:10px;background:var(--surface);font:600 17px/1.35 var(--f-body)}
+.k-opt:hover{border-color:var(--accent)}
+.k-opt.ok{border-color:var(--good);background:var(--good-bg)}
+.k-opt.ko{border-color:var(--bad);background:var(--bad-bg)}
+.k-opt[disabled]{cursor:default}
+.k-bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:6px 0 12px;max-width:900px}
+.k-bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+.k-end{font:700 24px var(--f-head);margin:8px 0}
+.k-two{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px;align-items:start}
+.k-two.wide{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)}
+@media (max-width:900px){.k-two,.k-two.wide{grid-template-columns:minmax(0,1fr)}}
+.k-two>*{min-width:0}
+.k-tok{all:unset;cursor:pointer;font:700 clamp(18px,2.4vw,26px) var(--f-mono);padding:8px 12px;border-radius:8px;border:2px solid var(--line);background:var(--surface)}
+.k-tok.seen{background:var(--chip);border-color:var(--accent)}
+.k-tok.sel{box-shadow:0 0 0 3px var(--accent)}
+.k-toks{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.k-tbl{border-collapse:collapse;font-size:16px;width:100%}
+.k-tbl th,.k-tbl td{border:1px solid var(--line);padding:7px 9px;text-align:left}
+.k-tbl th{background:var(--bg);font:600 13px var(--f-mono);text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.k-tbl tr.hl td{background:var(--warn-bg)}
+.k-tbl tr.new td{background:var(--good-bg);animation:pop .4s}
+.k-tbl td.fk,.k-tbl td.pk{font-family:var(--f-mono);font-weight:700}
+.k-tbl td.fk button{all:unset;cursor:pointer;color:var(--accent-ink);text-decoration:underline;text-underline-offset:3px}
+.k-tbl td.chg{background:var(--good-bg);font-weight:700}
+.k-tblwrap{overflow-x:auto;border-radius:10px;border:1px solid var(--line);background:var(--surface)}
+.k-cap{font:700 16px var(--f-head);margin:14px 0 6px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.k-cap small{font:600 12px var(--f-mono);color:var(--muted)}
+.k-mission{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.k-mission li{padding:10px 12px;border-radius:8px;background:var(--bg);border-left:4px solid var(--line);font-size:16px}
+.k-mission li.cur{border-color:var(--accent);background:var(--chip)}
+.k-mission li.done{border-color:var(--good);background:var(--good-bg)}
+.k-mission li.done::before{content:'✓ ';font-weight:700;color:var(--good)}
+.k-term{background:#0C1220;color:#D8E1EA;border-radius:12px;padding:14px 16px;font:500 15px/1.5 var(--f-mono);min-height:340px;max-height:460px;overflow:auto;border:2px solid var(--line)}
+.k-term .pr{color:#7FE3A0}
+.k-term .ps{color:#7CC4FF}
+.k-term .er{color:#FF9C8C}
+.k-term .wn{color:#FFD27A}
+.k-term pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}
+.k-term .in{display:flex;gap:8px;align-items:center}
+.k-term input{all:unset;flex:1;min-width:0;color:#fff;caret-color:#7FE3A0}
+.k-chips2{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.k-chips2 button{all:unset;cursor:pointer;font:600 14px var(--f-mono);padding:6px 10px;border-radius:8px;border:2px solid var(--line);background:var(--bg)}
+.k-chips2 button:focus-visible{outline:3px solid var(--accent)}
+.k-dm{border:2px solid var(--line);border-radius:10px;background:var(--surface);font:400 15px var(--f-body);overflow:hidden}
+.k-dm .tb{background:var(--bg);padding:6px 10px;border-bottom:1px solid var(--line);font:600 14px var(--f-body)}
+.k-dm ul{list-style:none;margin:0;padding:4px 0 8px}
+.k-dm li{margin:0}
+.k-dm .cat,.k-dm .dev{all:unset;cursor:pointer;display:flex;gap:8px;align-items:center;padding:5px 10px;width:100%;box-sizing:border-box}
+.k-dm .dev{padding-left:34px}
+.k-dm .cat:hover,.k-dm .dev:hover{background:var(--chip)}
+.k-dm .dev.sel{background:var(--chip);outline:2px solid var(--accent);outline-offset:-2px}
+.k-dm .ic{width:18px;height:18px;flex:none}
+.k-dm .car{width:14px;font:700 13px var(--f-mono);color:var(--muted)}
+.k-props{border:2px solid var(--line);border-radius:10px;background:var(--surface)}
+.k-props .ptabs{display:flex;border-bottom:2px solid var(--line)}
+.k-props .ptabs button{all:unset;cursor:pointer;padding:8px 14px;font:600 15px var(--f-body)}
+.k-props .ptabs button[aria-pressed="true"]{background:var(--chip);box-shadow:inset 0 -3px 0 var(--accent)}
+.k-props .pbody{padding:14px 16px;font-size:16px;min-height:170px}
+.k-props .pbody .mono{background:var(--bg);padding:8px 10px;border-radius:6px;display:block;overflow-wrap:anywhere;margin-top:6px}
+.k-svgfig{border:1px solid var(--line);border-radius:12px;background:var(--bg);overflow:hidden}
+.k-svgfig svg{display:block;width:100%;height:auto}
+.seg.k-acts,.k-stage .seg{display:flex;flex-wrap:wrap;width:fit-content;max-width:100%}
+.k-q .qt b{color:var(--accent-ink)}
+.readouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:20px 0;max-width:900px}
+.ro{background:var(--bg);border-radius:10px;padding:10px 14px;min-width:0}
+.ro small{display:block;font:600 13px var(--f-mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.ro div{font:700 26px var(--f-mono);overflow-wrap:anywhere}
+.ro.big div{font-size:44px;line-height:1.1}
+.sum{font:600 20px var(--f-mono);margin:4px 0 0;color:var(--accent-ink);overflow-wrap:anywhere}
+.target{font:700 20px var(--f-head);padding:8px 14px;border-radius:8px;background:var(--warn-bg)}
+.target.ok{background:var(--good-bg);color:var(--good)}
+svg g[role=button]:focus{outline:none}svg g[role=button]:focus-visible .slot{stroke:var(--accent);stroke-width:5}
+.lbl{font:600 15px var(--f-body);color:var(--muted)}
+select{font:600 17px var(--f-body);padding:8px 10px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+
+select,label.lbl{max-width:100%;min-width:0}
+.hdr-note{font:600 14px var(--f-body);color:var(--muted)}
+
+.x-caso{border-left:5px solid var(--accent);background:var(--chip);border-radius:0 10px 10px 0;padding:12px 16px;margin:8px 0 14px;font-size:18px;max-width:820px}
+.x-ficha{border-collapse:collapse;width:100%;max-width:720px;margin:6px 0 14px}.x-ficha th,.x-ficha td{border:1px solid var(--line);padding:8px 12px;text-align:left;overflow-wrap:anywhere}.x-ficha th{background:var(--chip);width:38%}
+.x-ops{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+.x-ops button{all:unset;cursor:pointer;font:600 16px var(--f-body);padding:9px 14px;border:2px solid var(--line);border-radius:10px;background:var(--surface)}
+.x-ops button:focus-visible,.x-win button:focus-visible,.x-re button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.x-ops button[aria-pressed="true"]{border-color:var(--accent);background:var(--chip)}.x-ops button.ok{border-color:var(--good);background:var(--good-bg)}.x-ops button.ko{border-color:var(--bad);background:var(--bad-bg)}
+.x-win{border:2px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden;margin:8px 0 14px;max-width:900px}
+.x-win .cab{background:var(--chip);padding:8px 14px;font:600 15px var(--f-body);border-bottom:1px solid var(--line)}
+.x-win .cu{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr)}@media(max-width:640px){.x-win .cu{grid-template-columns:minmax(0,1fr)}}
+.x-win .nav{border-right:1px solid var(--line);padding:8px}.x-win .pa{padding:12px 14px;min-height:240px;min-width:0}@media(max-width:640px){.x-win .nav{border-right:0;border-bottom:1px solid var(--line)}}
+.x-win .nav button,.x-win .pa button.op{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;padding:8px 10px;border-radius:7px;font:500 16px var(--f-body)}
+.x-win .nav button:hover,.x-win .pa button.op:hover{background:var(--chip)}.x-win .nav button[aria-current="true"]{background:var(--chip);font-weight:700}
+.x-win .pa button.op{border:1px solid var(--line);margin-bottom:7px}.x-win .pa button.op.ok{border-color:var(--good);background:var(--good-bg)}.x-win .pa button.op.ko{border-color:var(--bad);background:var(--bad-bg)}
+.x-win h4{margin:2px 0 10px;font:600 19px var(--f-head)}.x-win .pa p{margin:4px 0 10px}
+.x-dos{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}@media(max-width:820px){.x-dos{grid-template-columns:minmax(0,1fr)}}
+.x-con{background:#0C0C0C;color:#E6E6E6;border-radius:10px;padding:12px 14px;font:500 15px/1.45 var(--f-mono);height:340px;overflow:auto;cursor:text}.x-con.ub{background:#300A24}.x-con.ub .lin span{color:#8AE234}
+.x-con pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}.x-con .lin{display:flex;flex-wrap:wrap;gap:0 8px}.x-con .lin span{white-space:pre}.x-con input{all:unset;flex:1;min-width:150px;color:#fff;caret-color:#fff;font:inherit}.x-con:focus-within{box-shadow:0 0 0 3px var(--accent)}
+.x-lista{list-style:none;margin:0 0 12px;padding:0}.x-lista li{padding:8px 10px;border:2px solid var(--line);border-radius:10px;margin-bottom:7px;font-size:15.5px;overflow-wrap:anywhere}.x-lista li.ok{border-color:var(--good);background:var(--good-bg)}.x-lista li.now{border-color:var(--accent)}
+.x-chu{font-size:15px;margin:10px 0 0}.x-chu code{display:block;margin:5px 0;overflow-wrap:anywhere;font:600 14px var(--f-mono)}
+.x-esc{border-radius:10px;border:2px solid var(--line);padding:26px 12px 12px 58px;background:#EDE7EC;color:#1c1c1c;position:relative;min-height:150px}.x-esc.os{background:#2B1226;color:#f2f2f2}.x-esc .b{position:absolute;left:0;right:0;top:0;height:18px;background:#111;border-radius:8px 8px 0 0}.x-esc .d{position:absolute;left:0;top:18px;bottom:0;width:44px;background:rgba(0,0,0,.45);border-radius:0 0 0 8px}.x-esc .v{background:#fff;border-radius:8px;padding:12px 14px;line-height:1.4}.x-esc.os .v{background:#383838}
+.x-dev{list-style:none;margin:0;padding:0}.x-dev .g{font:600 14px var(--f-body);color:var(--muted);padding:6px 6px 2px}
+.x-cola{width:100%;border-collapse:collapse}.x-cola td,.x-cola th{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;font-size:15.5px;overflow-wrap:anywhere}
+.x-fila{border:2px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:9px;max-width:820px}.x-fila .x-ops{margin:6px 0 2px}.x-fila.ok{border-color:var(--good);background:var(--good-bg)}.x-fila.ko{border-color:var(--bad);background:var(--bad-bg)}.x-fila .t{font-weight:600}
+.x-re{background:#0F4C8A;color:#fff;border-radius:10px;padding:24px 26px;margin:8px 0 14px;max-width:900px;min-height:330px}.x-re h4{font:400 28px var(--f-body);margin:0 0 16px}.x-re .m{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px}
+.x-re button{all:unset;box-sizing:border-box;cursor:pointer;background:#1F66AE;border:2px solid #6FA6DC;padding:12px 14px;font:600 17px var(--f-body)}.x-re button:hover{background:#2B79C9}.x-re button small{display:block;font:400 14px var(--f-body);margin-top:3px}.x-re button.at{border:0;background:none;padding:4px 0 12px;font-size:16px;text-decoration:underline}
+.x-form{max-width:820px}.x-form label{display:flex;gap:10px;align-items:center;padding:9px 12px;border:1px solid var(--line);border-radius:9px;margin-bottom:8px;flex-wrap:wrap;background:var(--surface)}.x-form input[type=checkbox]{width:20px;height:20px}
+.x-form select,.x-form input[type=text],.x-form input[type=number]{font:600 16px var(--f-mono);padding:6px 9px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);max-width:100%;box-sizing:border-box}.x-form input[type=number]{width:90px}.x-form input[type=text]{width:190px}
+.x-chk{list-style:none;padding:0;margin:10px 0 0;max-width:820px}.x-chk li{padding:4px 0}
+.k-score{margin-bottom:10px}
+</style></head><body>
+<div class="wrap">
+<header>
+  <div>
+    <div class="eyebrow">Tema 5 · Sistemas operativos monopuesto · SMR</div>
+    <h1>Laboratorio de Sistemas Operativos · Tema 5</h1>
+  </div>
+</header>
+<nav class="tabs" role="tablist" aria-label="Sesiones">
+  <button class="tab" role="tab" data-t="interfaz"><b>Interfaces y preferencias</b><span>Sesión 1 · Sesiones, Configuración y accesibilidad</span></button>
+  <button class="tab" role="tab" data-t="dispositivos"><b>Dispositivos y red</b><span>Sesión 2 · Controladores, impresoras e Internet</span></button>
+  <button class="tab" role="tab" data-t="copias"><b>Actualizar y copiar</b><span>Sesión 3 · Windows Update, Ubuntu y copias</span></button>
+  <button class="tab" role="tab" data-t="recuperar"><b>Recuperar el sistema</b><span>Sesión 4 · Restaurar, WinRE y modo seguro</span></button>
+</nav>
+<section class="panel" id="p-interfaz" role="tabpanel" hidden>
+  <h2>Interfaces y preferencias</h2>
+  <div id="r-interfaz"></div>
+</section>
+<section class="panel" id="p-dispositivos" role="tabpanel" hidden>
+  <h2>Dispositivos y red</h2>
+  <div id="r-dispositivos"></div>
+</section>
+<section class="panel" id="p-copias" role="tabpanel" hidden>
+  <h2>Actualizar y copiar</h2>
+  <div id="r-copias"></div>
+</section>
+<section class="panel" id="p-recuperar" role="tabpanel" hidden>
+  <h2>Recuperar el sistema</h2>
+  <div id="r-recuperar"></div>
+</section>
+</div>
+<script>
+
+/* ===== Kit de actividades ===== */
+const K=(function(){
+  const h=(tag,attrs={},...kids)=>{const e=document.createElement(tag);for(const k in attrs){if(k==='class')e.className=attrs[k];else if(k==='html')e.innerHTML=attrs[k];else if(k.startsWith('on'))e.addEventListener(k.slice(2),attrs[k]);else e.setAttribute(k,attrs[k])}kids.flat().forEach(c=>{if(c==null)return;e.append(c.nodeType?c:document.createTextNode(c))});return e};
+  const md=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`(.+?)`/g,'<span class="mono">$1</span>');
+  const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  function msg(el,cls,html){el.className='k-msg'+(cls?' '+cls:'');el.innerHTML=html}
+
+  // Selector de actividades dentro de una pestaña
+  function acts(root,list){
+    const seg=h('div',{class:'seg k-acts',role:'group','aria-label':'Actividad'});
+    const stage=h('div',{class:'k-stage'});
+    root.append(seg,stage);
+    const views=list.map(()=>null);
+    const btns=list.map((a,i)=>{const b=h('button',{'aria-pressed':i===0?'true':'false',onclick:()=>go(i)},a.label);seg.append(b);return b});
+    function go(i){btns.forEach((b,j)=>b.setAttribute('aria-pressed',j===i));views.forEach(v=>v&&(v.hidden=true));
+      if(!views[i]){views[i]=h('div');stage.append(views[i]);list[i].render(views[i])}views[i].hidden=false}
+    go(0);
+  }
+
+  // Clasificar: tocar ficha + tocar caja, o arrastrar
+  function sort(root,cfg){
+    root.append(h('p',{class:'lead',html:md(cfg.intro)}));
+    const score=h('div',{class:'k-score'});
+    const pool=h('div',{class:'k-pool','aria-label':'Fichas sin colocar'});
+    const m=h('div',{class:'k-msg',role:'status','aria-live':'polite'});
+    const grid=h('div',{class:'k-buckets'});
+    const bk={};
+    cfg.buckets.forEach(b=>{const el=h('div',{class:'k-bucket',tabindex:0,role:'button','aria-label':'Caja '+b.name,'data-b':b.id},h('h4',{html:md(b.name)+(b.sub?'<small>'+md(b.sub)+'</small>':'')}));
+      el.addEventListener('click',()=>{if(sel)drop(sel,b.id)});
+      el.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&sel){e.preventDefault();drop(sel,b.id)}});
+      bk[b.id]=el;grid.append(el)});
+    const row=h('div',{class:'row',style:'margin-top:14px'},
+      h('button',{class:'btn alt',onclick:reset},'Empezar de nuevo'),
+      h('button',{class:'btn alt',onclick:solve},'Ver solución'));
+    root.append(score,pool,m,grid,row);
+    let sel=null,ok=0,ko=0,chips=[];
+    const bname=id=>cfg.buckets.find(b=>b.id===id).name.replace(/\*\*/g,'');
+    function upd(){score.innerHTML=`<span>Colocadas: <b>${ok}/${cfg.items.length}</b></span><span>Fallos: <b>${ko}</b></span>`;
+      Object.values(bk).forEach(b=>b.classList.toggle('armed',!!sel))}
+    function pick(c){if(c.classList.contains('ok'))return;if(sel===c){c.classList.remove('sel');sel=null}else{sel&&sel.classList.remove('sel');sel=c;c.classList.add('sel');
+      msg(m,'','<b>'+md(c._it.t)+'</b>. Ahora toca la caja donde va (o arrástrala).')}upd()}
+    function drop(c,b){const it=c._it;c.classList.remove('sel');sel=null;
+      if(it.b===b||(Array.isArray(it.b)&&it.b.includes(b))){c.classList.add('ok');c.setAttribute('tabindex','-1');bk[b].append(c);ok++;
+        msg(m,'good','✓ <b>'+md(it.t)+'</b> → '+md(bname(b))+(it.why?'. '+md(it.why):''));
+        if(ok===cfg.items.length)msg(m,'good','<b>¡Completado!</b> '+ok+' fichas con '+ko+' fallo'+(ko===1?'':'s')+'. '+(it.why?md(it.why):''))}
+      else{ko++;c.classList.add('shake');setTimeout(()=>c.classList.remove('shake'),400);
+        msg(m,'bad','✗ <b>'+md(it.t)+'</b> no va en «'+md(bname(b))+'». '+(it.hint?md(it.hint):'Piénsalo otra vez.'))}
+      upd()}
+    function build(){pool.innerHTML='';Object.values(bk).forEach(b=>[...b.querySelectorAll('.k-chip')].forEach(c=>c.remove()));
+      chips=shuffle(cfg.items).map(it=>{const c=h('button',{class:'k-chip',type:'button',html:md(it.t)});c._it=it;
+        c.addEventListener('pointerdown',e=>startDrag(e,c));
+        c.addEventListener('click',e=>{if(c._dragged){c._dragged=false;return}pick(c)});
+        pool.append(c);return c});
+      ok=0;ko=0;sel=null;msg(m,'',cfg.start||'Toca una ficha y después la caja donde va. También puedes arrastrarla.');upd()}
+    function reset(){build()}
+    function solve(){chips.forEach(c=>{if(!c.classList.contains('ok')){const b=Array.isArray(c._it.b)?c._it.b[0]:c._it.b;c.classList.add('ok');c.classList.remove('sel');bk[b].append(c)}});sel=null;msg(m,'warn','Solución a la vista. Pulsa «Empezar de nuevo» para intentarlo sin ayuda.');upd()}
+    let dr=null;
+    function startDrag(e,c){if(c.classList.contains('ok')||e.button>0)return;dr={c,x:e.clientX,y:e.clientY,g:null,id:e.pointerId}}
+    window.addEventListener('pointermove',e=>{if(!dr||e.pointerId!==dr.id)return;
+      if(!dr.g){if(Math.hypot(e.clientX-dr.x,e.clientY-dr.y)<8)return;dr.g=dr.c.cloneNode(true);dr.g.classList.add('k-ghost');document.body.append(dr.g);dr.c.style.opacity=.35}
+      e.preventDefault();dr.g.style.left=e.clientX+'px';dr.g.style.top=e.clientY+'px';
+      Object.values(bk).forEach(b=>b.classList.remove('over'));const t=document.elementFromPoint(e.clientX,e.clientY);const b=t&&t.closest&&t.closest('.k-bucket');if(b&&grid.contains(b))b.classList.add('over')},{passive:false});
+    window.addEventListener('pointerup',e=>{if(!dr||e.pointerId!==dr.id)return;const d=dr;dr=null;if(!d.g)return;
+      d.g.remove();d.c.style.opacity='';d.c._dragged=true;setTimeout(()=>d.c._dragged=false,0);Object.values(bk).forEach(b=>b.classList.remove('over'));
+      const t=document.elementFromPoint(e.clientX,e.clientY);const b=t&&t.closest&&t.closest('.k-bucket');if(b&&grid.contains(b))drop(d.c,b.dataset.b)});
+    window.addEventListener('pointercancel',()=>{if(dr&&dr.g){dr.g.remove();dr.c.style.opacity=''}dr=null});
+    build();
+  }
+
+  // Ordenar
+  function order(root,cfg){
+    root.append(h('p',{class:'lead',html:md(cfg.intro)}));
+    if(cfg.top)root.append(h('div',{class:'k-olabel'},'▲ '+cfg.top));
+    const ol=h('ol',{class:'k-olist'});root.append(ol);
+    if(cfg.bottom)root.append(h('div',{class:'k-olabel'},'▼ '+cfg.bottom));
+    const m=h('div',{class:'k-msg',role:'status','aria-live':'polite'});
+    root.append(m,h('div',{class:'row'},h('button',{class:'btn',onclick:check},'Comprobar'),h('button',{class:'btn alt',onclick:()=>{cur=shuffleNotSorted();sel=-1;draw();msg(m,'','Ordena de nuevo.')}},'Mezclar'),h('button',{class:'btn alt',onclick:()=>{cur=cfg.items.map((_,i)=>i);sel=-1;draw(true);msg(m,'warn','Este es el orden correcto. Fíjate en las explicaciones en gris.')}},'Ver solución')));
+    let sel=-1,cur=shuffleNotSorted(),tries=0;
+    function shuffleNotSorted(){let a;do{a=shuffle(cfg.items.map((_,i)=>i))}while(a.every((v,i)=>v===i)&&a.length>1);return a}
+    function swap(i,j){if(j<0||j>=cur.length)return;[cur[i],cur[j]]=[cur[j],cur[i]];draw()}
+    function draw(showD){ol.innerHTML='';cur.forEach((v,i)=>{const it=cfg.items[v];
+      const li=h('li',{class:'k-oi'+(sel===i?' sel':''),tabindex:0},h('span',{class:'n'},String(i+1)),h('span',{class:'t',html:md(it.t)+(showD&&it.d?'<small>'+md(it.d)+'</small>':'')}),
+        h('span',{class:'mv'},h('button',{'aria-label':'Subir',onclick:e=>{e.stopPropagation();sel=-1;swap(i,i-1)}},'↑'),h('button',{'aria-label':'Bajar',onclick:e=>{e.stopPropagation();sel=-1;swap(i,i+1)}},'↓')));
+      li.addEventListener('click',()=>{if(sel<0){sel=i;draw()}else if(sel===i){sel=-1;draw()}else{const s=sel;sel=-1;swap(s,i)}});
+      ol.append(li)})}
+    function check(){tries++;let n=0;[...ol.children].forEach((li,i)=>{const good=cur[i]===i;if(good)n++;li.classList.add(good?'ok':'ko')});
+      if(n===cur.length){draw(true);[...ol.children].forEach(li=>li.classList.add('ok'));msg(m,'good','<b>¡Perfecto!</b> Todo en orden'+(tries>1?' (en '+tries+' intentos)':'')+'. '+(cfg.done?md(cfg.done):''))}
+      else msg(m,'bad',`<b>${n} de ${cur.length}</b> en su sitio (en verde). Mueve los rojos: toca uno y luego otro para intercambiarlos, o usa las flechas.`)}
+    draw();msg(m,'',cfg.start||'Toca un elemento y después otro para intercambiarlos, o usa las flechas ↑ ↓. Cuando acabes, pulsa «Comprobar».');
+  }
+
+  // Test de una pregunta cada vez
+  function quiz(root,cfg){
+    if(cfg.intro)root.append(h('p',{class:'lead',html:md(cfg.intro)}));
+    const box=h('div',{class:'k-q'});root.append(box);
+    let qs,i,ok,answered;
+    function start(){qs=(cfg.noShuffle?cfg.questions:shuffle(cfg.questions)).map(q=>{const o=q.o.map((t,j)=>({t,c:j===q.a}));return Object.assign({},q,{opts:cfg.fixed||q.fixed?o:shuffle(o)})});i=0;ok=0;draw()}
+    function draw(){box.innerHTML='';
+      if(i>=qs.length){box.append(h('div',{class:'k-end'},`Resultado: ${ok} de ${qs.length}`),h('p',{},ok===qs.length?'¡Todas bien!':ok>=qs.length*.7?'Muy bien. Repasa las que fallaste.':'Vuelve a intentarlo: lee bien la explicación de cada pregunta.'),h('button',{class:'btn',onclick:start},'Otra vez (en otro orden)'));return}
+      const q=qs[i];answered=false;
+      const bar=h('div',{class:'k-bar'},h('i',{style:`width:${i/qs.length*100}%`}));
+      const opts=h('div',{class:'k-opts'});const m=h('div',{class:'k-msg',role:'status','aria-live':'polite'},'Elige una respuesta.');
+      const next=h('button',{class:'btn',onclick:()=>{i++;draw()},hidden:''},i===qs.length-1?'Ver resultado':'Siguiente pregunta');
+      q.opts.forEach(o=>{const b=h('button',{class:'k-opt',html:md(o.t)});b.onclick=()=>{if(answered)return;answered=true;
+        if(o.c){ok++;b.classList.add('ok');msg(m,'good','✓ <b>Correcto.</b> '+md(q.why||''))}
+        else{b.classList.add('ko');[...opts.children].forEach((x,k)=>{if(q.opts[k].c)x.classList.add('ok')});msg(m,'bad','✗ <b>No.</b> '+md(q.why||''))}
+        [...opts.children].forEach(x=>x.setAttribute('disabled',''));next.hidden=false;next.focus()};opts.append(b)});
+      box.append(h('div',{class:'qn'},`Pregunta ${i+1} de ${qs.length} · aciertos: ${ok}`),bar,h('div',{class:'qt',html:md(q.q)}));
+      if(q.fig){const f=h('div',{class:'qfig'});q.fig(f);box.append(f)}
+      box.append(opts,m,next)}
+    start();
+  }
+  return {h,md,shuffle,msg,acts,sort,order,quiz};
+})();
+
+</script>
+<script>
+(function(){const tabs=[...document.querySelectorAll('.tab')];
+function show(id){if(!document.getElementById('p-'+id))id=tabs[0].dataset.t;tabs.forEach(t=>t.setAttribute('aria-selected',t.dataset.t===id));document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!=='p-'+id);try{history.replaceState(null,'','#'+id)}catch(e){}}
+tabs.forEach(t=>t.addEventListener('click',()=>show(t.dataset.t)));show((location.hash||'').slice(1));})();
+</script>
+<script>
+/* ================= Ejercicio de cálculo con casos al azar (T.calc) ================= */
+const T=(function(){
+  const {h,msg}=K;
+  const inp=(label,w,txt)=>h('input',{type:'text',inputmode:txt?'text':'decimal','aria-label':label,autocomplete:'off',style:`font:600 20px var(--f-mono);padding:8px 10px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:${w||'6em'}`});
+  const field=(label,el)=>h('label',{class:'lbl',style:'display:flex;flex-direction:column;gap:4px'},label,el);
+  const num=v=>parseFloat(String(v).replace(',','.'));
+  const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+  const pick=a=>a[Math.floor(Math.random()*a.length)];
+  // ejercicio aleatorio: cfg.intro, cfg.fields [{label,w}], cfg.make() -> {html, ans:[...], sol:'texto', eq:[fn]}
+  function calc(root,cfg){
+    root.append(h('p',{class:'lead',html:cfg.intro}));
+    const q=h('div',{class:'k-q'});root.append(q);
+    const ins=cfg.fields.map(f=>inp(f.label,f.w,f.text));
+    root.append(h('div',{class:'row',style:'gap:14px;align-items:end'},...ins.map((x,k)=>field(cfg.fields[k].label,x))));
+    const m=h('div',{class:'k-msg',role:'status','aria-live':'polite'}),sc=h('div',{class:'k-score'});
+    root.append(h('div',{class:'row',style:'margin-top:12px'},h('button',{class:'btn',onclick:chk},'Comprobar'),h('button',{class:'btn alt',onclick:sol},'Ver solución'),h('button',{class:'btn alt',onclick:nuevo},'Otro caso')),sc,m);
+    let C,ok=0,tot=0,done=false;
+    function nuevo(){C=cfg.make();done=false;q.innerHTML=C.html;ins.forEach(i=>{i.value='';i.style.borderColor=''});msg(m,'',cfg.start||'Calcula y pulsa «Comprobar».')}
+    function good(k,v){const f=cfg.fields[k];return f.text?String(v).trim().toUpperCase().replace(/\s+/g,'')===String(C.ans[k]).toUpperCase():num(v)===C.ans[k]}
+    function chk(){if(ins.some(i=>!i.value.trim())){msg(m,'warn','Rellena todas las casillas.');return}
+      let all=true;ins.forEach((i,k)=>{const g=good(k,i.value);i.style.borderColor=g?'var(--good)':'var(--bad)';if(!g)all=false});
+      if(!done){tot++;if(all)ok++;done=all}sc.innerHTML=`<span>Aciertos: <b>${ok}/${tot}</b></span>`;
+      msg(m,all?'good':'bad',all?'✓ <b>Correcto.</b> '+C.sol:'✗ Hay casillas mal (en rojo). Revisa el cálculo o pulsa «Ver solución».')}
+    function sol(){ins.forEach((i,k)=>{i.value=String(C.ans[k]);i.style.borderColor='var(--good)'});msg(m,'warn','Solución: '+C.sol);done=true}
+    nuevo();
+  }
+  return {calc,r,pick,num};
+})();
+
+/* ================= Utilidades de este tema ================= */
+const U5=(function(){
+  const {h,md,msg}=K;
+  const bolsa=l=>{let b=[];return ()=>{if(!b.length)b=K.shuffle(l);return b.pop()}};
+  const ficha=f=>h('table',{class:'x-ficha'},h('tbody',{},...f.map(([a,b])=>h('tr',{},h('th',{scope:'row'},a),h('td',{},b)))));
+  const aviso=()=>h('div',{class:'k-msg',role:'status','aria-live':'polite'});
+  // Elegir una respuesta en casos al azar: make() -> {f?, q?, ops?, r, por}
+  function elige(root,cfg){
+    const sc=h('div',{class:'k-score'}),box=h('div'),ops=h('div',{class:'x-ops',role:'group','aria-label':'Respuesta'}),m=aviso();
+    root.append(h('p',{class:'lead',html:md(cfg.intro)}),sc,box,ops,m,h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn',onclick:nuevo},cfg.otro||'Otro caso')));
+    let c,fin,ok=0,tot=0;
+    function nuevo(){fin=false;c=cfg.make();box.innerHTML='';if(c.q)box.append(h('div',{class:'x-caso',html:md(c.q)}));if(c.f)box.append(ficha(c.f));ops.innerHTML='';
+      (c.ops||cfg.ops).forEach(([k,t])=>ops.append(h('button',{type:'button','data-k':k,onclick:()=>resp(k)},t)));root.dataset.r=c.r;msg(m,'',cfg.start||'Lee el caso y elige.');marca()}
+    function resp(k){if(fin)return;fin=true;tot++;if(k===c.r)ok++;[...ops.children].forEach(b=>{if(b.dataset.k===c.r)b.classList.add('ok');else if(b.dataset.k===k)b.classList.add('ko')});msg(m,k===c.r?'good':'bad',(k===c.r?'✓ <b>Bien.</b> ':'✗ <b>No.</b> ')+md(c.por));marca()}
+    function marca(){sc.innerHTML=`<span>Aciertos: <b>${ok}/${tot}</b></span>`}
+    nuevo();
+  }
+  // Terminal: exec(linea) -> texto; prompt() -> texto
+  function term(cls,prompt,exec,et){
+    const con=h('div',{class:'x-con '+cls}),pr=h('span',{},''),inp=h('input',{type:'text','aria-label':et||'Escribe la orden',autocomplete:'off',autocapitalize:'off',spellcheck:'false'}),lin=h('div',{class:'lin'},pr,inp);let his=[],hi=0;
+    const out=t=>{lin.before(h('pre',{},t));con.scrollTop=con.scrollHeight};
+    con.append(lin);con.addEventListener('click',()=>{if(!String(getSelection()))inp.focus()});
+    inp.addEventListener('keydown',e=>{if(e.key==='Enter'){const v=inp.value;inp.value='';out(prompt()+v);if(v.trim()){his.push(v);hi=his.length;const o=exec(v.trim().replace(/\s+/g,' '));if(o)out(o)}pr.textContent=prompt();con.scrollTop=con.scrollHeight}
+      else if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();hi=Math.max(0,Math.min(his.length,hi+(e.key==='ArrowUp'?-1:1)));inp.value=his[hi]||''}});
+    return {con,out,limpia(){con.innerHTML='';con.append(lin);inp.value='';his=[];hi=0;pr.textContent=prompt()},inp};
+  }
+  // Varias preguntas de dos opciones a la vez: filas [[texto, true/false, por]]
+  function filas(caja,fi,a,b){const est=fi.map(()=>null);caja.innerHTML='';
+    const li=fi.map((f,i)=>{const mk=(t,v)=>h('button',{type:'button','aria-pressed':'false',onclick:e=>{est[i]=v;[...e.target.parentNode.children].forEach(x=>x.setAttribute('aria-pressed',x===e.target));d.className='x-fila';p.textContent=''}},t),p=h('div',{class:'por'}),d=h('div',{class:'x-fila'},h('div',{class:'t',html:md(f[0])}),h('div',{class:'x-ops'},mk(a,true),mk(b,false)),p);caja.append(d);return [d,p]});
+    return ()=>{if(est.includes(null))return null;let n=0;fi.forEach((f,i)=>{const g=est[i]===f[1];if(g)n++;li[i][0].className='x-fila '+(g?'ok':'ko');li[i][1].innerHTML=(g?'✓ ':'✗ ')+md(f[2])});return n===fi.length}}
+  return {bolsa,ficha,aviso,elige,term,filas};
+})();
+/* ================= S1 · INTERFACES Y PREFERENCIAS ================= */
+(function(){
+  const {acts,sort,quiz,h,md,msg}=K,{bolsa,aviso,elige,term}=U5;
+
+  // ---------- Configuración de Windows (simulada) ----------
+  const CONF={
+    'Sistema':{'Pantalla':['Luz nocturna','Escala','Resolución de pantalla','Orientación de la pantalla'],'Sonido':['Salida: dónde se oye','Entrada: micrófono','Volumen'],'Energía':['Cuándo se apaga la pantalla','Cuándo se suspende el equipo'],'Recuperación':['Restablecer este equipo','Inicio avanzado']},
+    'Bluetooth y dispositivos':{'Impresoras y escáneres':['Agregar dispositivo'],'Mouse':['Botón principal','Velocidad del puntero']},
+    'Red e Internet':{'Ethernet':['Asignación de IP','Tipo de perfil de red'],'Wi-Fi':['Redes conocidas']},
+    'Personalización':{'Fondo':['Imagen de fondo'],'Colores':['Modo claro u oscuro','Color de énfasis'],'Pantalla de bloqueo':['Imagen de bloqueo']},
+    'Aplicaciones':{'Aplicaciones instaladas':['Desinstalar un programa'],'Aplicaciones predeterminadas':['Con qué programa se abre cada archivo'],'Inicio':['Programas que arrancan con Windows']},
+    'Hora e idioma':{'Fecha y hora':['Zona horaria'],'Idioma y región':['Idioma del teclado','Región']},
+    'Accesibilidad':{'Tamaño del texto':['Tamaño del texto'],'Puntero del mouse y entrada táctil':['Tamaño del puntero'],'Filtros de color':['Filtros de color'],'Subtítulos':['Subtítulos de lo que suena'],'Teclado':['Teclas especiales']},
+    'Windows Update':{'Windows Update':['Buscar actualizaciones','Pausar actualizaciones']}};
+  const PED=[
+    ['Me molesta tanto blanco en la pantalla. ¿Se puede poner en negro?','Personalización','Colores','Modo claro u oscuro'],
+    ['Quiero de fondo una foto de mi perro.','Personalización','Fondo','Imagen de fondo'],
+    ['Todo sale pequeñísimo: las letras, los botones, los iconos… todo.','Sistema','Pantalla','Escala'],
+    ['Por la noche la luz de la pantalla me hace daño en los ojos.','Sistema','Pantalla','Luz nocturna'],
+    ['Se ve todo borroso y estirado desde que mi hijo tocó algo.','Sistema','Pantalla','Resolución de pantalla'],
+    ['La pantalla está girada. ¡Tengo que torcer la cabeza!','Sistema','Pantalla','Orientación de la pantalla'],
+    ['El sonido sale por el monitor y lo quiero por los auriculares.','Sistema','Sonido','Salida: dónde se oye'],
+    ['Me voy a por un café y, cuando vuelvo, la pantalla está negra.','Sistema','Energía','Cuándo se apaga la pantalla'],
+    ['Los PDF se abren con el navegador y los quiero en otro programa.','Aplicaciones','Aplicaciones predeterminadas','Con qué programa se abre cada archivo'],
+    ['Al encender se abren solos seis programas y tarda muchísimo.','Aplicaciones','Inicio','Programas que arrancan con Windows'],
+    ['Pulso la ñ y me sale un punto y coma.','Hora e idioma','Idioma y región','Idioma del teclado'],
+    ['El reloj va una hora mal desde que volví de Canarias.','Hora e idioma','Fecha y hora','Zona horaria'],
+    ['Nunca encuentro la flechita del ratón de lo pequeña que es.','Accesibilidad','Puntero del mouse y entrada táctil','Tamaño del puntero'],
+    ['Me he roto un brazo y no llego a pulsar dos teclas a la vez.','Accesibilidad','Teclado','Teclas especiales'],
+    ['Confundo el rojo y el verde en las gráficas.','Accesibilidad','Filtros de color','Filtros de color'],
+    ['No oigo bien y este vídeo no lleva subtítulos.','Accesibilidad','Subtítulos','Subtítulos de lo que suena']];
+  function conf(root){
+    const sig=bolsa(PED),caso=h('div',{class:'x-caso'}),cab=h('div',{class:'cab'}),nav=h('div',{class:'nav'}),pa=h('div',{class:'pa'}),m=aviso(),sc=h('div',{class:'k-score'});let c,cat,pag,fin,fallo,ok=0,tot=0;
+    root.append(h('p',{class:'lead'},'Te llama un usuario. Entra en Configuración y pulsa la opción que lo arregla.'),sc,caso,h('div',{class:'x-win'},cab,h('div',{class:'cu'},nav,pa)),m,h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn',onclick:nuevo},'Otra llamada')));
+    function nuevo(){c=sig();cat=pag=null;fin=fallo=false;caso.textContent='«'+c[0]+'»';root._sol=c.slice(1);msg(m,'','Elige un apartado a la izquierda.');pinta()}
+    function pinta(){sc.innerHTML=`<span>A la primera: <b>${ok}/${tot}</b></span>`;cab.textContent='Configuración'+(cat?' › '+cat:'')+(pag&&pag!==cat?' › '+pag:'');nav.innerHTML='';pa.innerHTML='';
+      Object.keys(CONF).forEach(k=>nav.append(h('button',{'aria-current':String(k===cat),onclick:()=>{cat=k;pag=null;pinta()}},k)));
+      if(!cat){pa.append(h('p',{},'¿Por dónde empiezas? Piensa si es de la pantalla, del sonido, de un programa…'));return}
+      if(!pag){pa.append(h('h4',{},cat));Object.keys(CONF[cat]).forEach(k=>pa.append(h('button',{class:'op',onclick:()=>{pag=k;pinta()}},k+'  ›')));return}
+      pa.append(h('button',{class:'op',onclick:()=>{pag=null;pinta()}},'‹ Volver a '+cat),h('h4',{},pag));CONF[cat][pag].forEach(o=>pa.append(h('button',{class:'op',onclick:e=>elige1(o,e.target)},o)))}
+    function elige1(o,b){if(fin)return;const bien=cat===c[1]&&pag===c[2]&&o===c[3];
+      if(bien){fin=true;tot++;if(!fallo)ok++;b.classList.add('ok');msg(m,'good',`✓ <b>Arreglado.</b> Configuración → ${c[1]} → ${c[2]} → ${c[3]}.`);sc.innerHTML=`<span>A la primera: <b>${ok}/${tot}</b></span>`}
+      else{fallo=true;b.classList.add('ko');msg(m,'bad',o==='Resolución de pantalla'&&c[3]==='Escala'?'✗ Bajando la resolución se ve más grande, pero <b>borroso</b>. Busca otra opción en esta misma página.':o==='Tamaño del texto'&&c[3]==='Escala'?'✗ Eso agranda solo las <b>letras</b>, y pide también botones e iconos.':'✗ Eso no arregla lo que pide. '+(cat===c[1]?'Pero estás en el apartado correcto.':'Prueba en otro apartado.'))}}
+    nuevo();
+  }
+
+  // ---------- Dos interfaces para un mismo escritorio ----------
+  function dos(root){
+    const esc=h('div',{class:'x-esc'}),li=h('ol',{class:'x-lista'}),m=aviso(),btn=h('div',{class:'x-ops'});let os,fs,k;
+    const P=[['Pon el modo **oscuro** con el **ratón** (los botones de abajo)',(q)=>q==='g'&&os],['Vuelve al modo **claro** con una **orden**',(q)=>q==='t'&&!os],['Agranda la letra a **1.25** con una **orden**',q=>q==='t'&&fs===1.25],['Déjala otra vez **normal** con una **orden**',q=>q==='t'&&fs===1]];
+    const T1=term('ub',()=>'alumno@ubuntu:~$ ',run,'Orden para Ubuntu'),B='gsettings set org.gnome.desktop.interface ';
+    root.append(h('p',{class:'lead'},'Un mismo Ubuntu manejado de dos formas. Sigue los pasos y mira cómo cambia el escritorio.'),h('div',{class:'x-dos'},h('div',{},T1.con,h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn alt',onclick:ini},'Empezar de nuevo'))),h('div',{},li,esc,h('p',{style:'margin:10px 0 0;font-weight:600'},'Configuración → Apariencia'),btn,h('details',{class:'x-chu'},h('summary',{},'Ver las órdenes'),...["color-scheme 'prefer-dark'","color-scheme 'default'",'text-scaling-factor 1.25','text-scaling-factor 1.0'].map(x=>h('code',{},B+x))))),m);
+    btn.append(h('button',{type:'button',onclick:()=>{os=false;hecho('g')}},'Claro'),h('button',{type:'button',onclick:()=>{os=true;hecho('g')}},'Oscuro'));
+    function ini(){os=false;fs=1;k=0;T1.limpia();pinta();msg(m,'','Empieza por el paso 1.')}
+    function pinta(){esc.className='x-esc'+(os?' os':'');esc.innerHTML='';esc.append(h('div',{class:'b'}),h('div',{class:'d'}),h('div',{class:'v',style:`font-size:${16*fs}px`},'Archivos · Documentos · Descargas'));li.innerHTML='';P.forEach((p,i)=>li.append(h('li',{class:i<k?'ok':i===k?'now':'',html:(i<k?'✓ ':(i+1)+'. ')+md(p[0])})));[...btn.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(!!i===os)))}
+    function hecho(q){if(k<4&&P[k][1](q)){k++;msg(m,'good',k===4?'<b>¡Terminado!</b> La orden cuesta más de escribir, pero la misma vale para 20 ordenadores: solo hay que enviarla.':'✓ Hecho. Sigue con el paso '+(k+1)+'.')}else if(k<4)msg(m,'','Ha cambiado el escritorio, pero no es lo que pide el paso '+(k+1)+'. Fíjate en si lo pide con el ratón o con una orden.');pinta()}
+    const mal=(o,t)=>{msg(m,'bad','✗ '+t);return o};
+    function run(v){let r;
+      if(!/^gsettings( |$)/.test(v))return mal(v.split(' ')[0]+': orden no encontrada',/^gset/i.test(v)?'Es <b>gsettings</b>, en minúsculas y acabado en s.':'La orden empieza por <b>gsettings</b>.');
+      if(!(r=v.match(/^gsettings (\S+)(?: (\S+))?(?: (\S+))?(?: (.+))?$/)))return mal('Uso: gsettings set ESQUEMA CLAVE VALOR','Falta casi todo: gsettings <b>set</b>, el cajón, el ajuste y el valor.');
+      if(r[1]!=='set'&&r[1]!=='get')return mal(`Orden desconocida ${r[1]}`,'Detrás de gsettings va <b>set</b>, que quiere decir «poner».');
+      if(r[2]!=='org.gnome.desktop.interface')return mal(`No existe el esquema «${r[2]||''}»`,'El cajón se llama <b>org.gnome.desktop.interface</b>. Cuidado con los puntos.');
+      if(r[3]!=='color-scheme'&&r[3]!=='text-scaling-factor')return mal(`No existe la clave «${r[3]||''}»`,'Los ajustes de este ejercicio son <b>color-scheme</b> y <b>text-scaling-factor</b>.');
+      if(r[1]==='get')return r[3]==='color-scheme'?(os?"'prefer-dark'":"'default'"):fs.toFixed(2).replace(/0$/,'');
+      if(!r[4])return mal('Uso: gsettings set ESQUEMA CLAVE VALOR','Falta el <b>valor</b> al final.');const x=r[4].replace(/^['"]|['"]$/g,'');
+      if(r[3]==='color-scheme'){if(x!=='prefer-dark'&&x!=='default')return mal('El valor proporcionado está fuera del rango válido','Los valores son <b>prefer-dark</b> (oscuro) y <b>default</b> (claro).');os=x==='prefer-dark'}
+      else{if(!/^\d+(\.\d+)?$/.test(x))return mal('El valor no es un número válido','El decimal se escribe con <b>punto</b>: 1.25');if(+x<.5||+x>3)return mal('El valor proporcionado está fuera del rango válido','Va de 0.5 a 3. Lo normal es 1.0.');fs=+x}
+      hecho('t');return ''}
+    ini();
+  }
+
+  const SAL=[['bl','Bloquear'],['ce','Cerrar sesión'],['su','Suspender'],['hi','Hibernar'],['ap','Apagar'],['re','Reiniciar']];
+  const CS=bolsa([
+    ['Estás en la oficina con un informe abierto y vas **al baño dos minutos**.','bl','Windows + L: no se cierra nada y nadie lo toca.'],
+    ['Suena la **alarma de incendios** y sales corriendo. Hay datos de clientes en la pantalla.','bl','Windows + L. Un segundo y nadie los ve.'],
+    ['Termina la clase y en ese ordenador se sienta **otro alumno, con su usuario**, dentro de un minuto.','ce','Se cierran tus programas y el equipo queda encendido para el siguiente.'],
+    ['Has terminado en el ordenador de la biblioteca y hay **cola para usarlo**.','ce','Tu sesión se cierra y el siguiente entra con la suya.'],
+    ['Paras **media hora a comer** con el portátil enchufado y varias cosas abiertas.','su','Se queda todo en la RAM y gasta muy poco.'],
+    ['Cierras el portátil **diez minutos** para cambiar de aula. Quieres seguir donde estabas, al instante.','su','Vuelve en un segundo. Hibernar tardaría más.'],
+    ['Metes el portátil **ocho horas en la maleta**, sin cargador, con un trabajo a medias.','hi','Se guarda en el disco: no gasta batería y no se pierde nada.'],
+    ['Va a haber un **corte de luz esta noche** y no puedes cerrar los programas.','hi','La RAM se borra sin corriente; el disco, no.'],
+    ['Es viernes por la tarde, has guardado todo y **no vuelves hasta el lunes**.','ap','No hace falta dejar nada abierto.'],
+    ['Windows acaba de instalar **actualizaciones** y pide terminar.','re','Terminan de instalarse al arrancar.'],
+    ['El ordenador va **raro**: el sonido no funciona y los menús no se abren.','re','Reiniciar cierra Windows entero. Con el inicio rápido, Apagar no.']]);
+  const AV=[['nar','Windows + Ctrl + Intro'],['lup','Windows + Esc'],['idi','Windows + Espacio'],['tec','Mayús cinco veces'],['pro','Windows + P'],['esc','Windows + Tab'],['nin','Ningún atajo: hay que mirar el equipo']];
+  const CA=bolsa([
+    ['Una voz lee en alto todo lo que hago.','nar','Se ha encendido el **Narrador**. Se quita con el mismo atajo.'],
+    ['Hay una mujer dentro del ordenador que dice el nombre de cada botón.','nar','Es el **Narrador**.'],
+    ['Se ha puesto todo gigante y la pantalla se mueve con el ratón.','lup','Es la **Lupa**.'],
+    ['Solo veo un trozo de la pantalla, enorme.','lup','Es la **Lupa**: Windows + Esc la quita.'],
+    ['Pulso la ñ y me sale un punto y coma.','idi','El teclado está en **inglés**. El atajo cambia de idioma.'],
+    ['Quiero poner unas comillas y me sale una arroba.','idi','El teclado está en **inglés**.'],
+    ['El teclado pita y, si pulso Mayús, se queda puesta.','tec','Son las **Teclas especiales**. Se quitan igual que se ponen.'],
+    ['He enchufado el proyector y no enseña nada. En mi portátil sí se ve.','pro','Está en «solo pantalla del PC». Se elige **Duplicar**.'],
+    ['La pantalla del portátil se ha quedado negra, pero en el proyector se ve.','pro','Está en «solo segunda pantalla». Se elige **Duplicar**.'],
+    ['Han desaparecido todas mis ventanas, pero los programas siguen sonando.','esc','Ha cambiado de **escritorio**. Ahí se ven todos.'],
+    ['Sale humo por detrás de la torre.','nin','Eso sí es una avería: **desenchufar** ya.'],
+    ['La pantalla no enciende y no tiene ninguna luz.','nin','Cable, enchufe o monitor.']]);
+
+  acts(document.getElementById('r-interfaz'),[
+    {label:'¿Gráfica o de texto?',render:el=>sort(el,{intro:'¿Qué interfaz usarías, o de cuál habla la frase?',buckets:[{id:'g',name:'Gráfica',sub:'Ventanas y ratón'},{id:'t',name:'De texto',sub:'Órdenes'}],items:[
+      {t:'Retocar una foto',b:'g'},{t:'Cambiar el nombre a 300 archivos',b:'t',why:'Una sola orden.'},{t:'Administrar un servidor lejano con mala conexión',b:'t',why:'Solo viaja texto.'},{t:'Enseñar a tu abuelo a mandar un correo',b:'g',why:'Ve lo que hay.'},{t:'Poner el modo oscuro en 20 ordenadores',b:'t',why:'La misma orden vale para todos.'},{t:'Suele avisar si vas a hacer algo peligroso',b:'g'},{t:'Gasta muy poca memoria',b:'t'},{t:'El escritorio de Ubuntu',b:'g'},{t:'PowerShell',b:'t'},{t:'Se aprende mirando',b:'g'}]})},
+    {label:'Dos interfaces',render:dos},
+    {label:'¿Dónde se cambia?',render:conf},
+    {label:'¿Cómo salgo?',render:el=>elige(el,{intro:'Seis formas de dejar el ordenador. ¿Cuál es la **mejor** aquí?',ops:SAL,make(){const c=CS();return {q:c[0],r:c[1],por:c[2]}}})},
+    {label:'Ayuda a cada uno',render:el=>sort(el,{intro:'¿Qué opción de **accesibilidad** le activas a cada persona?',buckets:[{id:'l',name:'Lupa',sub:'Windows + +'},{id:'n',name:'Narrador',sub:'Windows + Ctrl + Intro'},{id:'s',name:'Subtítulos',sub:'Windows + Ctrl + L'},{id:'t',name:'Teclas especiales',sub:'Mayús cinco veces'},{id:'v',name:'Escritura por voz',sub:'Windows + H'}],items:[
+      {t:'Es ciego y quiere saber qué hay en la pantalla',b:'n'},{t:'No ve nada, pero se maneja bien con el teclado',b:'n'},{t:'Ve poco y quiere ampliar solo un trozo',b:'l'},{t:'No alcanza a leer la letra pequeña de un contrato',b:'l'},{t:'Es sorda y ve un vídeo sin texto',b:'s'},{t:'Está en un sitio con mucho ruido, sin auriculares, viendo un vídeo',b:'s',why:'La accesibilidad sirve a todos.'},{t:'Solo tiene una mano libre y necesita Ctrl + Alt + Supr',b:'t',why:'Las pulsa de una en una.'},{t:'Le tiembla la mano y no acierta a mantener Mayús',b:'t'},{t:'No puede mover los dedos y quiere escribir un correo',b:'v'},{t:'Tiene los dos brazos escayolados y debe entregar una redacción',b:'v'}]})},
+    {label:'Contesta al teléfono',render:el=>elige(el,{intro:'Muchas averías son un **atajo** pulsado sin querer. ¿Qué le dices que pulse?',ops:AV,otro:'Otra llamada',make(){const c=CA();return {q:'«'+c[0]+'»',r:c[1],por:c[2]}}})},
+    {label:'Test',render:el=>quiz(el,{questions:[
+      {q:'¿Qué es la **interfaz** de usuario?',o:['Por donde se comunican persona y sistema','La pieza que une la placa con la pantalla','El programa que guarda tus contraseñas'],a:0},
+      {q:'¿Qué quiere decir **CLI**?',o:['Interfaz de línea de órdenes','Interfaz con ventanas y ratón','Copia de seguridad del sistema'],a:0},
+      {q:'¿Cuál es una interfaz **de menús de texto**?',o:['El menú de GRUB al arrancar','El escritorio de Windows 11','El dictado por voz del móvil'],a:0},
+      {q:'¿Qué ventaja tiene la interfaz **gráfica**?',o:['Se aprende con facilidad','Gasta muy poca memoria','Repite tareas en un momento'],a:0},
+      {q:'¿Por qué muchos servidores **no tienen escritorio**?',o:['Para no gastar memoria en él','Porque Linux no tiene ventanas','Porque nadie los usa nunca'],a:0},
+      {q:'Hay que cambiar un ajuste en **40 ordenadores**. ¿Qué conviene?',o:['Una orden en la terminal','Ir con el ratón uno a uno','Reinstalar los 40 equipos'],a:0},
+      {q:'¿Cómo se llama en Linux la **tecla Windows**?',o:['Súper','Ctrl','Alt'],a:0},
+      {q:'¿Qué hace `gsettings set`?',o:['Cambia un ajuste del escritorio','Busca las actualizaciones nuevas','Instala un programa nuevo'],a:0},
+      {q:'¿Qué se carga al **iniciar sesión**?',o:['Tu perfil, con tus preferencias','Una copia de otro usuario','La lista de actualizaciones'],a:0},
+      {q:'¿Dónde está el perfil de Ana en **Windows**?',o:['En C:\\Users\\Ana','En C:\\Windows\\Ana','En D:\\Perfiles\\Ana'],a:0},
+      {q:'¿Y en **Linux**?',o:['En /home/ana','En /boot/ana','En /etc/ana'],a:0},
+      {q:'Alguien ha visto tu **PIN**. ¿Dónde le sirve?',o:['Solo en ese ordenador','En todos tus ordenadores','En tu correo de Microsoft'],a:0},
+      {q:'¿Qué necesita **Windows Hello** con la cara?',o:['Una cámara especial','Una clave de producto','Un disco de más de 1 TB'],a:0},
+      {q:'¿Qué hace **Windows + L**?',o:['Bloquea y deja todo abierto','Cierra la sesión del usuario','Apaga la pantalla y el equipo'],a:0},
+      {q:'¿Dónde se guarda lo abierto al **suspender**?',o:['En la memoria RAM','En el disco duro','En la nube de Microsoft'],a:0},
+      {q:'¿Dónde se guarda lo abierto al **hibernar**?',o:['En el disco','En la RAM','En la BIOS'],a:0},
+      {q:'Se va la luz con el equipo **suspendido**. ¿Qué pasa?',o:['Se pierde lo que no guardaste','No se pierde nada de nada','Se borra el disco completo'],a:0,why:'La RAM se borra sin corriente.'},
+      {q:'¿Qué se cierra al **cerrar sesión**?',o:['Tus programas, no el equipo','El equipo, no tus programas','Solo la conexión a Internet'],a:0},
+      {q:'Una usuaria no lee las letras. ¿Qué cambias?',o:['Subir la escala de la pantalla','Bajar la resolución de la pantalla','Poner el modo oscuro en Colores'],a:0},
+      {q:'¿Qué resolución se pone en un monitor?',o:['La recomendada','La más baja','Siempre 1280 × 720'],a:0},
+      {q:'¿Dónde se quitan los programas que **arrancan solos**?',o:['Aplicaciones → Inicio','Sistema → Pantalla','Personalización → Fondo'],a:0},
+      {q:'¿Dónde eliges con qué se abre un **PDF**?',o:['En Aplicaciones predeterminadas','En la Luz nocturna de Pantalla','En Impresoras y escáneres'],a:0},
+      {q:'¿Qué abre **Windows + I**?',o:['Configuración','El Explorador','La Lupa'],a:0},
+      {q:'¿Qué ajuste pide permiso de **administrador**?',o:['Cambiar la zona horaria del equipo','Cambiar tu fondo de pantalla','Cambiar la escala de tu pantalla'],a:0,why:'Afecta a todos los usuarios.'},
+      {q:'El nieto entra con **su** usuario. ¿Ve el fondo de su abuela?',o:['No: cada uno tiene su perfil','Sí: el fondo es del ordenador','Sí, si los dos tienen PIN'],a:0},
+      {q:'¿Qué no deja hacer un Windows **sin activar**?',o:['Cambiar cosas en Personalización','Conectarse a la red del aula','Abrir los documentos de Word'],a:0},
+      {q:'¿Qué abre **Windows + U**?',o:['Accesibilidad','Windows Update','Los usuarios'],a:0},
+      {q:'¿Qué hace el **Narrador**?',o:['Lee en voz alta lo que hay','Escribe lo que tú le dictas','Amplía un trozo de pantalla'],a:0},
+      {q:'¿Para qué sirven las **Teclas especiales**?',o:['Para pulsar Ctrl y C de una en una','Para escribir la ñ en un teclado inglés','Para subir el volumen con el teclado'],a:0},
+      {q:'El proyector no enseña nada. ¿Qué pulsas?',o:['Windows + P','Windows + L','Windows + H'],a:0}]})}
+  ]);
+})();
+/* ================= S2 · DISPOSITIVOS Y RED ================= */
+(function(){
+  const {acts,sort,quiz,h,md,msg}=K,{pick,r}=T,{bolsa,aviso,elige,term}=U5;
+
+  // ---------- Administrador de dispositivos ----------
+  const DV=[['Adaptadores de pantalla','NVIDIA GeForce'],['Adaptadores de red','Realtek PCIe GbE'],['Cámaras','Webcam HD'],['Dispositivos de sonido','Audio de alta definición'],['Unidades de disco','SSD de 500 GB'],['Teclados','Teclado HID']];
+  const AC=[['act','Actualizar controlador'],['rev','Revertir al controlador anterior'],['hab','Habilitar'],['des','Desinstalar y reiniciar'],['cab','Probar otro puerto y otro cable']];
+  const FA=[
+    {d:2,ic:'⚠',e:'Los controladores de este dispositivo no están instalados. (Código 28)',f:'Ninguno',a:'act',q:'He enchufado la webcam nueva y no va.',por:'Código 28: sin controlador. Se busca en Windows Update o en la web del fabricante.'},
+    {d:1,ic:'⚠',e:'Los controladores de este dispositivo no están instalados. (Código 28)',f:'Ninguno',a:'act',q:'Desde que reinstalé Windows no tengo Internet por cable.',por:'Código 28. Sin red, el controlador se baja en otro ordenador y se trae en un USB.'},
+    {d:3,ic:'⬇',e:'Este dispositivo está deshabilitado. (Código 22)',f:'Hace dos años',a:'hab',q:'No suena nada desde que mi primo «optimizó» el equipo.',por:'Código 22: alguien lo ha apagado. Se habilita y ya está.'},
+    {d:1,ic:'⬇',e:'Este dispositivo está deshabilitado. (Código 22)',f:'Hace dos años',a:'hab',q:'No tengo red y el cable está bien.',por:'Código 22: la tarjeta está apagada en Windows.'},
+    {d:0,ic:'',e:'Este dispositivo funciona correctamente.',f:'Ayer',a:'rev',q:'Desde ayer la pantalla parpadea.',por:'No da error, pero el controlador es de **ayer**, justo cuando empezó. Se vuelve al anterior.'},
+    {d:3,ic:'',e:'Este dispositivo funciona correctamente.',f:'Ayer',a:'rev',q:'Hasta ayer se oía bien. Hoy suena a lata.',por:'Lo que ha cambiado es el controlador, **ayer**. Revertir.'},
+    {d:2,ic:'⚠',e:'Windows ha detenido este dispositivo porque ha informado de problemas. (Código 43)',f:'Hace un año',a:'cab',q:'La webcam se conecta y se desconecta sola.',por:'Código 43: avisa el propio aparato. Otro puerto y otro cable; si sigue, está roto.'},
+    {d:5,ic:'⚠',e:'Windows ha detenido este dispositivo porque ha informado de problemas. (Código 43)',f:'Hace un año',a:'cab',q:'El teclado dejó de ir al mover la mesa.',por:'Código 43, y han movido el cable: se empieza por ahí.'},
+    {d:3,ic:'⚠',e:'Este dispositivo no puede iniciarse. (Código 10)',f:'Hace un año',a:'des',q:'Los altavoces no suenan. Ayer sí.',por:'Código 10: se desinstala y, al reiniciar, Windows lo instala de nuevo.'}];
+  function admin(root){
+    const sig=bolsa(FA),caso=h('div',{class:'x-caso'}),nav=h('div',{class:'nav'}),pa=h('div',{class:'pa'}),m=aviso(),sc=h('div',{class:'k-score'});let c,s,fin,fallo,visto,ok=0,tot=0;
+    root.append(h('p',{class:'lead'},'Busca el aparato que falla, lee su estado y elige qué hacer.'),sc,caso,h('div',{class:'x-win'},h('div',{class:'cab'},'Administrador de dispositivos'),h('div',{class:'cu'},nav,pa)),m,h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn',onclick:nuevo},'Otro equipo')));
+    function nuevo(){c=sig();s=null;fin=fallo=false;caso.textContent='«'+c.q+'»';root._sol=[c.d,c.a];msg(m,'','Pulsa un dispositivo para ver sus propiedades.');pinta()}
+    function pinta(){sc.innerHTML=`<span>A la primera: <b>${ok}/${tot}</b></span>`;nav.innerHTML='';pa.innerHTML='';
+      DV.forEach(([g,n],i)=>nav.append(h('div',{class:'x-dev'},h('div',{class:'g'},g),h('button',{'data-i':i,'aria-current':String(i===s),onclick:()=>{s=i;pinta()}},(!fin&&i===c.d&&c.ic?c.ic+' ':'')+n))));
+      if(s===null){pa.append(h('p',{},'⚠ falla o le falta el controlador · ⬇ está deshabilitado'));return}
+      const mio=s===c.d&&!fin;pa.append(h('h4',{},DV[s][1]),h('p',{},h('b',{},'Estado: '),mio?c.e:'Este dispositivo funciona correctamente.'),h('p',{},h('b',{},'Fecha del controlador: '),mio?c.f:'Hace dos años'));AC.forEach(([k,t])=>pa.append(h('button',{class:'op','data-k':k,onclick:e=>haz(k,e.target)},t)))}
+    function haz(k,b){if(fin)return;if(s!==c.d){fallo=true;b.classList.add('ko');return msg(m,'bad','✗ Ese aparato funciona: <b>no se toca</b>. Vuelve a leer lo que dice el usuario.')}
+      if(k===c.a){fin=true;tot++;if(!fallo)ok++;pinta();return msg(m,'good','✓ <b>Arreglado.</b> '+md(c.por))}
+      fallo=true;b.classList.add('ko');msg(m,'bad','✗ '+{act:c.a==='rev'?'Ya es el más nuevo, y es el que da problemas.':'No encuentra ninguno mejor: el controlador no es el problema.',rev:/ayer/i.test(c.f)?'':'En gris: no hay ningún controlador anterior guardado.',hab:'Ya está habilitado.',des:'Se vuelve a instalar igual. Mira otra vez el código y la fecha.',cab:'El cable está bien. Mira lo que dice el estado.'}[k])}
+    nuevo();
+  }
+
+  // ---------- Cola de impresión ----------
+  function cola(root){
+    const caja=h('div',{class:'x-win'}),bot=h('div',{class:'x-ops'}),m=aviso(),sc=h('div',{class:'k-score'}),TIT=['Factura_marzo.pdf','Entradas_cine.pdf','Mapa_grande.png','Presupuesto.xlsx','Horario.docx'];let e,ok=0;
+    root.append(h('p',{class:'lead',html:md('Marta necesita imprimir **Trabajo_Marta.docx** y no sale. Averigua por qué. Su documento **no se puede cancelar**. Pulsa «Imprimir» para probar.')}),sc,caja,bot,m,h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn alt',onclick:nuevo},'Otra impresora')));
+    function nuevo(){const f=new Set(K.shuffle(['apa','pap','pau','err','ata']).slice(0,r(1,3)));if(f.has('err')&&f.has('ata'))f.delete('err');if(Math.random()<.25)f.add('pdf');
+      const t=K.shuffle(TIT);e={on:!f.has('apa'),pap:!f.has('pap'),pau:f.has('pau'),pdf:f.has('pdf'),ata:f.has('ata'),docs:[],fin:false,serv:0};if(f.has('err')||f.has('ata'))e.docs.push({n:t[0],e:'Error'});if(Math.random()<.6)e.docs.push({n:t[1],e:''});e.docs.push({n:'Trabajo_Marta.docx',e:'',mia:true});if(e.pdf)e.docs=e.docs.filter(d=>!d.mia);root._e=e;pinta();msg(m,'','Empieza por lo evidente.')}
+    function pinta(){sc.innerHTML=`<span>Impresoras arregladas: <b>${ok}</b></span>`;caja.innerHTML='';
+      caja.append(h('div',{class:'cab'},'HP LaserJet'+(e.pau?' · En pausa':'')+(!e.on?' · Sin conexión':'')),h('div',{class:'pa',style:'min-height:0'},h('p',{},`Luces: ${!e.on?'apagadas':!e.pap?'naranja, falta papel':'verde'}`),h('table',{class:'x-cola'},h('thead',{},h('tr',{},h('th',{scope:'col'},'Documento'),h('th',{scope:'col'},'Estado'),h('th',{scope:'col'},''))),h('tbody',{},...(e.docs.length?e.docs.map((d,i)=>h('tr',{},h('td',{},d.n),h('td',{},d.e||'En cola'),h('td',{},h('button',{class:'btn alt',onclick:()=>cancela(i)},'Cancelar')))):[h('tr',{},h('td',{colspan:'3'},'No hay documentos'))])))));
+      bot.innerHTML='';[['Imprimir',prueba],['Encenderla',()=>{if(e.on)return msg(m,'','Ya estaba encendida.');e.on=true;di('Encendida.')}],['Poner papel',()=>{if(e.pap)return msg(m,'','Ya tiene papel.');e.pap=true;di('Papel puesto.')}],['Quitar la pausa',()=>{if(!e.pau)return msg(m,'','No está en pausa.');e.pau=false;di('Reanudada.')}],['¿A qué impresora lo ha mandado?',()=>{if(!e.pdf)return msg(m,'','A la HP LaserJet: es la correcta.');e.pdf=false;e.docs.push({n:'Trabajo_Marta.docx',e:'',mia:true});di('Lo había mandado a <b>Microsoft Print to PDF</b>. Lo vuelve a mandar a la HP.')}],['Reiniciar el servicio Cola de impresión',serv]].forEach(([t,f])=>bot.append(h('button',{type:'button',onclick:()=>{if(!e.fin||t==='Imprimir')f()}},t)))}
+    function di(t){pinta();msg(m,'',t+' Prueba a imprimir.')}
+    function cancela(i){if(e.fin)return;const d=e.docs[i];if(d.mia)return msg(m,'bad','✗ Ese es el trabajo de Marta. Si lo cancelas, tiene que volver a mandarlo.');if(d.e&&e.ata){d.e='Error · Eliminando…';pinta();return msg(m,'bad','✗ Se queda en «Eliminando…» y no se va. Hace falta algo más fuerte.')}e.docs.splice(i,1);di(`${d.n} cancelado${d.e?': era el que tapaba la cola':''}.`)}
+    function serv(){e.serv++;const x=e.docs.find(d=>d.e);if(!x)return msg(m,'','Reiniciado. No ha cambiado nada: el problema no era el servicio.');if(!e.ata)return msg(m,'','Reiniciado, pero el documento con error sigue el primero. Este sí se deja <b>cancelar</b>.');e.ata=false;e.docs=e.docs.filter(d=>d!==x);di('Servicio reiniciado: el documento atascado ha desaparecido.')}
+    function prueba(){if(e.fin)return msg(m,'','Ya ha salido. Pulsa «Otra impresora».');
+      if(!e.on)return msg(m,'bad','✗ No sale nada. Mira las luces.');if(!e.pap)return msg(m,'bad','✗ La impresora pita. Mira las luces.');if(e.pau)return msg(m,'bad','✗ No sale nada. Fíjate en el título de la ventana.');
+      if(e.docs.some(d=>d.e))return msg(m,'bad','✗ El primero de la cola tiene un error y los de detrás esperan.');
+      if(e.pdf){e.docs=[];pinta();return msg(m,'bad','✗ La impresora va bien, pero el documento de Marta no está en esta cola.')}
+      e.fin=true;ok++;e.docs=[];pinta();msg(m,'good','✓ <b>Sale el trabajo de Marta.</b> Y sin quitar la impresora ni reinstalar nada.')}
+    nuevo();
+  }
+
+  // ---------- ¿Dónde se corta Internet? ----------
+  const TR=[['dhcp','Nadie le ha dado dirección (cable, Wi-Fi o DHCP)'],['router','Entre el equipo y el router'],['isp','Del router hacia fuera'],['dns','El DNS']];
+  function corte(root){
+    const sig=bolsa(TR.map(x=>x[0])),m=aviso(),sc=h('div',{class:'k-score'}),ops=h('div',{class:'x-ops'});let f,red,yo,ns,n,fin,ok=0,tot=0,pr;
+    const P='C:\\Users\\alumno>',T2=term('',()=>P,run,'Orden para Windows');
+    root.append(h('p',{class:'lead',html:md('«No tengo Internet». A los demás compañeros sí les va. Haz las pruebas **de cerca a lejos** y di dónde está el corte.')}),sc,h('div',{class:'x-dos'},T2.con,h('div',{},h('ol',{class:'x-lista'},...['ipconfig','ping a la puerta de enlace','ping 8.8.8.8','ping www.google.com'].map((t,i)=>h('li',{},(i+1)+'. '+t))),h('details',{class:'x-chu'},h('summary',{},'Ver más órdenes'),...['ipconfig /all','ipconfig /renew','ipconfig /flushdns'].map(x=>h('code',{},x))))),h('p',{style:'font-weight:600;margin:12px 0 0'},'¿Dónde se corta?'),ops,m,h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn',onclick:nuevo},'Otro equipo')));
+    TR.forEach(([k,t])=>ops.append(h('button',{type:'button','data-k':k,onclick:()=>resp(k)},t)));
+    function nuevo(){f=sig();red='192.168.'+pick([1,10,50,100]);yo=r(20,180);ns=f==='dns'?red+'.'+r(200,250):pick([red+'.1','8.8.8.8']);n=0;fin=false;pr=new Set();root.dataset.r=f;root._red=red;T2.limpia();T2.out('Microsoft Windows\n');[...ops.children].forEach(b=>b.className='');sc.innerHTML=`<span>Aciertos: <b>${ok}/${tot}</b></span>`;msg(m,'','Empieza por ipconfig.')}
+    const ip=()=>f==='dhcp'?'169.254.'+(yo%200+7)+'.'+(yo+30):red+'.'+yo;
+    function ping(d){let h0=d,res='no';if(!/^\d+(\.\d+){3}$/.test(d)){if(f!=='dhcp'&&f!=='router'&&f!=='isp'&&f!=='dns')return'';pr.add('nom');return `La solicitud de ping no pudo encontrar el host ${d}. Compruebe el nombre y\nvuelva a intentarlo.\n`}
+      if(f==='dhcp'&&d!==ip()&&d!=='127.0.0.1')res='gen';else if(d===ip()||d==='127.0.0.1')res='yo';else if(d===red+'.1'){pr.add('gw');res=f==='router'?'no':'si'}else if(d.startsWith(red+'.'))res=f==='router'?'no':(d===ns&&f==='dns'?'no':'no');else{pr.add('ext');res=f==='dns'?'lej':'no'}
+      const L={no:'Tiempo de espera agotado para esta solicitud.',gen:'PING: error en la transmisión. Error general.',yo:`Respuesta desde ${d}: bytes=32 tiempo<1m TTL=128`,si:`Respuesta desde ${d}: bytes=32 tiempo=1ms TTL=64`,lej:`Respuesta desde ${d}: bytes=32 tiempo=14ms TTL=117`}[res],bien=/^Resp/.test(L);
+      return `\nHaciendo ping a ${h0} con 32 bytes de datos:\n${Array(4).fill(L).join('\n')}\n\nEstadísticas de ping para ${d}:\n    Paquetes: enviados = 4, recibidos = ${bien?4:0}, perdidos = ${bien?0:4}\n    (${bien?0:100}% perdidos),\n`}
+    function run(v){const o=v.toLowerCase();n++;
+      if(o==='ipconfig'||o==='ipconfig /all'){pr.add('ip');const a=o!=='ipconfig',dh=f==='dhcp';return `\nConfiguración IP de Windows\n\nAdaptador de Ethernet Ethernet:\n\n${a?`   Dirección física. . . . . . . . . : 3C-52-82-1A-${(yo+16).toString(16).toUpperCase()}-07\n   DHCP habilitado . . . . . . . . . : sí\n`:''}   Dirección IPv4${a&&dh?' de configuración automática':''}. . . . . . : ${ip()}\n   Máscara de subred . . . . . . . . : ${dh?'255.255.0.0':'255.255.255.0'}\n   Puerta de enlace predeterminada . : ${dh?'':red+'.1'}\n${a?`   Servidores DNS. . . . . . . . . . : ${dh?'':ns}\n`:''}`}
+      if(o==='ipconfig /flushdns')return '\nSe vació correctamente la caché de resolución de DNS.\n';
+      if(o==='ipconfig /release')return '\nSe ha soltado la dirección. Para pedir otra: ipconfig /renew\n';
+      if(o==='ipconfig /renew')return f==='dhcp'?'\nError al renovar la interfaz Ethernet: no se puede establecer contacto con el\nservidor DHCP. Ha finalizado el tiempo de espera de la solicitud.\n':run('ipconfig');
+      if(/^ipconfig/.test(o)){return '\nError: línea de comandos no reconocida o incompleta.\n'}
+      if(o==='ping')return 'Uso: ping dirección\n';let q;if(q=o.match(/^ping (\S+)$/)){if(/^\d+(\.\d+)*$/.test(q[1])&&!(q[1].split('.').length===4&&q[1].split('.').every(x=>+x<256))){msg(m,'','Una dirección son cuatro números de 0 a 255.');return `La solicitud de ping no pudo encontrar el host ${q[1]}.\n`}return ping(q[1])}
+      if(o==='cls'){setTimeout(()=>T2.limpia(),0);return ''}
+      return `"${v.split(' ')[0]}" no se reconoce como un comando interno o externo,\nprograma o archivo por lotes ejecutable.\n`}
+    function resp(k){if(fin)return;if(!n)return msg(m,'','Sin pruebas es adivinar. Escribe <b>ipconfig</b>.');fin=true;tot++;if(k===f)ok++;[...ops.children].forEach(b=>{if(b.dataset.k===f)b.className='ok';else if(b.dataset.k===k)b.className='ko'});
+      msg(m,k===f?'good':'bad',(k===f?'✓ <b>Eso es.</b> ':'✗ <b>No.</b> ')+{dhcp:'La IP empieza por <b>169.254</b>: se la ha inventado Windows porque nadie le ha dado una.',router:`Tiene IP buena, pero no responde <b>${red}.1</b>, su puerta de enlace.`,isp:'El router responde y 8.8.8.8 no: el corte está <b>fuera</b>.',dns:`8.8.8.8 responde y los nombres no. Su DNS, <b>${ns}</b>, no contesta.`}[f]);sc.innerHTML=`<span>Aciertos: <b>${ok}/${tot}</b></span>`}
+    nuevo();
+  }
+
+  // ---------- Ponle IP a la impresora ----------
+  function fija(root){
+    const caso=h('div',{class:'x-caso'}),fo=h('div',{class:'x-form'}),ul=h('ul',{class:'x-chk'}),m=aviso(),IN=['Dirección IP','Máscara de subred','Puerta de enlace','DNS preferido'].map(t=>[t,h('input',{type:'text',inputmode:'decimal','aria-label':t,autocomplete:'off'})]);let c;
+    root.append(h('p',{class:'lead'},'La impresora tiene que estar siempre en la misma dirección. Rellena los cuatro datos.'),caso,fo,m,ul,h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn',onclick:chk},'Comprobar'),h('button',{class:'btn alt',onclick:nuevo},'Otra red')));IN.forEach(([t,i])=>fo.append(h('label',{},h('span',{style:'min-width:170px'},t),i)));
+    function nuevo(){const a=pick(['192.168.1','192.168.10','192.168.50','10.0.5']),g=pick([1,1,254]),lo=pick([50,100,150]),hi=lo+pick([49,99]),us=pick([10,20,30]);c={a,g,lo,hi,us};root._c=c;caso.innerHTML=md(`Router: **${a}.${g}**, máscara 255.255.255.0. Reparte por DHCP de la **${a}.${lo}** a la **${a}.${hi}**. La **${a}.${us}** ya la usa el servidor.`);IN.forEach(x=>x[1].value='');ul.innerHTML='';msg(m,'','Hay muchas IP válidas: elige una.')}
+    const es=v=>/^\d{1,3}(\.\d{1,3}){3}$/.test(v)&&v.split('.').every(x=>+x<256&&String(+x)===x);
+    function chk(){const v=IN.map(x=>x[1].value.trim()),L=[];if(v.some(x=>!x))return msg(m,'','Rellena los cuatro.');
+      const p=v[0].split('.'),u=+p[3];L.push(!es(v[0])?[0,'IP: son cuatro números de 0 a 255 separados por puntos.']:p.slice(0,3).join('.')!==c.a?[0,`IP: tiene que empezar por ${c.a}, como el router. Si no, está en otra red.`]:u===0||u===255?[0,`IP: la .${u} no se puede poner a un equipo.`]:u===c.g?[0,'IP: esa es la del router.']:u===c.us?[0,'IP: esa ya la usa el servidor.']:u>=c.lo&&u<=c.hi?[0,'IP: está entre las que reparte el router. Un día se la dará a otro y chocarán.']:[1,`IP: ${v[0]} está libre y fuera del reparto.`]);
+      L.push(v[1]==='255.255.255.0'?[1,'Máscara correcta.']:[0,'Máscara: es la misma que la del router.']);L.push(v[2]===`${c.a}.${c.g}`?[1,'Puerta de enlace: el router.']:[0,'Puerta de enlace: por donde se sale, el router.']);L.push(v[3]===`${c.a}.${c.g}`||['8.8.8.8','8.8.4.4','1.1.1.1','1.0.0.1','9.9.9.9'].includes(v[3])?[1,'DNS correcto.']:[0,'DNS: vale el router o uno público, como 8.8.8.8.']);
+      ul.innerHTML='';L.forEach(([k,t])=>ul.append(h('li',{'data-ok':k},(k?'✓ ':'✗ ')+t)));const b=L.every(x=>x[0]);msg(m,b?'good':'bad',b?'✓ <b>Bien puesta.</b> Mañana seguirá en la misma dirección y nadie se la quitará.':'Revisa los que tienen ✗.')}
+    nuevo();
+  }
+
+  acts(document.getElementById('r-dispositivos'),[
+    {label:'Dispositivos que fallan',render:admin},
+    {label:'¿De dónde lo sacas?',render:el=>sort(el,{intro:'¿De dónde sale el **controlador** en cada caso?',buckets:[{id:'w',name:'Ya está',sub:'Viene con el sistema'},{id:'u',name:'Windows Update',sub:'Lo baja solo'},{id:'f',name:'Web del fabricante',sub:'Lo buscas tú'},{id:'n',name:'No lo instales',sub:'Mala idea'}],items:[
+      {t:'Un pendrive en Windows',b:'w'},{t:'Un ratón normal',b:'w'},{t:'La tarjeta de red en Linux, casi siempre',b:'w',why:'Va dentro del núcleo.'},{t:'Uno que sale en Actualizaciones opcionales',b:'u'},{t:'Acabas de instalar Windows y se instalan solos varios controladores',b:'u'},{t:'Una gráfica potente para jugar',b:'f'},{t:'Una impresora con escáner y funciones especiales',b:'f'},{t:'Un anuncio: «Tienes 14 drivers viejos. ¡Arréglalo gratis!»',b:'n',why:'Publicidad, o algo peor.'},{t:'Un controlador para otro modelo parecido',b:'n'}]})},
+    {label:'La cola de impresión',render:cola},
+    {label:'¿Dónde se corta?',render:corte},
+    {label:'Ponle una IP fija',render:fija},
+    {label:'Test',render:el=>quiz(el,{questions:[
+      {q:'¿Qué es un **controlador**?',o:['El programa que maneja un aparato','El aparato que se conecta por USB','El técnico que revisa los equipos'],a:0},
+      {q:'¿Qué quiere decir **Plug and Play**?',o:['Enchufar y que funcione','Jugar por Internet gratis','Apagar sin peligro'],a:0},
+      {q:'Un **triángulo amarillo** en un dispositivo significa…',o:['Que falla o no tiene controlador','Que alguien lo ha deshabilitado','Que es nuevo y funciona muy bien'],a:0},
+      {q:'¿Y una **flecha hacia abajo**?',o:['Que está deshabilitado','Que se está descargando','Que no tiene controlador'],a:0},
+      {q:'¿Qué significa el **código 28**?',o:['No hay controlador instalado','El aparato está deshabilitado','El aparato está roto del todo'],a:0},
+      {q:'¿Qué haces con un **código 22**?',o:['Habilitar el dispositivo','Comprar otro dispositivo','Cambiar el cable de red'],a:0},
+      {q:'Un pendrive da **código 43** en tres ordenadores. ¿Qué pasa?',o:['Que el pendrive está roto','Que faltan tres controladores','Que hay que activar Windows'],a:0},
+      {q:'La gráfica falla desde que se **actualizó** ayer. ¿Qué pruebas primero?',o:['Revertir al controlador anterior','Restablecer el equipo por completo','Cambiar la fuente de alimentación'],a:0},
+      {q:'«Revertir» sale en **gris**. ¿Por qué?',o:['No hay uno anterior guardado','El aparato está desenchufado','Windows no está activado'],a:0},
+      {q:'¿Qué pasa al **desinstalar** un dispositivo y reiniciar?',o:['Windows lo vuelve a instalar','El aparato se queda inservible','Se borran los documentos'],a:0},
+      {q:'¿Dónde están casi todos los controladores en **Linux**?',o:['Dentro del núcleo','En la papelera','En la BIOS'],a:0},
+      {q:'¿Qué enseña `lsusb` en Linux?',o:['Los aparatos conectados por USB','El espacio libre de los pendrives','Las impresoras de toda la red'],a:0},
+      {q:'¿Qué es un **asistente**?',o:['Un programa que te guía paso a paso','El técnico que contesta al teléfono','Un usuario con menos permisos'],a:0},
+      {q:'¿Qué es el **IPP**?',o:['Un idioma común de las impresoras','La dirección IP de la impresora','Un tipo de papel para fotografías'],a:0},
+      {q:'¿Qué es la impresora **predeterminada**?',o:['La que se usa si no eliges','La que trajo el ordenador','La que tiene más tinta'],a:0},
+      {q:'¿Qué hace **Microsoft Print to PDF**?',o:['Crea un archivo, sin papel','Imprime más deprisa','Convierte un PDF en Word'],a:0},
+      {q:'Imprimes por una impresora **compartida** en el PC de Ana, que está apagado. ¿Qué pasa?',o:['No se imprime','Se imprime igual','Se imprime en PDF'],a:0},
+      {q:'El primer documento de la **cola** da error. ¿Y los demás?',o:['Esperan sin imprimirse','Se imprimen antes que él','Se mandan a otra impresora'],a:0},
+      {q:'Un documento no se deja **cancelar**. ¿Qué haces?',o:['Reiniciar el servicio Cola de impresión','Pulsar Imprimir otras diez veces seguidas','Restablecer el equipo sin guardar archivos'],a:0},
+      {q:'¿Qué es la **puerta de enlace**?',o:['La dirección del router','El nombre del equipo','La clave de la Wi-Fi'],a:0},
+      {q:'¿Qué hace el **DNS**?',o:['Convierte nombres en direcciones','Reparte la electricidad del aula','Guarda copias de los documentos'],a:0},
+      {q:'¿Qué hace el **DHCP**?',o:['Reparte los datos de red solo','Cifra lo que envías por la red','Mide la velocidad de la línea'],a:0},
+      {q:'¿A qué se le pone una **IP fija**?',o:['A la impresora de red','Al móvil de un cliente','Al ratón inalámbrico'],a:0},
+      {q:'Tu IP es **169.254.8.3**. ¿Qué ha pasado?',o:['Nadie te ha dado dirección','El DNS no funciona bien','Tienes una IP de Internet'],a:0},
+      {q:'¿Qué orden enseña también el **DNS**?',o:['ipconfig /all','ipconfig','ping /dns'],a:0},
+      {q:'Responde 8.8.8.8, pero no www.google.com. ¿Qué falla?',o:['El DNS','El cable','El router'],a:0},
+      {q:'No responde ni la **puerta de enlace**. ¿Dónde miras?',o:['Entre el equipo y el router','En la página web de Google','En el proveedor de Internet'],a:0},
+      {q:'¿Qué hace `ipconfig /renew`?',o:['Pide otra dirección al router','Borra los nombres guardados','Reinicia el ordenador entero'],a:0},
+      {q:'No hay Internet en **ningún** equipo de la oficina. ¿Qué miras?',o:['El router y la línea','El teclado de cada uno','La escala de pantalla'],a:0},
+      {q:'¿Qué perfil de red pones en una **cafetería**?',o:['Público','Privado','Ninguno'],a:0,why:'Así nadie de esa red ve tu equipo.'}]})}
+  ]);
+})();
+/* ================= S3 · ACTUALIZAR Y COPIAR ================= */
+(function(){
+  const {acts,sort,order,quiz,h,md,msg}=K,{pick,r,calc}=T,{bolsa,aviso,elige,filas}=U5;
+
+  // ---------- Windows Update a medida ----------
+  const hh=n=>String(n).padStart(2,'0')+':00';
+  const CL=[
+    ()=>{const a=pick([7,8,9]),b=pick([19,20,21]);return {t:`**Aula de informática.** Se usa de ${hh(a)} a ${hh(b)}, de lunes a viernes. No hay exámenes a la vista.`,a,b,p:0,u:0}},
+    ()=>{const a=pick([8,9,10]),b=pick([21,22,23]);return {t:`**Caja de un supermercado.** Abre de ${hh(a)} a ${hh(b)}. Si se reinicia con clientes, se forma cola.`,a,b,p:0,u:0}},
+    ()=>{const d=pick([9,12,16,20,25]);return {t:`**Portátil de Nerea**, que estudia de 09:00 a 21:00. Tiene exámenes durante los próximos **${d} días** y no quiere que se instale nada hasta entonces.`,a:9,b:21,p:d,u:0}},
+    ()=>({t:'**Portátil de un comercial.** Trabaja de 08:00 a 18:00 en la calle, con los **datos del móvil**. Ya se quedó sin gigas una vez.',a:8,b:18,p:0,u:0}),
+    ()=>({t:'**Ordenador de casa de Iván**, que lo usa de 16:00 a 23:00. Le encanta **probar las novedades antes que nadie**, aunque fallen.',a:16,b:23,p:0,u:1})];
+  function wu(root){
+    const sig=bolsa(CL),caso=h('div',{class:'x-caso'}),fo=h('div',{class:'x-form'}),m=aviso(),ul=h('ul',{class:'x-chk'});let c,f;
+    root.append(h('p',{class:'lead'},'Deja Windows Update como necesita cada cliente.'),caso,fo,m,ul,h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn',onclick:chk},'Comprobar'),h('button',{class:'btn alt',onclick:nuevo},'Otro cliente')));
+    const ch=(t,v)=>{const i=h('input',{type:'checkbox','aria-label':t});i.checked=v;fo.append(h('label',{},i,t));return i},se=(t,v)=>{const s=h('select',{'aria-label':t},...Array.from({length:24},(_,i)=>h('option',{value:i},hh(i))));s.value=v;return s};
+    function nuevo(){c=sig()();root._c=c;caso.innerHTML=md(c.t);fo.innerHTML='';ul.innerHTML='';f={};f.u=ch('Obtener las últimas actualizaciones en cuanto estén disponibles',!c.u);f.p=h('input',{type:'number',min:0,max:60,'aria-label':'Días de pausa'});f.p.value=c.p?0:pick([0,14,35]);fo.append(h('label',{},'Pausar actualizaciones durante',f.p,'días (0 = sin pausa)'));f.a=se('Inicio de las horas activas',pick([0,1,2]));f.b=se('Fin de las horas activas',pick([4,5,6]));fo.append(h('label',{},'Horas activas: de',f.a,'a',f.b));f.n=ch('Notificarme cuando se requiera un reinicio',false);f.m=ch('Descargar actualizaciones en conexiones de uso medido',true);msg(m,'','Ajusta las opciones y pulsa «Comprobar».')}
+    function chk(){const L=[],p=+f.p.value||0,a=+f.a.value,b=+f.b.value,d=(b-a+24)%24;
+      L.push(f.u.checked===!!c.u?[1,c.u?'Novedades cuanto antes: lo que quiere.':'Sin novedades antes de tiempo.']:[0,c.u?'Quiere las novedades antes que nadie.':'Recibir novedades el primero es recibir también los fallos. Apágalo.']);
+      L.push(p>35?[0,'Pausa: Windows no deja pasar de 35 días.']:c.p?(p>=c.p?[1,'Pausa hasta después de los exámenes.']:[0,`Pausa: tiene que llegar a ${c.p} días.`]):p?[0,'Pausa: nadie lo ha pedido, y mientras tanto no llegan los arreglos de seguridad.']:[1,'Sin pausa: los arreglos de seguridad llegan.']);
+      L.push(a===c.a&&b===c.b?[1,'Horas activas: su horario.']:[0,d>18?'Horas activas: 18 como mucho.':`Horas activas: tienen que ser las de uso, de ${hh(c.a)} a ${hh(c.b)}.`]);
+      L.push(f.n.checked?[1,'Avisará antes de reiniciar.']:[0,'Aviso de reinicio: enciéndelo, para que no pille a nadie por sorpresa.']);L.push(f.m.checked?[0,'Uso medido: gastaría los datos del móvil. Apágalo.']:[1,'No gasta datos del móvil.']);
+      ul.innerHTML='';L.forEach(([k,t])=>ul.append(h('li',{'data-ok':k},(k?'✓ ':'✗ ')+t)));const ok=L.every(x=>x[0]);msg(m,ok?'good':'bad',ok?'✓ <b>Listo para entregar.</b>':'Revisa los que tienen ✗.')}
+    nuevo();
+  }
+
+  // ---------- ¿Cumple la 3-2-1? ----------
+  const SI=[['en el disco del ordenador','pc',0],['en otra carpeta del ordenador','pc',0],['en un disco externo, en el cajón','ext',0],['en un pendrive, en su mesilla','usb',0],['en un disco externo, en casa de su hermana','ext2',1],['en la nube','nube',1]];
+  function audita(root){
+    const q=h('div',{class:'x-caso'}),ca=h('div'),m=aviso();let ver;
+    root.append(h('p',{class:'lead',html:md('Revisa las copias de cada cliente con la regla **3-2-1**. El original también cuenta como copia.')}),q,ca,m,h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn',onclick:chk},'Comprobar'),h('button',{class:'btn alt',onclick:nuevo},'Otro cliente')));
+    const Q=bolsa([['Lucía','las fotos de su hija'],['Raúl','las facturas de su taller'],['Inés','su trabajo de fin de curso'],['Pedro','los vídeos de la boda'],['Marta','las canciones que ha compuesto']]);
+    function nuevo(){const [n,k]=Q(),L=[SI[0],...K.shuffle(SI.slice(1)).slice(0,r(1,3))],so=new Set(L.map(x=>x[1])).size,fu=L.some(x=>x[2]);q.innerHTML=md(`**${n}** tiene ${k}: ${L.map((x,i)=>x[0]).join('; ')}.`);root._L=L;
+      ver=filas(ca,[['¿Tiene **3 copias** o más?',L.length>=3,`Hay ${L.length}, contando el original.`],['¿Están en **2 soportes** distintos o más?',so>=2,so<2?'Todo está en el mismo disco: si se rompe, se va todo.':`Hay ${so} soportes distintos.`],['¿Hay **1 fuera** de casa?',fu,fu?'Si hay un incendio en casa, esa se salva.':'Un robo o un incendio se lo llevaría todo.']],'Sí','No');msg(m,'','Contesta a las tres.')}
+    function chk(){const x=ver();if(x===null)return msg(m,'','Te falta alguna por contestar.');msg(m,x?'good':'bad',x?'✓ <b>Bien revisado.</b> ¿Qué le recomendarías?':'Alguna está mal. Lee la explicación.')}
+    nuevo();
+  }
+
+  // ---------- ¿Qué versión restauro? ----------
+  const hm=t=>`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`;
+  const HI=bolsa([['Marta guardó **encima** de su novela un texto de prueba','novela.docx'],['un compañero **borró media tabla** y guardó','presupuesto.xlsx'],['un virus **cifró** el archivo','fotos.zip'],['Hugo **borró** el archivo y vació la papelera','trabajo.docx'],['el gato pisó el teclado y **se guardó** el destrozo','informe.docx']]);
+  function hist(){const [q,n]=HI(),ini=r(8,10)*60+pick([0,10,15]),cs=Array.from({length:5},(_,i)=>ini+i*60),k=r(1,3),t=cs[k]+r(8,52);
+    return {q:`A las **${hm(t)}**, ${q}. El Historial de archivos hace copia cada hora. ¿Qué copia de **${n}** recuperas?`,ops:cs.map(c=>[String(c),'Copia de las '+hm(c)]),r:String(cs[k]),por:`La **última de antes** del desastre: ${hm(cs[k])}. Las de después ya llevan el error, y las de antes tienen menos trabajo hecho.`+` Lo que se hizo entre las ${hm(cs[k])} y las ${hm(t)} se pierde.`}}
+
+  // ---------- 20auto-upgrades ----------
+  const CA=[['cada día',1],['cada semana',7],['nunca',0],['cada 3 días',3],['cada dos semanas',14]];
+  function auto(){const a=pick(CA.filter(x=>x[1])),b=pick(CA);return {html:K.md(`Quieren que este Ubuntu **mire la lista** de actualizaciones **${a[0]}** e **instale solo** los arreglos de seguridad **${b[0]}**.`)+'<pre style="font:500 15px/1.6 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0 0">APT::Periodic::Update-Package-Lists "A";\nAPT::Periodic::Unattended-Upgrade "B";</pre>',ans:[a[1],b[1]],sol:`el número son días: ${a[1]} es ${a[0]} y ${b[1]} es ${b[0]}.`+(b[1]?'':' Con 0, los arreglos de seguridad no se instalan solos: alguien tiene que hacerlo a mano.')}}
+
+  acts(document.getElementById('r-copias'),[
+    {label:'Windows Update a medida',render:wu},
+    {label:'Una actualización falla',render:el=>order(el,{intro:'El miércoles, el ordenador no imprime. El martes, sí. Ordena lo que haces.',top:'«Ayer funcionaba»',bottom:'Funciona y no vuelve a romperse esta semana',items:[{t:'Reiniciar el equipo',d:'Muchas actualizaciones terminan al arrancar.'},{t:'Mirar en el Historial qué se instaló y qué día'},{t:'Apuntar el número KB de la del martes'},{t:'Abrir «Desinstalar actualizaciones» y quitar esa'},{t:'Comprobar que ya imprime'},{t:'Pausar las actualizaciones unos días'}],done:'Pausar al final es lo que casi todos olvidan: sin eso, vuelve a entrar esa noche.'})},
+    {label:'Ubuntu se actualiza solo',render:el=>calc(el,{intro:'Completa el archivo <b>20auto-upgrades</b>. Escribe los dos números.',fields:[{label:'A'},{label:'B'}],make:auto,start:'¿Cuántos días? Nunca es 0.'})},
+    {label:'¿Es una copia?',render:el=>sort(el,{intro:'¿Es una **copia de seguridad** de verdad?',buckets:[{id:'c',name:'Sí es una copia',sub:'Otra, en otro sitio'},{id:'s',name:'Es sincronización',sub:'Lo mismo en todos lados'},{id:'n',name:'No es nada de eso',sub:'No salva tus archivos'}],items:[
+      {t:'El Historial de archivos en un disco externo',b:'c'},{t:'Una imagen del disco hecha con Rescuezilla en otro disco',b:'c',why:'Guarda todo, también tus archivos.'},{t:'Copiar las fotos a un disco y dejarlas también en el PC',b:'c'},{t:'Copias de seguridad de Ubuntu en un disco USB',b:'c'},{t:'OneDrive: borras aquí y se borra allí',b:'s'},{t:'La misma carpeta en el PC y en el móvil, siempre igual',b:'s'},{t:'La misma foto en Escritorio y en Imágenes',b:'n',why:'Es el mismo disco.'},{t:'Un punto de restauración',b:'n',why:'Guarda el sistema, no tus documentos.'},{t:'Pasar los vídeos al externo y borrarlos del PC',b:'n',why:'Sigue habiendo uno solo.'}]})},
+    {label:'Revisa la 3-2-1',render:audita},
+    {label:'¿Qué versión recupero?',render:el=>elige(el,{intro:'Alguien ha metido la pata. Elige la copia que **menos trabajo pierde** y no tiene el error.',make:hist,otro:'Otro desastre'})},
+    {label:'Test',render:el=>quiz(el,{questions:[
+      {q:'¿Quién actualiza **Windows y sus controladores**?',o:['Windows Update','El Panel de control','La Microsoft Store'],a:0},
+      {q:'¿Qué hace `winget upgrade --all`?',o:['Actualiza los programas de Windows','Pasa el equipo de Windows a Ubuntu','Borra las copias de seguridad'],a:0},
+      {q:'¿Cuándo se actualiza la **BIOS**?',o:['Solo si hay un motivo','Cada vez que enciendes','Una vez por semana'],a:0,why:'Si falla a mitad, el equipo no arranca.'},
+      {q:'¿Qué son las **horas activas**?',o:['Un rato en el que no se reinicia solo','El rato en el que busca actualizaciones','Las horas que lleva encendido el equipo'],a:0},
+      {q:'¿Cuántas horas activas se pueden poner **como mucho**?',o:['18','12','24'],a:0},
+      {q:'¿Hasta cuánto se puede **pausar** de una vez?',o:['Hasta 35 días','Hasta 7 días','Hasta 6 meses'],a:0},
+      {q:'¿Qué peligro tiene alargar la **pausa** meses?',o:['No llegan los arreglos de seguridad','Windows deja de estar activado','Se borran los puntos de restauración'],a:0},
+      {q:'En 2026, ¿qué cambió con los **reinicios**?',o:['Se juntan en uno al mes','Ya no hacen falta nunca','Hay que hacer uno al día'],a:0},
+      {q:'Hay una actualización esperando y tienes prisa. ¿Puedes solo **apagar**?',o:['Sí: sale también Apagar normal','No: hay que esperar a que acabe','Solo si desenchufas el equipo'],a:0},
+      {q:'¿Qué es un número que empieza por **KB**?',o:['El nombre de una actualización','El tamaño de una fotografía','El código de un dispositivo'],a:0},
+      {q:'¿Dónde ves qué se instaló el martes?',o:['En el Historial de actualizaciones','En el Administrador de dispositivos','En la papelera de reciclaje'],a:0},
+      {q:'Quitas una actualización que fallaba. ¿Y después?',o:['Pausar unos días','Borrar el historial','Desactivar la red'],a:0,why:'Si no, vuelve a entrar.'},
+      {q:'Se instaló una **versión nueva** de Windows y va mal. ¿Cuántos días tienes para volver?',o:['10','35','60'],a:0},
+      {q:'¿Qué hace la opción de **uso medido**?',o:['Evita gastar los datos del móvil','Mide las horas que usas el equipo','Limita el tamaño de las fotos'],a:0},
+      {q:'La caja de una tienda abre de 9 a 22. ¿Qué horas activas?',o:['De 9:00 a 22:00','De 22:00 a 9:00','De 0:00 a 9:00'],a:0},
+      {q:'¿Quién instala solo los arreglos en **Ubuntu**?',o:['unattended-upgrades','gsettings set update','update-grub'],a:0},
+      {q:'En 20auto-upgrades, ¿qué quiere decir un **0**?',o:['Nunca','Cada día','Siempre'],a:0},
+      {q:'¿Y un **7**?',o:['Cada semana','Siete veces al día','Cada siete meses'],a:0},
+      {q:'apt dice que otro programa está actualizando. ¿Qué haces?',o:['Esperar unos minutos','Reinstalar Ubuntu entero','Apagar tirando del cable'],a:0},
+      {q:'¿Qué es una **copia de seguridad**?',o:['Otra copia, guardada en otro sitio','Mover los archivos a otro disco','Poner contraseña a los archivos'],a:0},
+      {q:'¿Por qué OneDrive **no basta**?',o:['Lo que borras aquí se borra allí','Solo admite fotos, no documentos','No funciona con Windows 11'],a:0},
+      {q:'¿Qué significa el **3** de 3-2-1?',o:['Tres copias, con el original','Tres discos del mismo tipo','Tres copias cada semana'],a:0},
+      {q:'¿Y el **2**?',o:['Dos soportes distintos','Dos personas distintas','Dos copias cada día'],a:0},
+      {q:'¿Y el **1**?',o:['Una copia fuera de casa','Una copia en la papelera','Una copia cada año'],a:0},
+      {q:'¿Por qué se **desconecta** el disco de la copia?',o:['Para que un virus no lo cifre','Para que no gaste tanta luz','Para que Windows arranque antes'],a:0},
+      {q:'¿Qué tiene de especial el **Historial de archivos**?',o:['Guarda varias versiones','Guarda todo el sistema','Funciona sin otro disco'],a:0},
+      {q:'¿Cada cuánto revisa los cambios el Historial?',o:['Cada hora','Cada mes','Cada semana'],a:0},
+      {q:'¿Qué copia sirve si se **rompe el disco** y quieres todo igual?',o:['Una imagen del disco','Un punto de restauración','Una carpeta duplicada'],a:0},
+      {q:'Se estropeó un archivo a las 11:40. ¿Qué versión eliges?',o:['La última de antes de las 11:40','La primera de después de las 11:40','La más antigua que encuentres'],a:0},
+      {q:'¿Cómo sabes que una copia **funciona**?',o:['Recuperando un archivo de prueba','Mirando cuánto ocupa el disco','Esperando a que haya una avería'],a:0}]})}
+  ]);
+})();
+/* ================= S4 · RECUPERAR EL SISTEMA ================= */
+(function(){
+  const {acts,sort,order,quiz,h,md,msg}=K,{bolsa,aviso,elige,filas}=U5;
+
+  // ---------- ¿Qué queda? ----------
+  const HE=[['Restaurar sistema','con un punto de anteayer','rs'],['Restauración a un momento dado','con la foto de anoche','md'],['Solucionar problemas mediante Windows Update','','wu'],['Restablecer este equipo','con «Mantener mis archivos»','ra'],['Restablecer este equipo','con «Quitar todo»','rt']];
+  const QU={rs:[1,1,1,0,1],md:[1,0,1,0,1],wu:[1,1,1,1,1],ra:[1,1,0,0,1],rt:[0,0,0,0,1]};
+  const PQ={rs:['No toca los documentos.','No toca los documentos, tampoco los nuevos.','Ya estaba cuando se hizo el punto.','Se instaló **después** del punto.'],md:['Anoche ya existían.','Anoche no existía: **desaparece**.','Anoche ya estaba.','Anoche no estaba.'],wu:['Reinstala Windows y conserva todo.','Conserva todo.','Conserva todo.','Conserva todo, también lo nuevo.'],ra:['Los archivos se mantienen.','Los archivos se mantienen.','Los programas se borran **siempre**.','Los programas se borran siempre.'],rt:['Quitar todo es todo.','Quitar todo es todo.','También los programas.','También los programas.']};
+  function queda(root){
+    const sig=bolsa(HE),q=h('div',{class:'x-caso'}),ca=h('div'),m=aviso();let ver;
+    root.append(h('p',{class:'lead'},'Antes de pulsar el botón hay que saber qué se va a perder. Marca qué pasa con cada cosa.'),q,ca,m,h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn',onclick:chk},'Comprobar'),h('button',{class:'btn alt',onclick:nuevo},'Otro caso')));
+    const A=bolsa(['Las fotos del verano pasado','Las facturas del año pasado']),B=bolsa(['El trabajo que ha escrito esta mañana','La hoja de cálculo que ha creado hoy']),C=bolsa(['El programa de contabilidad, instalado hace un año','El editor de fotos, instalado hace seis meses']),D=bolsa(['Un juego instalado hoy','Un programa instalado esta mañana']);
+    function nuevo(){const [n,s,k]=sig();root._k=k;q.innerHTML=md(`Vas a usar **${n}**${s?' '+s:''}.`);const t=[A(),B(),C(),D(),'Un documento de hoy que está en OneDrive'];ver=filas(ca,K.shuffle(t.map((x,i)=>[x,!!QU[k][i],i===4?'Está en la nube: no depende de este ordenador.':PQ[k][i]])),'Sigue ahí','Se pierde');msg(m,'','Marca las cinco.')}
+    function chk(){const x=ver();if(x===null)return msg(m,'','Te falta alguna por marcar.');msg(m,x?'good':'bad',x?'✓ <b>Eso es.</b> Ahora puedes explicárselo al cliente antes de hacerlo.':'Alguna no es así. Lee por qué.')}
+    nuevo();
+  }
+
+  // ---------- WinRE ----------
+  const ME={'Elegir una opción':[['Continuar','Salir e iniciar Windows','*win'],['Usar un dispositivo','Arrancar desde un USB','*usb'],['Solucionar problemas','Restablecer o ver opciones avanzadas','Solucionar problemas'],['Apagar el equipo','','*off']],
+    'Solucionar problemas':[['Restablecer este equipo','Conservar o quitar tus archivos','rest'],['Restauración a un momento dado','Volver a una foto automática reciente','mom'],['Opciones avanzadas','','Opciones avanzadas']],
+    'Opciones avanzadas':[['Reparación de inicio','Corregir problemas que impiden cargar Windows','rep'],['Configuración de inicio','Cambiar cómo arranca Windows','Configuración de inicio'],['Símbolo del sistema','Escribir órdenes','cmd'],['Desinstalar actualizaciones','Quitar las instaladas hace poco','act'],['Configuración de firmware UEFI','Cambiar ajustes del firmware','uefi'],['Restaurar sistema','Usar un punto de restauración','sis']],
+    'Configuración de inicio':[['4) Habilitar modo seguro','','seg'],['5) Habilitar modo seguro con funciones de red','','red'],['6) Habilitar modo seguro con símbolo del sistema','','scmd']]};
+  const CW=[
+    ['Desde la **actualización del martes** sale una pantalla negra al arrancar.','act','Lo que ha cambiado es la actualización: se quita.'],
+    ['Windows **no arranca** y nadie sabe por qué. No se ha instalado nada.','rep','Es la primera que se prueba: lo intenta ella sola.'],
+    ['Se reinicia solo desde que instaló un **controlador**. Quieres entrar con **lo mínimo** y desinstalarlo. No necesitas Internet.','seg','Modo seguro: tecla 4.'],
+    ['Quieres entrar con lo mínimo, pero tienes que **descargar** el controlador bueno.','red','Con funciones de red: tecla 5.'],
+    ['Hay un **punto de restauración** del lunes, cuando todo iba bien. El cliente tiene documentos **de hoy** sin copiar.','sis','No toca los documentos.'],
+    ['El USB de instalación no arranca porque hay que cambiar el **orden de arranque**.','uefi','Es un ajuste del firmware.'],
+    ['Ya has probado todo lo demás y no ha funcionado. Los archivos **están copiados** en un disco externo.','rest','Es el último recurso, y con copia hecha.'],
+    ['No hay ningún punto de restauración, pero Windows guardó solo una **foto completa anoche**. Hoy no se ha hecho nada en el equipo.','mom','Todo vuelve a anoche. Hoy no se ha creado nada: no se pierde nada.']];
+  function winre(root){
+    const sig=bolsa(CW),q=h('div',{class:'x-caso'}),re=h('div',{class:'x-re'}),m=aviso(),sc=h('div',{class:'k-score'});let c,pi,fin,fallo,ok=0,tot=0;
+    root.append(h('p',{class:'lead'},'El equipo ha arrancado en la pantalla azul. Navega hasta la herramienta que toca.'),sc,q,re,m,h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn',onclick:nuevo},'Otro equipo')));
+    function nuevo(){c=sig();pi=['Elegir una opción'];fin=fallo=false;root._sol=c[1];q.innerHTML=md(c[0]);msg(m,'','Entra en los menús: hasta que no eliges una herramienta, no pasa nada.');pinta()}
+    function pinta(){sc.innerHTML=`<span>A la primera: <b>${ok}/${tot}</b></span>`;re.innerHTML='';const t=pi[pi.length-1];if(pi.length>1)re.append(h('button',{class:'at',onclick:()=>{pi.pop();pinta()}},'← Atrás'));re.append(h('h4',{},t),h('div',{class:'m'},...ME[t].map(([a,b,k])=>h('button',{onclick:()=>va(k)},a,b?h('small',{},b):''))))}
+    function va(k){if(ME[k]){pi.push(k);return pinta()}if(fin)return;
+      if(k[0]==='*')return msg(m,'',{'*win':'Vuelve a intentar arrancar… y falla otra vez. Sigue en la pantalla azul.','*usb':'No hay ningún USB conectado.','*off':'Apagar no lo arregla.'}[k]);
+      if(k===c[1]){fin=true;tot++;if(!fallo)ok++;pinta();return msg(m,'good','✓ <b>Esa es.</b> '+md(c[2]))}
+      fallo=true;msg(m,'bad','✗ '+(k==='rest'?'Restablecer borra los programas. Todavía hay algo <b>más suave</b> que probar.':k==='mom'?'Devuelve también los <b>documentos</b> a esa foto, y aquí hay una opción mejor.':k==='cmd'||k==='scmd'?'Para quien sabe exactamente qué escribir. Hay una herramienta que lo hace sola.':(k==='seg'&&c[1]==='red')?'En ese modo no hay Internet, y tienes que descargar algo.':(k==='red'&&c[1]==='seg')?'También entrarías, pero no necesitas la red: cuantas menos cosas cargue, mejor.':'Eso no ataca lo que ha cambiado en este equipo. Vuelve a leer el caso.'))}
+    nuevo();
+  }
+
+  const OP=[['des','Deshacer lo último'],['sis','Restaurar sistema'],['wu','Reinstalar con Windows Update'],['res','Restablecer'],['lim','Instalación limpia desde USB']];
+  const CE=bolsa([
+    ['Windows abre bien. Desde que instaló un programa de **karaoke** ayer, no suena nada.','des','Se desinstala ese programa.'],
+    ['Desde que se actualizó el **controlador** de la gráfica, hay rayas en la pantalla.','des','Revertir al controlador anterior.'],
+    ['Alguien tocó **muchas cosas** ayer y no recuerda cuáles. Hay un punto de restauración del lunes.','sis','Vuelve el sistema a ese día sin tocar los documentos.'],
+    ['Instaló cinco programas y tres controladores el mismo día. Hay un punto **de antes**.','sis','Más rápido que deshacer los ocho a mano.'],
+    ['Los menús y la tienda fallan desde hace meses. No hay puntos de restauración y **no quiere perder los programas**.','wu','Pone Windows de nuevo y conserva todo.'],
+    ['Windows está dañado y no se sabe por qué. Tiene un programa **carísimo** que no puede volver a instalar.','wu','Es la única reinstalación que conserva los programas.'],
+    ['**Vende el portátil** mañana.','res','Quitar todo, con la opción de limpiar datos.'],
+    ['Se han probado los pasos anteriores y sigue mal. Los archivos **están copiados** y los programas da igual perderlos.','res','Mantener mis archivos, y a reinstalar programas.'],
+    ['Hay un **virus** que vuelve cada vez que se borra, incluso después de restablecer.','lim','De cero, desde un USB hecho en otro ordenador.'],
+    ['Se ha roto el disco y se ha puesto **uno nuevo, vacío**.','lim','No hay nada que recuperar en ese disco.']]);
+  const OU=[['old','Arrancar con un núcleo más antiguo'],['clean','clean'],['dpkg','dpkg'],['fsck','fsck'],['grub','grub'],['resume','resume']];
+  const CU=bolsa([
+    ['Desde la **última actualización del núcleo**, Ubuntu se queda parado al arrancar.','old','El núcleo anterior sigue guardado: es volver atrás.'],
+    ['Ayer actualizaste y hoy no arranca. Con el **otro núcleo** de la lista probablemente sí.','old','Opciones avanzadas → el de número más bajo.'],
+    ['El disco está **lleno del todo** y no llega al escritorio.','clean','Libera espacio.'],
+    ['Se fue la luz **a mitad de instalar** un programa y quedó a medias.','dpkg','Termina de configurar los paquetes.'],
+    ['Avisa de **errores en el sistema de archivos** tras un apagón.','fsck','Los comprueba y los repara.'],
+    ['El **menú de arranque** ha perdido una de sus entradas.','grub','Vuelve a crear el menú.'],
+    ['Ya lo has arreglado y quieres **seguir arrancando**.','resume','Resume = continuar.']]);
+
+  acts(document.getElementById('r-recuperar'),[
+    {label:'La escalera',render:el=>order(el,{intro:'Ordena de la **más suave** a la **más drástica**.',top:'Casi no se nota',bottom:'No queda nada',items:[{t:'Desinstalar la última actualización'},{t:'Restaurar sistema',d:'Se van los programas nuevos.'},{t:'Restaurar a un momento dado',d:'También vuelven atrás los archivos.'},{t:'Reinstalar con Windows Update',d:'Windows nuevo, y conserva todo.'},{t:'Restablecer con «Mantener mis archivos»',d:'Se pierden todos los programas.'},{t:'Instalación limpia desde un USB'}],done:'Se para en cuanto se arregla.'})},
+    {label:'¿Qué queda?',render:queda},
+    {label:'Dos máquinas del tiempo',render:el=>sort(el,{intro:'¿De cuál habla cada frase?',buckets:[{id:'s',name:'Restaurar sistema',sub:'Puntos de restauración'},{id:'m',name:'A un momento dado',sub:'Foto automática'},{id:'d',name:'Las dos',sub:'Es igual'}],items:[
+      {t:'No toca tus documentos',b:'s'},{t:'Tus documentos también vuelven atrás',b:'m'},{t:'Guarda como mucho 72 horas',b:'m'},{t:'Puede guardar hasta 60 días',b:'s'},{t:'Puedes crear el punto tú cuando quieras',b:'s'},{t:'La hace Windows solo, cada día más o menos',b:'m'},{t:'Se puede usar desde Windows, sin pantalla azul',b:'s'},{t:'Se puede usar desde WinRE',b:'d'},{t:'Lo instalado después desaparece',b:'d'},{t:'No sirve si se rompe el disco',b:'d',why:'Las dos se guardan en el mismo disco.'}]})},
+    {label:'La pantalla azul',render:winre},
+    {label:'¿Cuál usas primero?',render:el=>elige(el,{intro:'Elige la opción **más suave** que arregla el problema.',ops:OP,otro:'Otro cliente',make(){const c=CE();return {q:c[0],r:c[1],por:c[2]}}})},
+    {label:'Ubuntu no arranca',render:el=>elige(el,{intro:'Estás en GRUB, en **Opciones avanzadas para Ubuntu**. ¿Qué eliges? Lo que está en inglés es del menú de **recovery mode**.',ops:OU,make(){const c=CU();return {q:c[0],r:c[1],por:c[2]}}})},
+    {label:'Test',render:el=>quiz(el,{questions:[
+      {q:'¿En qué orden se prueban los métodos?',o:['De más suave a más drástico','De más drástico a más suave','En el orden en que se te ocurran'],a:0},
+      {q:'¿Cuál es la **primera pregunta** ante una avería?',o:['¿Qué ha cambiado?','¿Cuánto costó?','¿Tiene garantía?'],a:0},
+      {q:'¿Por qué no se empieza por **formatear**?',o:['Se pierden programas y ajustes','Windows no lo permite nunca','Hace falta permiso de Microsoft'],a:0},
+      {q:'¿Qué le pasa a tus documentos con **Restaurar sistema**?',o:['Nada: no los toca','Vuelven a ese día','Se borran todos'],a:0},
+      {q:'¿Qué programas se van con Restaurar sistema?',o:['Los instalados después del punto','Los instalados antes del punto','Todos los que no son de Windows'],a:0},
+      {q:'¿Cuánto dura como mucho un **punto de restauración**?',o:['60 días','72 horas','35 días'],a:0},
+      {q:'¿Qué botón enseña los programas que se van a perder?',o:['Buscar programas afectados','Limpiar datos de la unidad','Desinstalar actualizaciones'],a:0},
+      {q:'Restaurar sistema no deja elegir ningún punto. ¿Qué puede pasar?',o:['Que la protección estaba apagada','Que Windows no está activado','Que falta memoria RAM en el equipo'],a:0},
+      {q:'¿Qué hace la restauración **a un momento dado** con el trabajo de hoy, si vuelves a ayer?',o:['Lo hace desaparecer','Lo guarda en un USB','No lo toca para nada'],a:0},
+      {q:'¿Cuánto tiempo guarda esas fotos?',o:['Hasta 72 horas','Hasta 60 días','Hasta un año'],a:0},
+      {q:'¿Desde dónde se usa «a un momento dado»?',o:['Desde WinRE','Desde la BIOS','Desde el Bloc de notas'],a:0},
+      {q:'¿Qué es **WinRE**?',o:['El entorno de recuperación','Una versión de Ubuntu','Un antivirus de Windows'],a:0},
+      {q:'¿Por qué WinRE funciona aunque Windows esté roto?',o:['Tiene su propia partición','Se guarda en la memoria RAM','Está dentro de la impresora'],a:0},
+      {q:'¿Cómo entras en WinRE si Windows **funciona**?',o:['Mayús pulsada y Reiniciar','Ctrl pulsada y Bloquear','Alt pulsada y Suspender'],a:0},
+      {q:'No sale WinRE de ninguna forma. ¿Qué usas?',o:['El USB de instalación','Un ratón diferente','El cable de red'],a:0},
+      {q:'No arranca y no sabes por qué. ¿Qué pruebas **primero**?',o:['Reparación de inicio','Restablecer este equipo','Instalación limpia'],a:0},
+      {q:'¿Qué carga el **modo seguro**?',o:['Lo mínimo para arrancar','Todo, pero más despacio','Solo el navegador web'],a:0},
+      {q:'En modo seguro va bien y en el normal no. ¿De quién es la culpa?',o:['De un controlador o un programa','Del disco, que está roto del todo','De la fuente de alimentación'],a:0},
+      {q:'¿Qué tecla entra en **modo seguro sin red**?',o:['La 4','La 5','La 1'],a:0},
+      {q:'¿Cómo se sale del modo seguro?',o:['Reiniciando','Con la tecla 5','Formateando'],a:0},
+      {q:'¿Cuántos números tiene la clave de recuperación de **BitLocker**?',o:['48','4','16'],a:0},
+      {q:'¿Dónde suele estar esa clave?',o:['En la cuenta de Microsoft del dueño','En una pegatina debajo del teclado','En el Administrador de dispositivos'],a:0},
+      {q:'¿Qué reinstalación **conserva los programas**?',o:['La de Windows Update','La limpia desde un USB','Restablecer este equipo'],a:0},
+      {q:'¿Qué se pierde con «**Mantener mis archivos**»?',o:['Los programas y los ajustes','Las fotos y los documentos','Nada: se queda todo igual'],a:0},
+      {q:'¿Qué eliges si vas a **vender** el ordenador?',o:['Quitar todo y limpiar datos','Mantener mis archivos','Restaurar sistema a ayer'],a:0},
+      {q:'Está restableciendo y lleva 20 minutos **en negro**. ¿Qué haces?',o:['Esperar: es normal','Apagarlo del botón','Quitarle el disco'],a:0},
+      {q:'¿Cuándo se hace el **USB de recuperación**?',o:['Cuando todo funciona','Cuando ya no arranca','Cuando se vende'],a:0},
+      {q:'Ubuntu falla desde que se actualizó el núcleo. ¿Qué haces?',o:['Arrancar con el núcleo anterior','Borrar la partición de Ubuntu','Entrar en WinRE con Mayús'],a:0},
+      {q:'¿Qué hace **dpkg** en el recovery mode?',o:['Repara paquetes a medias','Borra el disco entero','Cambia la contraseña'],a:0},
+      {q:'¿Desde dónde se entra en el recovery mode?',o:['Desde el menú de GRUB','Desde Windows Update','Desde el escritorio'],a:0}]})}
+  ]);
+})();
+</script></body></html>
