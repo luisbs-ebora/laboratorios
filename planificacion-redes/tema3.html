@@ -1,0 +1,932 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Laboratorio de Planificación de Redes · Tema 3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Open+Sans:wght@400;600;700&family=Poppins:wght@600;700&display=swap">
+<style>
+:root{
+  --bg:#F4F6F8; --surface:#FFFFFF; --ink:#0E1B32; --muted:#55697C; --line:#C9D5DF;
+  --accent:#00B8CF; --accent-ink:#17627C; --chip:#DFF5F9; --warn:#C9741F; --warn-bg:#FCE6CC;
+  --bad:#C2412D; --bad-bg:#FBE1DC; --good:#1F8A5B; --good-bg:#DDF2E7;
+  --lamp:#FFC93C; --lamp-glow:rgba(255,201,60,.55); --lamp-off:#DCE3EA;
+  --l-app:#FBE3C4; --l-tcp:#CFEAF7; --l-ip:#D9EBD0; --l-eth:#E6DCF4;
+  --f-head:'Poppins',system-ui,sans-serif; --f-body:'Open Sans',system-ui,sans-serif; --f-mono:'IBM Plex Mono',ui-monospace,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0B1628; --surface:#12223A; --ink:#E6EEF6; --muted:#93A7BC; --line:#2A4362;
+  --accent:#2BD3EA; --accent-ink:#6FE3F2; --chip:#143553; --warn:#F0A961; --warn-bg:#4A3218;
+  --bad:#F37563; --bad-bg:#4A1E1A; --good:#43C88D; --good-bg:#163B2B;
+  --lamp:#FFD25A; --lamp-glow:rgba(255,210,90,.45); --lamp-off:#24384F;
+  --l-app:#5A3E1E; --l-tcp:#18405C; --l-ip:#27482D; --l-eth:#3B3059; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0B1628; --surface:#12223A; --ink:#E6EEF6; --muted:#93A7BC; --line:#2A4362;
+  --accent:#2BD3EA; --accent-ink:#6FE3F2; --chip:#143553; --warn:#F0A961; --warn-bg:#4A3218;
+  --bad:#F37563; --bad-bg:#4A1E1A; --good:#43C88D; --good-bg:#163B2B;
+  --lamp:#FFD25A; --lamp-glow:rgba(255,210,90,.45); --lamp-off:#24384F;
+  --l-app:#5A3E1E; --l-tcp:#18405C; --l-ip:#27482D; --l-eth:#3B3059; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:400 18px/1.5 var(--f-body)}
+.wrap{max-width:1240px;margin:0 auto;padding:20px 20px 48px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;border-top:6px solid var(--accent);padding-top:18px}
+.eyebrow{font:600 13px/1.2 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent-ink)}
+h1{font:700 clamp(28px,4vw,40px)/1.1 var(--f-head);margin:6px 0 0;text-wrap:balance}
+.speed{display:flex;align-items:center;gap:10px;font:600 15px var(--f-body);color:var(--muted)}
+nav.tabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin:20px 0 22px}
+.tab{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:12px 14px;background:var(--surface);border:2px solid var(--line);border-radius:10px;min-width:0}
+.tab b{font:600 17px/1.25 var(--f-head)}
+.tab span{font:600 12px var(--f-mono);color:var(--muted);letter-spacing:.03em}
+.tab[aria-selected="true"]{border-color:var(--accent);background:var(--chip)}
+.tab:focus-visible,.btn:focus-visible,.seg button:focus-visible,.bulb:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px clamp(16px,3vw,30px) 26px}
+.panel h2{font:700 clamp(24px,3vw,30px)/1.2 var(--f-head);margin:0;text-wrap:balance}
+.lead{color:var(--muted);margin:6px 0 18px;max-width:70ch}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.btn{all:unset;cursor:pointer;font:600 17px var(--f-head);padding:12px 20px;border-radius:10px;background:var(--ink);color:var(--surface);text-align:center}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn[disabled]{opacity:.4;cursor:default}
+.seg{display:inline-flex;border:2px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{all:unset;cursor:pointer;padding:10px 18px;font:600 16px var(--f-head)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+input[type=number],select{font:600 20px var(--f-mono);padding:8px 10px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:7.5em}
+select{width:auto}
+label.lbl{font:600 15px var(--f-body);color:var(--muted)}
+.note{background:var(--chip);border-radius:10px;padding:14px 18px;margin-top:18px;max-width:80ch}
+.note b{font-family:var(--f-head)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:860px){.grid2{grid-template-columns:1fr}}
+.svgbox{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.svgbox svg{display:block;width:100%;min-width:560px;height:auto}
+svg text{font-family:var(--f-body);fill:var(--ink)}
+.mono{font-family:var(--f-mono)}
+.log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;max-height:420px;overflow:auto}
+.log li{padding:10px 12px;border-left:4px solid var(--accent);background:var(--bg);border-radius:6px;font-size:16px}
+.log li.bad{border-color:var(--bad);background:var(--bad-bg)}
+.log li.good{border-color:var(--good);background:var(--good-bg)}
+.log li.warn{border-color:var(--warn);background:var(--warn-bg)}
+.side h3{font:600 15px var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--accent-ink);margin:0 0 10px}
+
+/* ===== Kit de actividades (clasificar, ordenar, test) ===== */
+.k-acts{margin:0 0 18px}
+.k-stage{min-height:120px}
+.k-msg{border-radius:12px;padding:12px 16px;background:var(--bg);border:2px solid var(--line);font-size:17px;margin:12px 0;min-height:52px}
+.k-msg.good{background:var(--good-bg);border-color:var(--good)}
+.k-msg.bad{background:var(--bad-bg);border-color:var(--bad)}
+.k-msg.warn{background:var(--warn-bg);border-color:var(--warn)}
+.k-msg b{font-family:var(--f-head)}
+.k-score{font:600 15px var(--f-mono);color:var(--muted);display:flex;gap:18px;flex-wrap:wrap}
+.k-score b{color:var(--ink)}
+.k-pool{display:flex;flex-wrap:wrap;gap:8px;padding:12px;border:2px dashed var(--line);border-radius:12px;min-height:64px;background:var(--bg);margin:10px 0 14px}
+.k-pool:empty::after{content:'¡Todas colocadas!';font:600 16px var(--f-head);color:var(--good);padding:8px}
+.k-chip{all:unset;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;padding:9px 13px;border-radius:10px;border:2px solid var(--line);background:var(--surface);font:600 16px/1.3 var(--f-body);max-width:100%;overflow-wrap:anywhere}
+.k-chip.sel{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent)}
+.k-chip.ok{background:var(--good-bg);border-color:var(--good);cursor:default}
+.k-chip.shake{animation:kshake .35s}
+.k-chip:focus-visible,.k-bucket:focus-visible,.k-opt:focus-visible,.k-oi:focus-visible,.k-tok:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.k-ghost{position:fixed;z-index:50;pointer-events:none;opacity:.92;transform:translate(-50%,-50%) scale(1.05);box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.k-buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px}
+.k-bucket{border:2px solid var(--line);border-radius:12px;padding:10px;background:var(--surface);min-height:120px;display:flex;flex-direction:column;gap:6px;cursor:pointer;min-width:0}
+.k-bucket.over{border-color:var(--accent);background:var(--chip)}
+.k-bucket.armed{border-style:dashed;border-color:var(--accent)}
+.k-bucket h4{margin:0 0 4px;font:700 17px/1.2 var(--f-head)}
+.k-bucket h4 small{display:block;font:600 12px var(--f-mono);color:var(--muted);letter-spacing:.03em;margin-top:2px}
+.k-bucket .k-chip{font-size:14px;padding:6px 9px}
+@keyframes kshake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.k-olist{list-style:none;margin:10px 0;padding:0;display:flex;flex-direction:column;gap:8px;max-width:860px}
+.k-oi{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--surface);cursor:pointer}
+.k-oi .n{font:700 18px var(--f-mono);color:var(--muted);min-width:1.6em;text-align:center}
+.k-oi .t{font:600 17px/1.35 var(--f-body)}
+.k-oi .t small{display:block;font-weight:400;color:var(--muted);font-size:14px}
+.k-oi .mv{display:flex;gap:4px}
+.k-oi .mv button{all:unset;cursor:pointer;width:38px;height:38px;border-radius:8px;border:2px solid var(--line);text-align:center;font:700 18px/34px var(--f-mono);background:var(--bg)}
+.k-oi.sel{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent)}
+.k-oi.ok{border-color:var(--good);background:var(--good-bg)}
+.k-oi.ko{border-color:var(--bad);background:var(--bad-bg)}
+.k-olabel{font:600 13px var(--f-mono);color:var(--accent-ink);text-transform:uppercase;letter-spacing:.06em}
+.k-q{max-width:900px}
+.k-q .qn{font:600 14px var(--f-mono);color:var(--muted)}
+.k-q .qt{font:700 clamp(20px,2.4vw,24px)/1.3 var(--f-head);margin:6px 0 14px;text-wrap:pretty}
+.k-q .qfig{margin:0 0 14px}
+.k-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px}
+.k-opt{all:unset;cursor:pointer;padding:14px 16px;border:2px solid var(--line);border-radius:10px;background:var(--surface);font:600 17px/1.35 var(--f-body)}
+.k-opt:hover{border-color:var(--accent)}
+.k-opt.ok{border-color:var(--good);background:var(--good-bg)}
+.k-opt.ko{border-color:var(--bad);background:var(--bad-bg)}
+.k-opt[disabled]{cursor:default}
+.k-bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:6px 0 12px;max-width:900px}
+.k-bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+.k-end{font:700 24px var(--f-head);margin:8px 0}
+.k-two{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px;align-items:start}
+.k-two.wide{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)}
+@media (max-width:900px){.k-two,.k-two.wide{grid-template-columns:minmax(0,1fr)}}
+.k-two>*{min-width:0}
+.k-tok{all:unset;cursor:pointer;font:700 clamp(18px,2.4vw,26px) var(--f-mono);padding:8px 12px;border-radius:8px;border:2px solid var(--line);background:var(--surface)}
+.k-tok.seen{background:var(--chip);border-color:var(--accent)}
+.k-tok.sel{box-shadow:0 0 0 3px var(--accent)}
+.k-toks{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.k-tbl{border-collapse:collapse;font-size:16px;width:100%}
+.k-tbl th,.k-tbl td{border:1px solid var(--line);padding:7px 9px;text-align:left}
+.k-tbl th{background:var(--bg);font:600 13px var(--f-mono);text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.k-tbl tr.hl td{background:var(--warn-bg)}
+.k-tbl tr.new td{background:var(--good-bg);animation:pop .4s}
+.k-tbl td.fk,.k-tbl td.pk{font-family:var(--f-mono);font-weight:700}
+.k-tbl td.fk button{all:unset;cursor:pointer;color:var(--accent-ink);text-decoration:underline;text-underline-offset:3px}
+.k-tbl td.chg{background:var(--good-bg);font-weight:700}
+.k-tblwrap{overflow-x:auto;border-radius:10px;border:1px solid var(--line);background:var(--surface)}
+.k-cap{font:700 16px var(--f-head);margin:14px 0 6px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.k-cap small{font:600 12px var(--f-mono);color:var(--muted)}
+.k-mission{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.k-mission li{padding:10px 12px;border-radius:8px;background:var(--bg);border-left:4px solid var(--line);font-size:16px}
+.k-mission li.cur{border-color:var(--accent);background:var(--chip)}
+.k-mission li.done{border-color:var(--good);background:var(--good-bg)}
+.k-mission li.done::before{content:'✓ ';font-weight:700;color:var(--good)}
+.k-term{background:#0C1220;color:#D8E1EA;border-radius:12px;padding:14px 16px;font:500 15px/1.5 var(--f-mono);min-height:340px;max-height:460px;overflow:auto;border:2px solid var(--line)}
+.k-term .pr{color:#7FE3A0}
+.k-term .ps{color:#7CC4FF}
+.k-term .er{color:#FF9C8C}
+.k-term .wn{color:#FFD27A}
+.k-term pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}
+.k-term .in{display:flex;gap:8px;align-items:center}
+.k-term input{all:unset;flex:1;min-width:0;color:#fff;caret-color:#7FE3A0}
+.k-chips2{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.k-chips2 button{all:unset;cursor:pointer;font:600 14px var(--f-mono);padding:6px 10px;border-radius:8px;border:2px solid var(--line);background:var(--bg)}
+.k-chips2 button:focus-visible{outline:3px solid var(--accent)}
+.k-dm{border:2px solid var(--line);border-radius:10px;background:var(--surface);font:400 15px var(--f-body);overflow:hidden}
+.k-dm .tb{background:var(--bg);padding:6px 10px;border-bottom:1px solid var(--line);font:600 14px var(--f-body)}
+.k-dm ul{list-style:none;margin:0;padding:4px 0 8px}
+.k-dm li{margin:0}
+.k-dm .cat,.k-dm .dev{all:unset;cursor:pointer;display:flex;gap:8px;align-items:center;padding:5px 10px;width:100%;box-sizing:border-box}
+.k-dm .dev{padding-left:34px}
+.k-dm .cat:hover,.k-dm .dev:hover{background:var(--chip)}
+.k-dm .dev.sel{background:var(--chip);outline:2px solid var(--accent);outline-offset:-2px}
+.k-dm .ic{width:18px;height:18px;flex:none}
+.k-dm .car{width:14px;font:700 13px var(--f-mono);color:var(--muted)}
+.k-props{border:2px solid var(--line);border-radius:10px;background:var(--surface)}
+.k-props .ptabs{display:flex;border-bottom:2px solid var(--line)}
+.k-props .ptabs button{all:unset;cursor:pointer;padding:8px 14px;font:600 15px var(--f-body)}
+.k-props .ptabs button[aria-pressed="true"]{background:var(--chip);box-shadow:inset 0 -3px 0 var(--accent)}
+.k-props .pbody{padding:14px 16px;font-size:16px;min-height:170px}
+.k-props .pbody .mono{background:var(--bg);padding:8px 10px;border-radius:6px;display:block;overflow-wrap:anywhere;margin-top:6px}
+.k-svgfig{border:1px solid var(--line);border-radius:12px;background:var(--bg);overflow:hidden}
+.k-svgfig svg{display:block;width:100%;height:auto}
+.seg.k-acts,.k-stage .seg{display:flex;flex-wrap:wrap;width:fit-content;max-width:100%}
+.k-q .qt b{color:var(--accent-ink)}
+.readouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:20px 0;max-width:900px}
+.ro{background:var(--bg);border-radius:10px;padding:10px 14px;min-width:0}
+.ro small{display:block;font:600 13px var(--f-mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.ro div{font:700 26px var(--f-mono);overflow-wrap:anywhere}
+.ro.big div{font-size:44px;line-height:1.1}
+.sum{font:600 20px var(--f-mono);margin:4px 0 0;color:var(--accent-ink);overflow-wrap:anywhere}
+.target{font:700 20px var(--f-head);padding:8px 14px;border-radius:8px;background:var(--warn-bg)}
+.target.ok{background:var(--good-bg);color:var(--good)}
+svg g[role=button]:focus{outline:none}svg g[role=button]:focus-visible .slot{stroke:var(--accent);stroke-width:5}
+.lbl{font:600 15px var(--f-body);color:var(--muted)}
+select{font:600 17px var(--f-body);padding:8px 10px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+
+select,label.lbl{max-width:100%;min-width:0}
+.hdr-note{font:600 14px var(--f-body);color:var(--muted)}
+
+.x-ficha{border-collapse:collapse;width:100%;max-width:720px;margin:6px 0 14px}
+.x-ficha th,.x-ficha td{border:1px solid var(--line);padding:8px 12px;text-align:left;overflow-wrap:anywhere}
+.x-ficha th{background:var(--chip);width:38%}
+.x-ops{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+.x-ops button{all:unset;cursor:pointer;font:600 16px var(--f-body);padding:9px 14px;border:2px solid var(--line);border-radius:10px;background:var(--surface)}
+.x-ops button:focus-visible,.x-lin button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.x-ops button.ok{border-color:var(--good);background:var(--good-bg)}.x-ops button.ko{border-color:var(--bad);background:var(--bad-bg)}
+.x-cod{background:#0f1e34;color:#e6eef5;border-radius:10px;padding:14px 16px;margin:8px 0 14px;font:500 16px/1.55 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere;max-width:760px}
+.ed-checks{list-style:none;padding:0;margin:10px 0 0;font:16px var(--f-body)}.ed-checks li{padding:3px 0}
+.lbl{min-width:0;max-width:100%}.lbl input{max-width:100%;box-sizing:border-box}
+.x-ops button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.x-ops button[aria-pressed="true"]{border-color:var(--accent);background:var(--chip)}
+.x-roll{overflow-x:auto;margin:8px 0 14px}
+.x-cod{white-space:pre;overflow-x:auto;overflow-wrap:normal;font-size:15px}
+.x-tab{border-collapse:collapse;min-width:min(100%,430px)}.x-tab th,.x-tab td{border:1px solid var(--line);padding:6px 12px;text-align:left;font:500 16px var(--f-mono);white-space:nowrap}.x-tab th{background:var(--chip);font:600 14px var(--f-body)}
+.x-tab tr.nv td{background:var(--good-bg)}
+.x-tres{display:flex;flex-wrap:wrap;gap:16px}.x-tres h4{margin:4px 0;font:600 17px var(--f-head)}.x-tres>div{min-width:0;max-width:100%}
+.tm{background:#0C0C0C;color:#E6E6E6;border-radius:10px;padding:12px 14px;font:500 15px/1.45 var(--f-mono);margin-top:10px;cursor:text}
+.tm-log{height:380px;overflow:auto;outline-offset:4px}.tm-log div{white-space:pre;min-height:1.45em}
+.tm-log .e{color:#FF9C8F}.tm-log .s{color:#FFD97A}.tm-log .n{color:#9BD3FF;white-space:pre-wrap}.tm-log .o{color:#fff;font-weight:600}
+.tm-f{display:flex;gap:0;margin-top:6px;border-top:1px solid #444;padding-top:8px}.tm-pr{white-space:pre;color:#fff;font-weight:600}
+.tm-in{flex:1;min-width:90px;background:transparent;border:0;outline:0;color:#7CF29A;font:inherit;padding:0}.tm:focus-within{box-shadow:0 0 0 3px var(--accent)}
+@media (max-width:600px){.tm{font-size:13px}.tm-log{height:320px}.tm-f{flex-wrap:wrap}}
+.x-red{display:block;width:100%;min-width:560px;max-width:760px;height:auto}
+.x-red .ln{stroke:var(--good);stroke-width:5}.x-red .ln.bl{stroke:var(--bad);stroke-dasharray:14 9}.x-red .ln.off{stroke:var(--line);stroke-dasharray:4 9}
+.x-red .nd{fill:var(--surface);stroke:var(--accent-ink);stroke-width:2.5}.x-red .nd.rz{fill:var(--good-bg);stroke:var(--good)}
+.x-red text{text-anchor:middle;fill:var(--ink)}.x-red .nm{font:700 17px var(--f-head)}.x-red .bd{font:500 13px var(--f-mono)}
+.x-red .tx{font:700 13px var(--f-head)}.x-red .tx.D,.x-red .tx.R,.x-red .tx.B{fill:#fff}.x-red .et.D{fill:#1B7F4B}.x-red .et.R{fill:#1F5C93}.x-red .et.B{fill:#B03A28}.x-red .et.N{fill:var(--chip);stroke:var(--line)}.x-red .ct{fill:var(--surface);stroke:var(--line)}
+.x-sel{font:600 16px var(--f-body);padding:7px 9px;border:2px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);max-width:100%}.x-sel.ok{border-color:var(--good);background:var(--good-bg)}.x-sel.ko{border-color:var(--bad);background:var(--bad-bg)}
+.x-grid{display:flex;flex-wrap:wrap;gap:12px 18px;margin:10px 0}.x-grid label{display:flex;flex-direction:column;gap:3px;font:600 15px var(--f-body)}
+.x-front{background:#22303F;border-radius:10px;padding:14px 18px;color:#E6EEF6;font:600 13px var(--f-mono);display:flex;flex-wrap:wrap;gap:16px 26px;align-items:center;max-width:680px;margin:8px 0 14px}
+.x-front .g{display:flex;gap:14px}.x-front .l{display:flex;flex-direction:column;align-items:center;gap:6px}.x-front i{display:block;width:16px;height:16px;border-radius:50%;background:#46586B;border:2px solid #0E1824}
+.x-front i.v{background:#3BE07F;box-shadow:0 0 9px #3BE07F}.x-front i.a{background:#FFA726;box-shadow:0 0 9px #FFA726}.x-front i.vp{animation:xvp .5s steps(1) infinite}.x-front i.va{animation:xva 1s steps(1) infinite}
+@keyframes xvp{0%{background:#3BE07F;box-shadow:0 0 9px #3BE07F}50%{background:#46586B;box-shadow:none}}@keyframes xva{0%{background:#3BE07F}50%{background:#FFA726}}
+@media (prefers-reduced-motion:reduce){.x-front i.vp,.x-front i.va{animation-duration:2s}}
+.x-rj{width:52px;height:40px;border-radius:5px;background:#0E1824;border:2px solid #5C6E80}
+</style></head><body>
+<div class="wrap">
+<header>
+  <div>
+    <div class="eyebrow">Tema 3 · Planificación y administración de redes · ASIR</div>
+    <h1>Laboratorio de Planificación de Redes · Tema 3</h1>
+  </div>
+</header>
+<nav class="tabs" role="tablist" aria-label="Sesiones">
+  <button class="tab" role="tab" data-t="conm"><b>Conmutadores</b><span>Sesión 1 · Tabla MAC, LED, elección y cuentas</span></button>
+  <button class="tab" role="tab" data-t="ios"><b>Consola</b><span>Sesión 2 · Configurar, guardar, copiar y actualizar</span></button>
+  <button class="tab" role="tab" data-t="mac"><b>Puertos seguros</b><span>Sesión 3 · Localizar equipos y seguridad de puertos</span></button>
+  <button class="tab" role="tab" data-t="stp"><b>Spanning Tree</b><span>Sesión 4 · Diagnóstico, tormentas y raíz</span></button>
+</nav>
+<section class="panel" id="p-conm" role="tabpanel" hidden>
+  <h2>Conmutadores</h2>
+  <div id="r-conm"></div>
+</section>
+<section class="panel" id="p-ios" role="tabpanel" hidden>
+  <h2>Consola</h2>
+  <div id="r-ios"></div>
+</section>
+<section class="panel" id="p-mac" role="tabpanel" hidden>
+  <h2>Puertos seguros</h2>
+  <div id="r-mac"></div>
+</section>
+<section class="panel" id="p-stp" role="tabpanel" hidden>
+  <h2>Spanning Tree</h2>
+  <div id="r-stp"></div>
+</section>
+</div>
+<script>
+
+/* ===== Kit de actividades ===== */
+const K=(function(){
+  const h=(tag,attrs={},...kids)=>{const e=document.createElement(tag);for(const k in attrs){if(k==='class')e.className=attrs[k];else if(k==='html')e.innerHTML=attrs[k];else if(k.startsWith('on'))e.addEventListener(k.slice(2),attrs[k]);else e.setAttribute(k,attrs[k])}kids.flat().forEach(c=>{if(c==null)return;e.append(c.nodeType?c:document.createTextNode(c))});return e};
+  const md=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`(.+?)`/g,'<span class="mono">$1</span>');
+  const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  function msg(el,cls,html){el.className='k-msg'+(cls?' '+cls:'');el.innerHTML=html}
+
+  // Selector de actividades dentro de una pestaña
+  function acts(root,list){
+    const seg=h('div',{class:'seg k-acts',role:'group','aria-label':'Actividad'});
+    const stage=h('div',{class:'k-stage'});
+    root.append(seg,stage);
+    const views=list.map(()=>null);
+    const btns=list.map((a,i)=>{const b=h('button',{'aria-pressed':i===0?'true':'false',onclick:()=>go(i)},a.label);seg.append(b);return b});
+    function go(i){btns.forEach((b,j)=>b.setAttribute('aria-pressed',j===i));views.forEach(v=>v&&(v.hidden=true));
+      if(!views[i]){views[i]=h('div');stage.append(views[i]);list[i].render(views[i])}views[i].hidden=false}
+    go(0);
+  }
+
+  // Clasificar: tocar ficha + tocar caja, o arrastrar
+  function sort(root,cfg){
+    root.append(h('p',{class:'lead',html:md(cfg.intro)}));
+    const score=h('div',{class:'k-score'});
+    const pool=h('div',{class:'k-pool','aria-label':'Fichas sin colocar'});
+    const m=h('div',{class:'k-msg',role:'status','aria-live':'polite'});
+    const grid=h('div',{class:'k-buckets'});
+    const bk={};
+    cfg.buckets.forEach(b=>{const el=h('div',{class:'k-bucket',tabindex:0,role:'button','aria-label':'Caja '+b.name,'data-b':b.id},h('h4',{html:md(b.name)+(b.sub?'<small>'+md(b.sub)+'</small>':'')}));
+      el.addEventListener('click',()=>{if(sel)drop(sel,b.id)});
+      el.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&sel){e.preventDefault();drop(sel,b.id)}});
+      bk[b.id]=el;grid.append(el)});
+    const row=h('div',{class:'row',style:'margin-top:14px'},
+      h('button',{class:'btn alt',onclick:reset},'Empezar de nuevo'),
+      h('button',{class:'btn alt',onclick:solve},'Ver solución'));
+    root.append(score,pool,m,grid,row);
+    let sel=null,ok=0,ko=0,chips=[];
+    const bname=id=>cfg.buckets.find(b=>b.id===id).name.replace(/\*\*/g,'');
+    function upd(){score.innerHTML=`<span>Colocadas: <b>${ok}/${cfg.items.length}</b></span><span>Fallos: <b>${ko}</b></span>`;
+      Object.values(bk).forEach(b=>b.classList.toggle('armed',!!sel))}
+    function pick(c){if(c.classList.contains('ok'))return;if(sel===c){c.classList.remove('sel');sel=null}else{sel&&sel.classList.remove('sel');sel=c;c.classList.add('sel');
+      msg(m,'','<b>'+md(c._it.t)+'</b>. Ahora toca la caja donde va (o arrástrala).')}upd()}
+    function drop(c,b){const it=c._it;c.classList.remove('sel');sel=null;
+      if(it.b===b||(Array.isArray(it.b)&&it.b.includes(b))){c.classList.add('ok');c.setAttribute('tabindex','-1');bk[b].append(c);ok++;
+        msg(m,'good','✓ <b>'+md(it.t)+'</b> → '+md(bname(b))+(it.why?'. '+md(it.why):''));
+        if(ok===cfg.items.length)msg(m,'good','<b>¡Completado!</b> '+ok+' fichas con '+ko+' fallo'+(ko===1?'':'s')+'. '+(it.why?md(it.why):''))}
+      else{ko++;c.classList.add('shake');setTimeout(()=>c.classList.remove('shake'),400);
+        msg(m,'bad','✗ <b>'+md(it.t)+'</b> no va en «'+md(bname(b))+'». '+(it.hint?md(it.hint):'Piénsalo otra vez.'))}
+      upd()}
+    function build(){pool.innerHTML='';Object.values(bk).forEach(b=>[...b.querySelectorAll('.k-chip')].forEach(c=>c.remove()));
+      chips=shuffle(cfg.items).map(it=>{const c=h('button',{class:'k-chip',type:'button',html:md(it.t)});c._it=it;
+        c.addEventListener('pointerdown',e=>startDrag(e,c));
+        c.addEventListener('click',e=>{if(c._dragged){c._dragged=false;return}pick(c)});
+        pool.append(c);return c});
+      ok=0;ko=0;sel=null;msg(m,'',cfg.start||'Toca una ficha y después la caja donde va. También puedes arrastrarla.');upd()}
+    function reset(){build()}
+    function solve(){chips.forEach(c=>{if(!c.classList.contains('ok')){const b=Array.isArray(c._it.b)?c._it.b[0]:c._it.b;c.classList.add('ok');c.classList.remove('sel');bk[b].append(c)}});sel=null;msg(m,'warn','Solución a la vista. Pulsa «Empezar de nuevo» para intentarlo sin ayuda.');upd()}
+    let dr=null;
+    function startDrag(e,c){if(c.classList.contains('ok')||e.button>0)return;dr={c,x:e.clientX,y:e.clientY,g:null,id:e.pointerId}}
+    window.addEventListener('pointermove',e=>{if(!dr||e.pointerId!==dr.id)return;
+      if(!dr.g){if(Math.hypot(e.clientX-dr.x,e.clientY-dr.y)<8)return;dr.g=dr.c.cloneNode(true);dr.g.classList.add('k-ghost');document.body.append(dr.g);dr.c.style.opacity=.35}
+      e.preventDefault();dr.g.style.left=e.clientX+'px';dr.g.style.top=e.clientY+'px';
+      Object.values(bk).forEach(b=>b.classList.remove('over'));const t=document.elementFromPoint(e.clientX,e.clientY);const b=t&&t.closest&&t.closest('.k-bucket');if(b&&grid.contains(b))b.classList.add('over')},{passive:false});
+    window.addEventListener('pointerup',e=>{if(!dr||e.pointerId!==dr.id)return;const d=dr;dr=null;if(!d.g)return;
+      d.g.remove();d.c.style.opacity='';d.c._dragged=true;setTimeout(()=>d.c._dragged=false,0);Object.values(bk).forEach(b=>b.classList.remove('over'));
+      const t=document.elementFromPoint(e.clientX,e.clientY);const b=t&&t.closest&&t.closest('.k-bucket');if(b&&grid.contains(b))drop(d.c,b.dataset.b)});
+    window.addEventListener('pointercancel',()=>{if(dr&&dr.g){dr.g.remove();dr.c.style.opacity=''}dr=null});
+    build();
+  }
+
+  // Ordenar
+  function order(root,cfg){
+    root.append(h('p',{class:'lead',html:md(cfg.intro)}));
+    if(cfg.top)root.append(h('div',{class:'k-olabel'},'▲ '+cfg.top));
+    const ol=h('ol',{class:'k-olist'});root.append(ol);
+    if(cfg.bottom)root.append(h('div',{class:'k-olabel'},'▼ '+cfg.bottom));
+    const m=h('div',{class:'k-msg',role:'status','aria-live':'polite'});
+    root.append(m,h('div',{class:'row'},h('button',{class:'btn',onclick:check},'Comprobar'),h('button',{class:'btn alt',onclick:()=>{cur=shuffleNotSorted();sel=-1;draw();msg(m,'','Ordena de nuevo.')}},'Mezclar'),h('button',{class:'btn alt',onclick:()=>{cur=cfg.items.map((_,i)=>i);sel=-1;draw(true);msg(m,'warn','Este es el orden correcto. Fíjate en las explicaciones en gris.')}},'Ver solución')));
+    let sel=-1,cur=shuffleNotSorted(),tries=0;
+    function shuffleNotSorted(){let a;do{a=shuffle(cfg.items.map((_,i)=>i))}while(a.every((v,i)=>v===i)&&a.length>1);return a}
+    function swap(i,j){if(j<0||j>=cur.length)return;[cur[i],cur[j]]=[cur[j],cur[i]];draw()}
+    function draw(showD){ol.innerHTML='';cur.forEach((v,i)=>{const it=cfg.items[v];
+      const li=h('li',{class:'k-oi'+(sel===i?' sel':''),tabindex:0},h('span',{class:'n'},String(i+1)),h('span',{class:'t',html:md(it.t)+(showD&&it.d?'<small>'+md(it.d)+'</small>':'')}),
+        h('span',{class:'mv'},h('button',{'aria-label':'Subir',onclick:e=>{e.stopPropagation();sel=-1;swap(i,i-1)}},'↑'),h('button',{'aria-label':'Bajar',onclick:e=>{e.stopPropagation();sel=-1;swap(i,i+1)}},'↓')));
+      li.addEventListener('click',()=>{if(sel<0){sel=i;draw()}else if(sel===i){sel=-1;draw()}else{const s=sel;sel=-1;swap(s,i)}});
+      ol.append(li)})}
+    function check(){tries++;let n=0;[...ol.children].forEach((li,i)=>{const good=cur[i]===i;if(good)n++;li.classList.add(good?'ok':'ko')});
+      if(n===cur.length){draw(true);[...ol.children].forEach(li=>li.classList.add('ok'));msg(m,'good','<b>¡Perfecto!</b> Todo en orden'+(tries>1?' (en '+tries+' intentos)':'')+'. '+(cfg.done?md(cfg.done):''))}
+      else msg(m,'bad',`<b>${n} de ${cur.length}</b> en su sitio (en verde). Mueve los rojos: toca uno y luego otro para intercambiarlos, o usa las flechas.`)}
+    draw();msg(m,'',cfg.start||'Toca un elemento y después otro para intercambiarlos, o usa las flechas ↑ ↓. Cuando acabes, pulsa «Comprobar».');
+  }
+
+  // Test de una pregunta cada vez
+  function quiz(root,cfg){
+    if(cfg.intro)root.append(h('p',{class:'lead',html:md(cfg.intro)}));
+    const box=h('div',{class:'k-q'});root.append(box);
+    let qs,i,ok,answered;
+    function start(){qs=(cfg.noShuffle?cfg.questions:shuffle(cfg.questions)).map(q=>{const o=q.o.map((t,j)=>({t,c:j===q.a}));return Object.assign({},q,{opts:cfg.fixed||q.fixed?o:shuffle(o)})});i=0;ok=0;draw()}
+    function draw(){box.innerHTML='';
+      if(i>=qs.length){box.append(h('div',{class:'k-end'},`Resultado: ${ok} de ${qs.length}`),h('p',{},ok===qs.length?'¡Todas bien!':ok>=qs.length*.7?'Muy bien. Repasa las que fallaste.':'Vuelve a intentarlo: lee bien la explicación de cada pregunta.'),h('button',{class:'btn',onclick:start},'Otra vez (en otro orden)'));return}
+      const q=qs[i];answered=false;
+      const bar=h('div',{class:'k-bar'},h('i',{style:`width:${i/qs.length*100}%`}));
+      const opts=h('div',{class:'k-opts'});const m=h('div',{class:'k-msg',role:'status','aria-live':'polite'},'Elige una respuesta.');
+      const next=h('button',{class:'btn',onclick:()=>{i++;draw()},hidden:''},i===qs.length-1?'Ver resultado':'Siguiente pregunta');
+      q.opts.forEach(o=>{const b=h('button',{class:'k-opt',html:md(o.t)});b.onclick=()=>{if(answered)return;answered=true;
+        if(o.c){ok++;b.classList.add('ok');msg(m,'good','✓ <b>Correcto.</b> '+md(q.why||''))}
+        else{b.classList.add('ko');[...opts.children].forEach((x,k)=>{if(q.opts[k].c)x.classList.add('ok')});msg(m,'bad','✗ <b>No.</b> '+md(q.why||''))}
+        [...opts.children].forEach(x=>x.setAttribute('disabled',''));next.hidden=false;next.focus()};opts.append(b)});
+      box.append(h('div',{class:'qn'},`Pregunta ${i+1} de ${qs.length} · aciertos: ${ok}`),bar,h('div',{class:'qt',html:md(q.q)}));
+      if(q.fig){const f=h('div',{class:'qfig'});q.fig(f);box.append(f)}
+      box.append(opts,m,next)}
+    start();
+  }
+  return {h,md,shuffle,msg,acts,sort,order,quiz};
+})();
+
+</script>
+<script>
+(function(){const tabs=[...document.querySelectorAll('.tab')];
+function show(id){if(!document.getElementById('p-'+id))id=tabs[0].dataset.t;tabs.forEach(t=>t.setAttribute('aria-selected',t.dataset.t===id));document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!=='p-'+id);try{history.replaceState(null,'','#'+id)}catch(e){}}
+tabs.forEach(t=>t.addEventListener('click',()=>show(t.dataset.t)));show((location.hash||'').slice(1));})();
+</script>
+<script>
+/* ================= Ejercicio de cálculo con casos al azar (T.calc) ================= */
+const T=(function(){
+  const {h,msg}=K;
+  const inp=(label,w,txt)=>h('input',{type:'text',inputmode:txt?'text':'decimal','aria-label':label,autocomplete:'off',style:`font:600 20px var(--f-mono);padding:8px 10px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:${w||'6em'}`});
+  const field=(label,el)=>h('label',{class:'lbl',style:'display:flex;flex-direction:column;gap:4px'},label,el);
+  const num=v=>parseFloat(String(v).replace(',','.'));
+  const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+  const pick=a=>a[Math.floor(Math.random()*a.length)];
+  // ejercicio aleatorio: cfg.intro, cfg.fields [{label,w}], cfg.make() -> {html, ans:[...], sol:'texto', eq:[fn]}
+  function calc(root,cfg){
+    root.append(h('p',{class:'lead',html:cfg.intro}));
+    const q=h('div',{class:'k-q'});root.append(q);
+    const ins=cfg.fields.map(f=>inp(f.label,f.w,f.text));
+    root.append(h('div',{class:'row',style:'gap:14px;align-items:end'},...ins.map((x,k)=>field(cfg.fields[k].label,x))));
+    const m=h('div',{class:'k-msg',role:'status','aria-live':'polite'}),sc=h('div',{class:'k-score'});
+    root.append(h('div',{class:'row',style:'margin-top:12px'},h('button',{class:'btn',onclick:chk},'Comprobar'),h('button',{class:'btn alt',onclick:sol},'Ver solución'),h('button',{class:'btn alt',onclick:nuevo},'Otro caso')),sc,m);
+    let C,ok=0,tot=0,done=false;
+    function nuevo(){C=cfg.make();done=false;q.innerHTML=C.html;ins.forEach(i=>{i.value='';i.style.borderColor=''});msg(m,'',cfg.start||'Calcula y pulsa «Comprobar».')}
+    function good(k,v){const f=cfg.fields[k];return f.text?String(v).trim().toUpperCase().replace(/\s+/g,'')===String(C.ans[k]).toUpperCase():num(v)===C.ans[k]}
+    function chk(){if(ins.some(i=>!i.value.trim())){msg(m,'warn','Rellena todas las casillas.');return}
+      let all=true;ins.forEach((i,k)=>{const g=good(k,i.value);i.style.borderColor=g?'var(--good)':'var(--bad)';if(!g)all=false});
+      if(!done){tot++;if(all)ok++;done=all}sc.innerHTML=`<span>Aciertos: <b>${ok}/${tot}</b></span>`;
+      msg(m,all?'good':'bad',all?'✓ <b>Correcto.</b> '+C.sol:'✗ Hay casillas mal (en rojo). Revisa el cálculo o pulsa «Ver solución».')}
+    function sol(){ins.forEach((i,k)=>{i.value=String(C.ans[k]);i.style.borderColor='var(--good)'});msg(m,'warn','Solución: '+C.sol);done=true}
+    nuevo();
+  }
+  return {calc,r,pick,num};
+})();
+
+/* ================= Utilidades de este tema ================= */
+const P3=(function(){
+  const {h,md,msg}=K,{pick,r}=T;
+  const mezcla=K.shuffle,bolsa=l=>{let b=[];return ()=>{if(!b.length)b=mezcla(l);return b.pop()}};
+  const ficha=f=>h('table',{class:'x-ficha'},h('tbody',{},...f.map(([a,b])=>h('tr',{},h('th',{scope:'row'},a),h('td',{},b)))));
+  const tabla=(cab,fi)=>h('div',{class:'x-roll',tabindex:'0',role:'group','aria-label':'Tabla'},h('table',{class:'x-tab'},h('thead',{},h('tr',{},...cab.map(c=>h('th',{scope:'col'},c)))),h('tbody',{},...fi.map(f=>h('tr',{},...f.map(c=>h('td',{},c)))))));
+  const hex=()=>[0,1,2].map(()=>r(0,65535).toString(16).padStart(4,'0'));
+  const maca=()=>pick(['0001','0060','00d0','0090','000a','0002','00e0','0030'])+'.'+hex().slice(0,2).join('.');
+  const macs=n=>{const s=new Set();while(s.size<n)s.add(maca());return [...s]};
+  // Elegir una respuesta en casos al azar: make() -> {f?, code?, dib?, q?, ops?, r, por}
+  function elige(root,cfg){
+    const lead=h('p',{class:'lead',html:md(cfg.intro)}),sc=h('div',{class:'k-score'}),box=h('div'),ops=h('div',{class:'x-ops',role:'group','aria-label':'Respuesta'}),m=h('div',{class:'k-msg',role:'status','aria-live':'polite'});
+    root.append(lead,sc,box,ops,m,h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn',onclick:nuevo},cfg.otro||'Otro caso')));
+    let c,fin,ok=0,tot=0;
+    function nuevo(){fin=false;c=cfg.make();box.innerHTML='';if(c.f)box.append(ficha(c.f));if(c.code)box.append(h('pre',{class:'x-cod',tabindex:'0'},c.code));if(c.dib)box.append(c.dib);if(c.q)box.append(h('p',{class:'lead',html:md(c.q)}));ops.innerHTML='';
+      (c.ops||cfg.ops).forEach(([k,t])=>ops.append(h('button',{type:'button','data-k':k,onclick:()=>resp(k)},t)));root.dataset.r=c.r;msg(m,'',cfg.start||'Lee los datos y elige.');marca()}
+    function resp(k){if(fin)return;fin=true;tot++;if(k===c.r)ok++;[...ops.children].forEach(b=>{if(b.dataset.k===c.r)b.classList.add('ok');else if(b.dataset.k===k)b.classList.add('ko')});msg(m,k===c.r?'good':'bad',(k===c.r?'✓ <b>Bien.</b> ':'✗ <b>No.</b> ')+md(c.por));marca()}
+    function marca(){sc.innerHTML=`<span>Aciertos: <b>${ok}/${tot}</b></span>`}
+    nuevo();
+  }
+  // Terminal con retos: {intro, retos:[{t,d,op,ini(e),checks:[[texto,f(e)]],fin,acc:[{t,f(e)->texto}],lado(e)->nodo}]}
+  function consola(root,cfg){
+    const seg=h('div',{class:'row',style:'gap:8px'}),desc=h('div',{class:'k-q'}),lado=h('div',{class:'tm-lado'}),log=h('div',{class:'tm-log',role:'log','aria-label':'Pantalla del switch',tabindex:'0'}),pr=h('span',{class:'tm-pr'}),inp=h('input',{class:'tm-in',type:'text','aria-label':'Orden para el switch',autocomplete:'off',autocorrect:'off',spellcheck:'false',autocapitalize:'off'});
+    const form=h('form',{class:'tm-f',onsubmit:e=>{e.preventDefault();envia(inp.value)}},pr,inp),tm=h('div',{class:'tm'},log,form),ul=h('ul',{class:'ed-checks'}),m=h('div',{class:'k-msg',role:'status','aria-live':'polite'}),acc=h('div',{class:'row',style:'gap:8px;margin-top:10px'});
+    root.append(h('p',{class:'lead',html:md(cfg.intro)}),seg,desc,lado,tm,h('div',{class:'row',style:'gap:8px;margin-top:10px'},h('button',{class:'btn',onclick:chk},'Comprobar'),h('button',{class:'btn alt',onclick:()=>{ayuda();inp.focus()}},'? Ayuda'),h('button',{class:'btn alt',onclick:()=>{inp.value=E.tab(inp.value);inp.focus()}},'Tab'),h('button',{class:'btn alt',onclick:()=>{carga(N);msg(m,'','Switch como al principio.')}},'Empezar de nuevo')),acc,m,ul);
+    let E,R,N=0,his=[],pos=0;
+    const pinta=(t,c)=>{log.append(h('div',{class:c||(/^%/.test(t)?(/^%[A-Z_]+-\d/.test(t)?'s':'e'):'')},t||'\u00a0'));while(log.children.length>400)log.firstChild.remove()};
+    const baja=()=>{log.scrollTop=log.scrollHeight;pr.textContent=E.prompt();inp.type=E.s.ask&&E.s.ask.mask?'password':'text';if(R.lado){lado.innerHTML='';lado.append(R.lado(E))}};
+    function envia(l){const q=E.prompt(),mk=E.s.ask&&E.s.ask.mask;pinta(q+(mk?'':l),'o');if(l.trim()&&!E.s.ask){his.push(l);pos=his.length}inp.value='';const o=E.exec(l);o.forEach(x=>pinta(x));baja()}
+    function ayuda(){const l=inp.value;pinta(E.prompt()+l+'?','o');E.ayuda(l).forEach(x=>pinta(x));baja()}
+    inp.addEventListener('keydown',e=>{
+      if(e.key==='Tab'&&!e.shiftKey&&inp.value.trim()&&!E.s.ask){e.preventDefault();inp.value=E.tab(inp.value)}
+      else if(e.key==='?'&&!E.s.ask){e.preventDefault();ayuda()}
+      else if(e.key==='ArrowUp'&&!E.s.ask){e.preventDefault();if(pos>0)inp.value=his[--pos]}
+      else if(e.key==='ArrowDown'&&!E.s.ask){e.preventDefault();if(pos<his.length)inp.value=his[++pos]||''}
+      else if(e.ctrlKey&&(e.key==='z'||e.key==='Z'||e.key==='c')&&!inp.value.slice(inp.selectionStart,inp.selectionEnd)){e.preventDefault();pinta(E.prompt()+inp.value+(e.key==='c'?'^C':'^Z'),'o');inp.value='';E.corta().forEach(x=>pinta(x));baja()}});
+    inp.addEventListener('paste',e=>{const t=(e.clipboardData||{getData:()=>''}).getData('text');if(/\n/.test(t.trim())){e.preventDefault();t.trim().split(/\r?\n/).forEach(l=>envia(l.trim()))}});
+    tm.addEventListener('click',()=>{if(!String(getSelection()))inp.focus()});
+    function chk(){ul.innerHTML='';const res=R.checks.map(([t,f])=>{let ok=false;try{ok=!!f(E)}catch(e){}return [t,ok]}),n=res.filter(x=>x[1]).length;res.forEach(([t,ok])=>ul.append(h('li',{'data-ok':ok?'1':'0'},(ok?'✓ ':'✗ ')+t)));msg(m,n===res.length?'good':'bad',n===res.length?'✓ <b>Reto superado.</b> '+md(R.fin||''):`Llevas ${n} de ${res.length}. Mira los que tienen ✗.`)}
+    function carga(i){N=i;R=cfg.retos[i];[...seg.children].forEach((b,k)=>{b.className=k===i?'btn':'btn alt';b.setAttribute('aria-pressed',k===i)});desc.innerHTML=`<div class="qn">${R.t}</div><div class="qt" style="font-size:17px;font-weight:400">${R.d}</div>`;E=IOS.crea(R.op?R.op():{});root._E=E;if(R.ini)R.ini(E);log.innerHTML='';his=[];pos=0;ul.innerHTML='';lado.innerHTML='';acc.innerHTML='';(R.acc||[]).forEach(a=>acc.append(h('button',{class:'btn alt',onclick:()=>{pinta('— '+a.f(E)+' —','n');E.trafico().forEach(x=>pinta(x));baja()}},a.t)));pinta('Conectado por consola. Pulsa ? para ver qué se puede escribir.','n');if(R.nota)pinta(R.nota,'n');msg(m,'','Escribe en la pantalla negra y pulsa Intro.');baja()}
+    cfg.retos.forEach((x,i)=>seg.append(h('button',{class:'btn alt',onclick:()=>carga(i)},x.t.split(' · ')[0])));carga(0);
+  }
+  // Dibujo de una red de switches: nodos {id:[x,y]}, enlaces, y etiqueta de cada puerto
+  function red(net,pos,et,opt={}){
+    const NS='http://www.w3.org/2000/svg',e=(t,a,...k)=>{const x=document.createElementNS(NS,t);for(const i in a)x.setAttribute(i,a[i]);k.forEach(c=>x.append(c));return x},svg=e('svg',{viewBox:opt.vb||'0 0 700 360',class:'x-red',role:'img','aria-label':opt.al||'Esquema de la red'});
+    net.lk.forEach((l,i)=>{const [x1,y1]=pos[l.a],[x2,y2]=pos[l.b],pu=et?et(i):{},bl=pu.a==='B'||pu.b==='B';svg.append(e('line',{x1,y1,x2,y2,class:'ln'+(bl?' bl':'')+(pu.off?' off':'')}));
+      const d=Math.hypot(x2-x1,y2-y1),ux=(x2-x1)/d,uy=(y2-y1)/d,hz=Math.abs(uy)<.3,k=hz?142:88;
+      [[l.a,x1,y1,1,pu.a,l.ap],[l.b,x2,y2,-1,pu.b,l.bp]].forEach(([s,x,y,g,p,n])=>{const cx=x+ux*g*k,cy=y+uy*g*k,t=p?{D:'Designado',R:'Raíz',B:'Bloqueado'}[p]:opt.puertos?opt.puertos(s,n):'';if(!t)return;const w=t.length*8.6+16;svg.append(e('rect',{x:cx-w/2,y:cy-13,width:w,height:26,rx:6,class:'et '+(p||'N')}),e('text',{x:cx,y:cy+5,class:'tx '+(p||'N')},t))});
+      if(opt.costes){const z=opt.cruz&&x1!==x2&&y1!==y2?.3:.5,mx=x1+(x2-x1)*z,my=y1+(y2-y1)*z,t=opt.costes(l),w=t.length*8.6+14;svg.append(e('rect',{x:mx-w/2,y:my-13,width:w,height:26,rx:13,class:'ct'}),e('text',{x:mx,y:my+5,class:'tx C'},t))}});
+    Object.keys(pos).forEach(s=>{const [x,y]=pos[s],n=net.sw[s],rz=opt.raiz===s;svg.append(e('rect',{x:x-92,y:y-30,width:184,height:60,rx:10,class:'nd'+(rz?' rz':'')}),e('text',{x,y:y-6,class:'nm'},s+(rz?' · RAÍZ':'')),e('text',{x,y:y+16,class:'bd'},opt.sub?opt.sub(s):n.pri+' · '+n.mac))});
+    return h('div',{class:'x-roll',tabindex:'0',role:'group','aria-label':'Esquema'},svg);
+  }
+  return {mezcla,bolsa,ficha,tabla,maca,macs,elige,consola,red};
+})();
+/* ================= Spanning Tree: calcula raíz, costes y papel de cada puerto ================= */
+// red: {sw:{S1:{pri,mac}}, lk:[{a,ap,b,bp,c}]}  (ap y bp: número de puerto)
+const STP=(function(){
+  const bid=(r,s)=>[r.sw[s].pri,parseInt(r.sw[s].mac.replace(/\W/g,''),16)];
+  const cmp=(a,b)=>{for(let i=0;i<a.length;i++)if(a[i]!==b[i])return a[i]-b[i];return 0};
+  function calcula(r){
+    const S=Object.keys(r.sw),raiz=S.slice().sort((a,b)=>cmp(bid(r,a),bid(r,b)))[0],d={};S.forEach(s=>d[s]=s===raiz?0:Infinity);
+    for(let k=0;k<S.length;k++)r.lk.forEach(l=>{d[l.a]=Math.min(d[l.a],d[l.b]+l.c);d[l.b]=Math.min(d[l.b],d[l.a]+l.c)});
+    const rp={};S.filter(s=>s!==raiz&&d[s]<Infinity).forEach(s=>{const o=[];r.lk.forEach((l,i)=>{if(l.a===s)o.push([[d[l.b]+l.c,...bid(r,l.b),l.bp,l.ap],i]);if(l.b===s)o.push([[d[l.a]+l.c,...bid(r,l.a),l.ap,l.bp],i])});o.sort((x,y)=>cmp(x[0],y[0]));rp[s]=o[0][1]});
+    const pu=r.lk.map((l,i)=>{const A=[d[l.a],...bid(r,l.a),l.ap],B=[d[l.b],...bid(r,l.b),l.bp],da=cmp(A,B)<0;return {a:da?'D':rp[l.a]===i?'R':'B',b:!da?'D':rp[l.b]===i?'R':'B'}});
+    return {raiz,d,rp,pu};
+  }
+  return {calcula};
+})();
+
+/* ================= Simulador de la línea de órdenes de un Catalyst 2960 ================= */
+const IOS=(function(){
+  const clon=x=>JSON.parse(JSON.stringify(x));
+  const PORTS=[...Array(24)].map((_,i)=>'Fa0/'+(i+1)).concat('Gi0/1','Gi0/2');
+  const largo=n=>n.replace(/^Fa/,'FastEthernet').replace(/^Gi/,'GigabitEthernet');
+  const num=n=>PORTS.indexOf(n)+1;
+  const esIf=t=>{const m=/^([a-z]+)(\d+(?:\/\d+)?)$/i.exec(t);if(!m)return null;const p=m[1].toLowerCase();if('vlan'.startsWith(p))return m[2]==='1'?'Vlan1':null;const n=('fastethernet'.startsWith(p)?'Fa':'gigabitethernet'.startsWith(p)?'Gi':'?')+m[2];return PORTS.includes(n)?n:null};
+  const esIp=t=>/^\d{1,3}(\.\d{1,3}){3}$/.test(t)&&t.split('.').every(x=>+x<256);
+  const n32=ip=>ip.split('.').reduce((a,b)=>a*256+ +b,0);
+  const esMask=t=>{if(!esIp(t))return false;const b=n32(t).toString(2).padStart(32,'0');return /^1+0*$/.test(b)};
+  const mac=t=>{const x=t.toLowerCase();return /^[0-9a-f]{4}\.[0-9a-f]{4}\.[0-9a-f]{4}$/.test(x)?x:null};
+  const h32=s=>{let x=2166136261;for(const c of s)x=Math.imul(x^c.charCodeAt(0),16777619)>>>0;return x};
+  const resumen=s=>{const A='./0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';let o='';for(let i=0;i<22;i++)o+=A[h32(s+i)%64];return '$1$mERr$'+o};
+  const tipo7=s=>'08'+[...s].map((c,i)=>((c.charCodeAt(0)^(h32('k'+i)%96))&255).toString(16).toUpperCase().padStart(2,'0')).join('');
+  const PS=()=>({on:false,max:1,viol:'shutdown',sticky:false,macs:[]});
+  const vacia=()=>{const i={};PORTS.forEach(p=>i[p]={shut:false,desc:'',mode:'',ps:PS(),pf:false,bg:false,rg:false,sc:'',speed:'auto',duplex:'auto'});i.Vlan1={shut:true,desc:'',ip:'',mask:''};
+    return {host:'Switch',lookup:true,domain:'',secret:'',enpw:'',encr:false,banner:'',gw:'',users:{},sshv:0,stat:[],stp:{on:true,mode:'pvst',pri:32768},boot:'',con:{pw:'',login:''},vty:{pw:'',login:'login',tr:'all'},ifs:i}};
+
+  /* --- Texto de la configuración --- */
+  function texto(c){const o=[],pw=p=>c.encr?'7 '+tipo7(p):p;
+    o.push('version 15.0','no service timestamps log datetime msec',(c.encr?'':'no ')+'service password-encryption','!','hostname '+c.host,'!');
+    if(c.secret)o.push('enable secret 5 '+resumen(c.secret));if(c.enpw)o.push('enable password '+pw(c.enpw));if(c.secret||c.enpw)o.push('!');
+    if(c.sshv)o.push('ip ssh version '+c.sshv);if(!c.lookup)o.push('no ip domain-lookup');if(c.domain)o.push('ip domain-name '+c.domain);o.push('!');
+    Object.keys(c.users).forEach(u=>o.push(`username ${u} `+(c.users[u].s?'secret 5 '+resumen(c.users[u].p):'password '+pw(c.users[u].p))));
+    if(c.boot)o.push('boot system '+c.boot);
+    o.push('spanning-tree mode '+c.stp.mode,'spanning-tree extend system-id');if(!c.stp.on)o.push('no spanning-tree vlan 1');if(c.stp.pri!==32768)o.push('spanning-tree vlan 1 priority '+c.stp.pri);o.push('!');
+    PORTS.forEach(p=>{const i=c.ifs[p],s=i.ps;o.push('interface '+largo(p));if(i.desc)o.push(' description '+i.desc);if(i.mode)o.push(' switchport mode '+i.mode);
+      if(s.on)o.push(' switchport port-security');if(s.max!==1)o.push(' switchport port-security maximum '+s.max);if(s.sticky)o.push(' switchport port-security mac-address sticky');if(s.viol!=='shutdown')o.push(' switchport port-security violation '+s.viol);
+      s.macs.forEach(m=>o.push(' switchport port-security mac-address '+(m.t==='sticky'?'sticky ':'')+m.m));
+      if(i.sc)o.push(` storm-control broadcast level ${i.sc}`);if(i.pf)o.push(' spanning-tree portfast');if(i.bg)o.push(' spanning-tree bpduguard enable');if(i.rg)o.push(' spanning-tree guard root');if(i.speed!=='auto')o.push(' speed '+i.speed);if(i.duplex!=='auto')o.push(' duplex '+i.duplex);if(i.shut)o.push(' shutdown');o.push('!')});
+    const v=c.ifs.Vlan1;o.push('interface Vlan1');if(v.desc)o.push(' description '+v.desc);o.push(v.ip?` ip address ${v.ip} ${v.mask}`:' no ip address');if(v.shut)o.push(' shutdown');o.push('!');
+    if(c.gw)o.push('ip default-gateway '+c.gw,'!');c.stat.forEach(e=>o.push(`mac address-table static ${e.m} vlan 1 interface ${largo(e.p)}`));if(c.banner)o.push('banner motd ^C'+c.banner+'^C','!');
+    const li=(n,l)=>{o.push('line '+n);if(l.pw)o.push(' password '+pw(l.pw));if(l.login)o.push(' '+l.login);if(l.tr&&l.tr!=='all')o.push(' transport input '+l.tr)};
+    li('con 0',c.con);o.push('!');li('vty 0 15',c.vty);o.push('!','end');return o;
+  }
+  // Mezcla: lo que la copia trae se escribe encima; lo que no menciona se queda
+  function mezcla(c,x){const v=vacia();const f=(d,s,b)=>{for(const k in s){if(Array.isArray(s[k])){s[k].forEach(e=>{if(!d[k].some(y=>JSON.stringify(y)===JSON.stringify(e)))d[k].push(clon(e))})}else if(s[k]&&typeof s[k]==='object'){d[k]=d[k]||{};f(d[k],s[k],(b&&b[k])||{})}else if(s[k]!==(b||{})[k])d[k]=s[k]}};f(c,x,v)}
+
+  function crea(op={}){
+    const s={mode:'user',ctx:null,ask:null,cfg:vacia(),start:null,rsa:0,rsaS:0,tftp:{},log:[],err:{},cnt:{},last:{},sec:{},stat:{},borrado:false},W=Object.assign({hosts:{},ips:['192.168.10.10','192.168.10.11'],tftp:'192.168.10.10',enl:{},cdp:[],mac:'0060.5c33.0a01',red:null,yo:'S1',errs:{}},op);
+    let out=[];const p=(...x)=>x.forEach(t=>out.push(...String(t).split('\n')));const log=t=>{out.push(t);s.log.push(t)};
+    const I=n=>s.cfg.ifs[n],hay=n=>(W.hosts[n]||[]).length>0||!!W.enl[n],up=n=>n==='Vlan1'?!I(n).shut&&PORTS.some(up):hay(n)&&!I(n).shut&&!s.err[n];
+    const dirty=()=>JSON.stringify(s.cfg)!==JSON.stringify(s.start||vacia());
+    // Los equipos conectados envían algo después de cada orden
+    function trafico(){PORTS.forEach(n=>{if(!up(n)||!I(n).ps.on||W.enl[n])return;const c=I(n).ps;for(const m of W.hosts[n]){if(!up(n))break;const ds=s.sec[n]=s.sec[n]||[];const sabe=c.macs.some(x=>x.m===m)||ds.includes(m);
+        if(sabe){s.last[n]=s.last[n]&&s.cnt[n]?s.last[n]:m;continue}
+        if(c.macs.length+ds.length<c.max){if(c.sticky)c.macs.push({m,t:'sticky'});else ds.push(m);s.last[n]=m;continue}
+        s.last[n]=m;if(c.viol==='protect')continue;const antes=s.cnt[n]||0;s.cnt[n]=antes+1;
+        if(c.viol==='shutdown'){log(`%PM-4-ERR_DISABLE: psecure-violation error detected on ${n}, putting ${n} in err-disable state`);log(`%PORT_SECURITY-2-PSECURE_VIOLATION: Security violation occurred, caused by MAC address ${m} on port ${largo(n)}.`);s.err[n]='psecure-violation'}
+        else if(!antes)log(`%PORT_SECURITY-2-PSECURE_VIOLATION: Security violation occurred, caused by MAC address ${m} on port ${largo(n)}.`)}})}
+    function arranca(){s.cfg=s.start?clon(s.start):vacia();s.rsa=s.start?s.rsaS:0;s.err={};s.cnt={};s.last={};s.sec={};s.log=[];s.ctx=null;entrada()}
+    function entrada(){s.mode='user';s.ctx=null;s.ask=null;const l=s.cfg.con;if(s.cfg.banner)p('',s.cfg.banner);if(l.login==='login'&&l.pw){p('','User Access Verification','');pide(l.pw,()=>{},()=>entrada())}else if(l.login==='login local'){p('','User Access Verification','');s.ask={q:'Username: ',fn:u=>{pide((s.cfg.users[u]||{}).p,()=>{},()=>entrada())}}}}
+    function pide(ok,si,no){let k=0;const f=v=>{if(ok&&v===ok){s.ask=null;si();return}if(++k>=3){s.ask=null;p('% Bad secrets','');no&&no();return}s.ask={q:'Password: ',mask:1,fn:f}};s.ask={q:'Password: ',mask:1,fn:f}}
+    const conf=(q,si)=>{s.ask={q:q+'[confirm]',fn:v=>{s.ask=null;if(/^n/i.test(v.trim()))return;si()}}};
+    const def=(q,d,fn)=>{s.ask={q:`${q} [${d}]? `,fn:v=>{s.ask=null;fn(v.trim()||d)}}};
+    const guarda=()=>{s.start=clon(s.cfg);s.rsaS=s.rsa;p('Building configuration...','[OK]')};
+    const llega=ip=>{const v=I('Vlan1');if(!up('Vlan1')||!v.ip||!W.ips.includes(ip))return false;const m=n32(v.mask),red=x=>Math.floor(n32(x)/(2**32-m));return red(ip)===red(v.ip)||!!s.cfg.gw};
+    const red=()=>{if(!W.red)return null;const r=clon(W.red);r.sw[W.yo].pri=s.cfg.stp.pri;return r};
+    const F={
+      enable(){if(s.mode!=='user')return;const w=s.cfg.secret||s.cfg.enpw;if(!w){s.mode='priv';return}pide(w,()=>{s.mode='priv'})},
+      sale(){if(s.mode==='user'||s.mode==='priv'){p('','Switch con0 is now available','Press RETURN to get started.','');entrada()}else if(s.mode==='config'){s.mode='priv';log('%SYS-5-CONFIG_I: Configured from console by console')}else{s.mode='config';s.ctx=null}},
+      fin(){s.mode='priv';s.ctx=null;log('%SYS-5-CONFIG_I: Configured from console by console')},
+      run(){const t=texto(s.cfg);p('Building configuration...','',`Current configuration : ${t.join('\n').length} bytes`,'!',...t)},
+      startc(){if(!s.start){p('startup-config is not present');return}const t=texto(s.start);p(`Using ${t.join('\n').length} bytes`,'!',...t)},
+      copyRS(){def('Destination filename','startup-config',()=>guarda())},
+      tftpOut(){s.ask={q:'Address or name of remote host []? ',fn:v=>{s.ask=null;const ip=v.trim();if(!ip)return;def('Destination filename',s.cfg.host+'-confg',f=>{p('','Writing running-config...');if(ip!==W.tftp||!llega(ip)){p(`%Error opening tftp://${ip}/${f} (Timed out)`);return}s.tftp[f]=clon(s.cfg);p('!!','[OK - '+texto(s.cfg).join('\n').length+' bytes]')})}}},
+      tftpIn(d){s.ask={q:'Address or name of remote host []? ',fn:v=>{s.ask=null;const ip=v.trim();if(!ip)return;s.ask={q:'Source filename []? ',fn:v2=>{const f=v2.trim();s.ask=null;if(!f)return;def('Destination filename',d,()=>{p('',`Accessing tftp://${ip}/${f}...`);if(ip!==W.tftp||!llega(ip)){p(`%Error opening tftp://${ip}/${f} (Timed out)`);return}const x=s.tftp[f];if(!x){p(`%Error opening tftp://${ip}/${f} (No such file or directory)`);return}
+          p(`Loading ${f} from ${ip}: !`,`[OK - ${texto(x).join('\n').length} bytes]`);if(d==='startup-config')s.start=clon(x);else mezcla(s.cfg,x)})}}}}},
+      erase(){conf('Erasing the nvram filesystem will remove all configuration files! Continue? ',()=>{s.start=null;s.borrado=true;p('[OK]','Erase of nvram: complete')})},
+      delv(){def('Delete filename','vlan.dat',()=>conf('Delete flash:/vlan.dat? ',()=>p('%Error deleting flash:/vlan.dat (No such file or directory)')))},
+      reload(){const r=()=>conf('Proceed with reload? ',()=>{p('','%SYS-5-RELOAD: Reload requested by console. Reload Reason: Reload Command.','','C2960 Boot Loader (C2960-HBOOT-M) Version 12.2(25r)FX','Loading "flash:/c2960-lanbasek9-mz.150-2.SE4.bin"...','########################################## [OK]','','Press RETURN to get started!','');s.reinicios=(s.reinicios||0)+1;arranca()});
+        if(dirty())s.ask={q:'System configuration has been modified. Save? [yes/no]: ',fn:v=>{if(!/^(y|n)/i.test(v.trim())){p("% Please answer 'yes' or 'no'.");return}s.ask=null;if(/^y/i.test(v.trim()))guarda();r()}};else r()},
+      macs(t,n){const f=[];PORTS.forEach(q=>{if(!up(q))return;(W.hosts[q]||[]).concat(W.enl[q]&&W.enl[q].macs||[]).forEach(m=>{const c=I(q).ps;if(s.cfg.stat.some(e=>e.m===m))return;if(c.on){const k=c.macs.some(x=>x.m===m)||(s.sec[q]||[]).includes(m);if(!k)return;f.push([m,'STATIC',q])}else if(!s.vac||s.vac!==s.paso)f.push([m,'DYNAMIC',q])})});s.cfg.stat.forEach(e=>f.push([e.m,'STATIC',e.p]));
+        p('          Mac Address Table','-------------------------------------------','','Vlan    Mac Address       Type        Ports','----    -----------       --------    -----','');f.filter(x=>(!t||x[1]===t)&&(!n||x[2]===n)).forEach(x=>p(`   1    ${x[0]}    ${x[1].padEnd(8)}    ${x[2]}`))},
+      ipbr(){p('Interface              IP-Address      OK? Method Status                Protocol');PORTS.concat('Vlan1').forEach(n=>{const i=I(n);p(largo(n).padEnd(23)+(i.ip||'unassigned').padEnd(16)+'YES '+(i.ip||n==='Vlan1'?'manual ':'manual ')+(i.shut?'administratively down ':up(n)?'up                    ':'down                  ')+(up(n)?'up':'down'))})},
+      intf(n){const i=I(n);if(n==='Vlan1'){p(`Vlan1 is ${i.shut?'administratively down':up(n)?'up':'up'}, line protocol is ${up(n)?'up':'down'}`,'  Hardware is CPU Interface, address is '+W.mac,i.ip?`  Internet address is ${i.ip}/${n32(i.mask).toString(2).replace(/0/g,'').length}`:'  Internet protocol processing disabled');return}
+        const e=W.errs[n]||{};p(`${largo(n)} is ${i.shut?'administratively down':up(n)?'up':'down'}, line protocol is ${up(n)?'up (connected)':'down ('+(i.shut?'disabled':s.err[n]?'err-disabled':'notconnect')+')'}`);if(i.desc)p('  Description: '+i.desc);p(`  MTU 1500 bytes, BW ${n[0]==='G'?1000000:100000} Kbit`,`  ${up(n)?(e.dup||'Full')+'-duplex, '+(n[0]==='G'?1000:100)+'Mb/s':'Auto-duplex, Auto-speed'}, media type is 10/100${n[0]==='G'?'/1000':''}BaseTX`,`     ${e.rx||(up(n)?18442:0)} packets input, ${e.runts||0} runts, 0 giants`,`     ${(e.crc||0)+(e.runts||0)} input errors, ${e.crc||0} CRC, 0 frame`,`     ${e.tx||(up(n)?20517:0)} packets output, ${e.late||0} late collision`)},
+      ps(){p('Secure Port MaxSecureAddr CurrentAddr SecurityViolation Security Action','               (Count)       (Count)        (Count)','--------------------------------------------------------------------');PORTS.forEach(n=>{const c=I(n).ps;if(c.on)p(`      ${n.padEnd(10)}${String(c.max).padStart(6)}${String(c.macs.length+(s.sec[n]||[]).length).padStart(13)}${String(s.cnt[n]||0).padStart(16)}         ${c.viol[0].toUpperCase()+c.viol.slice(1)}`)});p('----------------------------------------------------------------------')},
+      psi(n){const c=I(n).ps;if(!c){p('% Invalid interface');return}const l=(a,b)=>p(a.padEnd(27)+': '+b),st=c.macs.filter(x=>x.t==='sticky').length;l('Port Security',c.on?'Enabled':'Disabled');l('Port Status',!c.on?'Secure-down':s.err[n]==='psecure-violation'?'Secure-shutdown':up(n)?'Secure-up':'Secure-down');l('Violation Mode',c.viol[0].toUpperCase()+c.viol.slice(1));l('Aging Time','0 mins');l('Maximum MAC Addresses',c.max);l('Total MAC Addresses',c.macs.length+(s.sec[n]||[]).length);l('Configured MAC Addresses',c.macs.length-st);l('Sticky MAC Addresses',st);l('Last Source Address:Vlan',(s.last[n]||'0000.0000.0000')+':'+(s.last[n]?1:0));l('Security Violation Count',s.cnt[n]||0)},
+      psa(){p('               Secure Mac Address Table','-----------------------------------------------------------------------------','Vlan    Mac Address       Type                          Ports','----    -----------       ----                          -----');PORTS.forEach(n=>{const c=I(n).ps;if(!c.on)return;c.macs.forEach(m=>p(`   1    ${m.m}    ${(m.t==='sticky'?'SecureSticky':'SecureConfigured').padEnd(30)}${n}`));(s.sec[n]||[]).forEach(m=>p(`   1    ${m}    ${'SecureDynamic'.padEnd(30)}${n}`))})},
+      stp(){const c=s.cfg.stp;if(!c.on){p('No spanning tree instance exists.');return}const r=red(),k=r&&STP.calcula(r),R=r?r.sw[k.raiz]:{pri:c.pri,mac:W.mac},soy=!r||k.raiz===W.yo,L=[];
+        if(r)r.lk.forEach((l,i)=>{const a=l.a===W.yo;if(!a&&l.b!==W.yo)return;const n=PORTS[(a?l.ap:l.bp)-1];if(up(n))L.push([n,{D:'Desg',R:'Root',B:'Altn'}[a?k.pu[i].a:k.pu[i].b],l.c,(a?k.pu[i].a:k.pu[i].b)==='B'?'BLK':'FWD'])});
+        PORTS.forEach(n=>{if(up(n)&&!W.enl[n])L.push([n,'Desg',n[0]==='G'?4:19,'FWD'])});L.sort((a,b)=>num(a[0])-num(b[0]));
+        const T='Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec';p('VLAN0001','  Spanning tree enabled protocol '+(c.mode==='pvst'?'ieee':'rstp'),`  Root ID    Priority    ${R.pri+1}`,`             Address     ${R.mac}`);if(soy)p('             This bridge is the root');else{const x=L.find(y=>y[1]==='Root');p(`             Cost        ${k.d[W.yo]}`,`             Port        ${num(x[0])}(${largo(x[0])})`)}
+        p('             '+T,'',`  Bridge ID  Priority    ${c.pri+1}  (priority ${c.pri} sys-id-ext 1)`,`             Address     ${W.mac}`,'             '+T,'             Aging Time  20','','Interface        Role Sts Cost      Prio.Nbr Type','---------------- ---- --- --------- -------- --------------------------------');L.forEach(y=>p(`${y[0].padEnd(17)}${y[1]} ${y[3]} ${String(y[2]).padEnd(10)}128.${String(num(y[0])).padEnd(5)}P2p`))},
+      ver(){p('Cisco IOS Software, C2960 Software (C2960-LANBASEK9-M), Version 15.0(2)SE4, RELEASE SOFTWARE (fc1)','',s.cfg.host+' uptime is 12 minutes','System image file is "flash:c2960-lanbasek9-mz.150-2.SE4.bin"','','cisco WS-C2960-24TT-L (PowerPC405) processor with 65536K bytes of memory.','24 FastEthernet interfaces','2 Gigabit Ethernet interfaces','Base ethernet MAC Address       : '+W.mac)},
+      flash(){p('Directory of flash:/','','    1  -rw-     4670455          <no date>  c2960-lanbasek9-mz.150-2.SE4.bin',s.start?'    2  -rw-        1296          <no date>  config.text':'','','64016384 bytes total (59345929 bytes free)')},
+      ssh(){const v=s.rsa>=768?(s.cfg.sshv===2?'2.0':'1.99'):s.rsa?'1.5':'';p(v?'SSH Enabled - version '+v:'SSH Disabled - version 1.99');if(!v)p('%Please create RSA keys (of atleast 768 bits size) to enable SSH v2.');p('Authentication timeout: 120 secs; Authentication retries: 3')},
+      cdp(){p('Capability Codes: R - Router, S - Switch, H - Host','Device ID    Local Intrfce   Holdtme    Capability   Platform    Port ID');W.cdp.forEach(c=>{if(up(c[1]))p(`${c[0].padEnd(13)}${c[1].replace(/^(..)/,'$1g ').replace('Fag','Fas').replace('Gig','Gig').padEnd(16)}152            S       2960        ${c[2].replace(/^(..)/,'$1g ').replace('Fag','Fas')}`)})},
+      ping(ip){p('','Type escape sequence to abort.',`Sending 5, 100-byte ICMP Echos to ${ip}, timeout is 2 seconds:`,llega(ip)||ip===I('Vlan1').ip&&up('Vlan1')?'!!!!!\nSuccess rate is 100 percent (5/5), round-trip min/avg/max = 0/1/3 ms':'.....\nSuccess rate is 0 percent (0/5)')},
+      host(n){if(!/^[a-z][a-z0-9-]*$/i.test(n)){p('% Hostname contains one or more illegal characters.');return}s.cfg.host=n},
+      banner(t){t=t.trim();const d=t[0],r=t.slice(1),k=r.indexOf(d);if(k>=0){s.cfg.banner=r.slice(0,k);return}let b=r?[r]:[];p(`Enter TEXT message.  End with the character '${d}'.`);s.ask={q:'',fn:v=>{const j=v.indexOf(d);if(j<0){b.push(v);return}b.push(v.slice(0,j));s.ask=null;s.cfg.banner=b.join('\n').trim()}}},
+      rsa(m){if(s.cfg.host==='Switch'){p('% Please define a hostname other than Switch.');return}if(!s.cfg.domain){p('% Please define a domain-name first.');return}const g=n=>{s.rsa=n;p(`% Generating ${n} bit RSA keys, keys will be non-exportable...[OK]`);log(`%SSH-5-ENABLED: SSH ${n>=768?'1.99':'1.5'} has been enabled`)};if(m){g(+m);return}
+        p(`The name for the keys will be: ${s.cfg.host}.${s.cfg.domain}`,'Choose the size of the key modulus in the range of 360 to 4096 for your','  General Purpose Keys. Choosing a key modulus greater than 512 may take','  a few minutes.','');s.ask={q:'How many bits in the modulus [512]: ',fn:v=>{const n=+(v.trim()||512);if(!(n>=360&&n<=4096)){p('% A decimal number between 360 and 4096.');return}s.ask=null;g(n)}}},
+      sshv(v){if(v==='2'&&s.rsa<768){p('Please create RSA keys (of atleast 768 bits size) to enable SSH v2.');return}s.cfg.sshv=+v},
+      ifc(n){s.mode='if';s.ctx=[n]},
+      rango(t){const L=[];for(const x of t.split(',')){const m=/^\s*([a-z]+)\s*(\d+)\/(\d+)\s*(?:-\s*(?:[a-z]+\s*\d+\/)?(\d+)\s*)?$/i.exec(x);if(!m)return false;for(let i=+m[3];i<=+(m[4]||m[3]);i++){const n=esIf(m[1]+m[2]+'/'+i);if(!n)return false;L.push(n)}}if(!L.length)return false;s.mode='range';s.ctx=L},
+      linea(k){s.mode='line';s.ctx=k},
+      pri(n){n=+n;if(n%4096||n>61440){p('% Bridge Priority must be in increments of 4096.','% Allowed values are:','  0     4096  8192  12288 16384 20480 24576 28672','  32768 36864 40960 45056 49152 53248 57344 61440');return}s.cfg.stp.pri=n},
+      prim(){const r=red();let m=32768;if(r)m=Math.min(...Object.keys(r.sw).filter(x=>x!==W.yo).map(x=>r.sw[x].pri));if(m>24576)s.cfg.stp.pri=24576;else if(m>=4096)s.cfg.stp.pri=m-4096;else p('% Failed to make the bridge root for vlan 1')},
+      login(m){const l=s.cfg[s.ctx];l.login=m;if(m==='login'&&!l.pw)p(`% Login disabled on line ${s.ctx==='con'?0:1}, until 'password' is set`)}
+    };
+    const cada=f=>()=>{},E=f=>(...a)=>{for(const n of s.ctx){if(f(I(n),n,...a)===false)return}},sw=f=>E((i,n,...a)=>{if(n==='Vlan1')return MAL;return f(i,n,...a)});
+    const MAL={};
+    const U=[['enable',F.enable],['exit',F.sale],['logout',F.sale],['ping <ip>',F.ping],['show version',F.ver],['show flash:',F.flash],['show ip interface brief',F.ipbr],['show cdp neighbors',F.cdp],['show ip ssh',F.ssh]];
+    const M=['show mac address-table','show mac-address-table'],mt=[];M.forEach(m=>mt.push([m,()=>F.macs()],[m+' dynamic',()=>F.macs('DYNAMIC')],[m+' static',()=>F.macs('STATIC')],[m+' interfaces <if>',n=>F.macs('',n)]));
+    const vac=()=>{s.vac=s.paso+1};
+    const P=U.concat(mt,[['configure terminal',()=>{s.mode='config';p('Enter configuration commands, one per line.  End with CNTL/Z.')}],['configure',()=>{s.ask={q:'Configuring from terminal, memory, or network [terminal]? ',fn:v=>{s.ask=null;if(v.trim()&&!'terminal'.startsWith(v.trim().toLowerCase())){p('?Must be "terminal", "memory" or "network"');return}s.mode='config';p('Enter configuration commands, one per line.  End with CNTL/Z.')}}}],['disable',()=>{s.mode='user'}],['show running-config',F.run],['show startup-config',F.startc],['show interfaces <if>',F.intf],['show port-security',F.ps],['show port-security address',F.psa],['show port-security interface <if>',F.psi],['show spanning-tree',F.stp],['show logging',()=>p('Log Buffer (4096 bytes):',...s.log.slice(-12))],['show boot',()=>p('BOOT path-list      : '+(s.cfg.boot||''),'Config file         : flash:/config.text')],
+      ['clear mac address-table',vac],['clear mac address-table dynamic',vac],['clear mac-address-table',vac],['clear mac-address-table dynamic',vac],['copy running-config startup-config',F.copyRS],['copy running-config tftp:',F.tftpOut],['copy tftp: startup-config',()=>F.tftpIn('startup-config')],['copy tftp: running-config',()=>F.tftpIn('running-config')],['write',guarda],['write memory',guarda],['erase startup-config',F.erase],['delete flash:vlan.dat',F.delv],['reload',F.reload]]);
+    const G=[['exit',F.sale],['end',F.fin],['do <line>',t=>corre(t,P)],['hostname <word>',F.host],['no hostname',()=>{s.cfg.host='Switch'}],['ip domain-lookup',()=>{s.cfg.lookup=true}],['no ip domain-lookup',()=>{s.cfg.lookup=false}],['ip domain-name <word>',w=>{s.cfg.domain=w}],['no ip domain-name',()=>{s.cfg.domain=''}],['enable secret <word>',w=>{s.cfg.secret=w}],['no enable secret',()=>{s.cfg.secret=''}],['enable password <word>',w=>{s.cfg.enpw=w}],['no enable password',()=>{s.cfg.enpw=''}],['service password-encryption',()=>{s.cfg.encr=true}],['no service password-encryption',()=>{s.cfg.encr=false}],['banner motd <line>',F.banner],['no banner motd',()=>{s.cfg.banner=''}],
+      ['line console <n0>',()=>F.linea('con')],['line vty <n15>',()=>F.linea('vty')],['line vty <n15> <n15>',()=>F.linea('vty')],['interface <if>',F.ifc],['interface range <ifr>',F.rango],['ip default-gateway <ip>',v=>{s.cfg.gw=v}],['no ip default-gateway',()=>{s.cfg.gw=''}],['username <word> secret <word>',(u,w)=>{s.cfg.users[u]={p:w,s:1}}],['username <word> password <word>',(u,w)=>{s.cfg.users[u]={p:w,s:0}}],['no username <word>',u=>{delete s.cfg.users[u]}],['crypto key generate rsa',()=>F.rsa()],['crypto key generate rsa general-keys modulus <rsa>',F.rsa],['crypto key generate rsa modulus <rsa>',F.rsa],['ip ssh version <v12>',F.sshv],['no ip ssh version',()=>{s.cfg.sshv=0}],
+      ['spanning-tree vlan <n1> priority <n>',(v,n)=>F.pri(n)],['no spanning-tree vlan <n1> priority',()=>{s.cfg.stp.pri=32768}],['spanning-tree vlan <n1> root primary',F.prim],['spanning-tree vlan <n1> root secondary',()=>{s.cfg.stp.pri=28672}],['no spanning-tree vlan <n1> root',()=>{s.cfg.stp.pri=32768}],['spanning-tree vlan <n1>',()=>{s.cfg.stp.on=true}],['no spanning-tree vlan <n1>',()=>{s.cfg.stp.on=false}],['spanning-tree mode pvst',()=>{s.cfg.stp.mode='pvst'}],['spanning-tree mode rapid-pvst',()=>{s.cfg.stp.mode='rapid-pvst'}],['boot system <line>',t=>{s.cfg.boot=t.trim()}]];
+    ['mac address-table','mac-address-table'].forEach(m=>G.push([m+' static <mac> vlan <n1> interface <if>',(a,v,n)=>{s.cfg.stat=s.cfg.stat.filter(e=>e.m!==a);s.cfg.stat.push({m:a,p:n})}],['no '+m+' static <mac> vlan <n1> interface <if>',a=>{s.cfg.stat=s.cfg.stat.filter(e=>e.m!==a)}]));
+    const psq=f=>sw((i,n,...a)=>f(i.ps,n,i,...a));
+    const N=[['shutdown',E((i,n)=>{if(!i.shut||s.err[n]){if(!i.shut)log(`%LINK-5-CHANGED: Interface ${largo(n)}, changed state to administratively down`);i.shut=true;delete s.err[n];s.sec[n]=[]}})],['no shutdown',E((i,n)=>{if(i.shut){i.shut=false;if(up(n)){log(`%LINK-5-CHANGED: Interface ${largo(n)}, changed state to up`)}else if(n!=='Vlan1')log(`%LINK-5-CHANGED: Interface ${largo(n)}, changed state to down`)}})],['description <line>',E((i,n,t)=>{i.desc=t.trim()})],['no description',E(i=>{i.desc=''})]];
+    const X=N.concat([['switchport mode access',sw(i=>{i.mode='access'})],['switchport mode trunk',sw(i=>{i.mode='trunk'})],['no switchport mode',sw(i=>{i.mode=''})],
+      ['switchport port-security',psq((c,n,i)=>{if(i.mode!=='access'){p(`Command rejected: ${largo(n)} is a dynamic port.`);return s.ctx.length>1?undefined:false}c.on=true})],['no switchport port-security',psq((c,n)=>{c.on=false;s.sec[n]=[]})],
+      ['switchport port-security maximum <nmax>',psq((c,n,i,v)=>{if(+v<c.macs.length){p('Maximum is less than number of currently secured mac-addresses.');return}c.max=+v})],['no switchport port-security maximum',psq(c=>{c.max=1})],
+      ['switchport port-security mac-address sticky',psq((c,n)=>{c.sticky=true;(s.sec[n]||[]).forEach(m=>c.macs.push({m,t:'sticky'}));s.sec[n]=[]})],['no switchport port-security mac-address sticky',psq(c=>{c.sticky=false;c.macs=c.macs.filter(m=>m.t!=='sticky')})],
+      ['switchport port-security mac-address <mac>',psq((c,n,i,m)=>{if(c.macs.some(x=>x.m===m))return;if(c.macs.length+(s.sec[n]||[]).length>=c.max){p('Total secure mac-addresses on interface '+largo(n)+' has reached maximum limit.');return}c.macs.push({m,t:'config'})})],
+      ['switchport port-security mac-address sticky <mac>',psq((c,n,i,m)=>{if(!c.macs.some(x=>x.m===m)){if(c.macs.length>=c.max){p('Total secure mac-addresses on interface '+largo(n)+' has reached maximum limit.');return}c.macs.push({m,t:'sticky'})}})],['no switchport port-security mac-address sticky <mac>',psq((c,n,i,m)=>{c.macs=c.macs.filter(x=>x.m!==m)})],['no switchport port-security mac-address <mac>',psq((c,n,i,m)=>{c.macs=c.macs.filter(x=>x.m!==m)})],
+      ...['protect','restrict','shutdown'].map(v=>['switchport port-security violation '+v,psq(c=>{c.viol=v})]),['no switchport port-security violation',psq(c=>{c.viol='shutdown'})],
+      ['spanning-tree portfast',sw((i,n)=>{i.pf=true;if(n===s.ctx[0])p('%Warning: portfast should only be enabled on ports connected to a single','host. Connecting hubs, concentrators, switches, bridges, etc... to this','interface when portfast is enabled, can cause temporary bridging loops.','Use with CAUTION')})],['no spanning-tree portfast',sw(i=>{i.pf=false})],['spanning-tree bpduguard enable',sw(i=>{i.bg=true})],['spanning-tree bpduguard disable',sw(i=>{i.bg=false})],['no spanning-tree bpduguard',sw(i=>{i.bg=false})],['spanning-tree guard root',sw(i=>{i.rg=true})],['no spanning-tree guard',sw(i=>{i.rg=false})],['storm-control broadcast level <n>',sw((i,n,v)=>{i.sc=v})],['no storm-control broadcast',sw(i=>{i.sc=''})],
+      ...['auto','10','100','1000'].map(v=>['speed '+v,sw(i=>{i.speed=v})]),...['auto','full','half'].map(v=>['duplex '+v,sw(i=>{i.duplex=v})])]);
+    const V=N.concat([['ip address <ip> <mask>',E((i,n,a,b)=>{i.ip=a;i.mask=b})],['no ip address',E(i=>{i.ip='';i.mask=''})]]);
+    const L=[['password <line>',t=>{s.cfg[s.ctx].pw=t.trim()}],['no password',()=>{s.cfg[s.ctx].pw=''}],['login',()=>F.login('login')],['login local',()=>F.login('login local')],['no login',()=>{s.cfg[s.ctx].login=''}],['exec-timeout <n>',()=>{}],['exec-timeout <n> <n>',()=>{}],['logging synchronous',()=>{}],...['ssh','telnet','all','none'].map(v=>['transport input '+v,()=>{if(s.ctx==='vty')s.cfg.vty.tr=v}])];
+    const VAL={'<word>':t=>t,'<if>':esIf,'<ip>':t=>esIp(t)?t:null,'<mask>':t=>esMask(t)?t:null,'<mac>':mac,'<n>':t=>/^\d+$/.test(t)?t:null,'<n0>':t=>t==='0'?t:null,'<n1>':t=>t==='1'?t:null,'<n15>':t=>/^\d+$/.test(t)&&+t<16?t:null,'<nmax>':t=>/^\d+$/.test(t)&&+t>0&&+t<=8192?t:null,'<v12>':t=>/^[12]$/.test(t)?t:null,'<rsa>':t=>/^\d+$/.test(t)&&+t>=360&&+t<=4096?t:null};
+    const VER={'<word>':'WORD','<line>':'LINE','<if>':'FastEthernet / GigabitEthernet / Vlan','<ifr>':'fa0/1 - 24','<ip>':'A.B.C.D','<mask>':'A.B.C.D (máscara)','<mac>':'H.H.H','<n>':'número','<n0>':'0','<n1>':'1','<n15>':'0-15','<nmax>':'1-8192','<v12>':'1-2','<rsa>':'360-4096'};
+    // Recorre las palabras escritas: qué órdenes siguen siendo posibles
+    function sigue(lista,t){let c=lista.map(x=>({k:x[0].split(' '),f:x[1],a:[]}));t=t.slice();
+      for(let i=0;i<t.length;i++){const w=t[i].t.toLowerCase(),lit=new Set();c.forEach(x=>{const k=x.k[i];if(k&&k[0]!=='<'&&k.startsWith(w))lit.add(k)});
+        if(lit.has(w)||lit.size===1){const g=lit.has(w)?w:[...lit][0];c=c.filter(x=>x.k[i]===g);continue}
+        if(lit.size>1)return {e:'amb',i};
+        const r=c.find(x=>x.k[i]==='<line>'||x.k[i]==='<ifr>');if(r)return {ok:r,resto:t[i].p};
+        const j=t[i+1]&&/^[a-z]+$/i.test(t[i].t)&&/^\d/.test(t[i+1].t)&&c.some(x=>x.k[i]==='<if>')?t[i].t+t[i+1].t:null;if(j){t.splice(i,2,{t:j,p:t[i].p})}
+        const d=[];c.forEach(x=>{const f=VAL[x.k[i]];if(!f)return;const v=f(t[i].t);if(v!=null)d.push({...x,a:x.a.concat(v)})});if(!d.length)return {e:'inv',i,p:t[i].p};c=d}
+      return {c,n:t.length};
+    }
+    const lista=()=>({user:[U],priv:[P],config:[G],if:[s.ctx&&s.ctx[0]==='Vlan1'?V:X,G],range:[X,G],line:[L,G]})[s.mode];
+    const parte=l=>{const o=[];l.replace(/\S+/g,(t,p)=>{o.push({t,p})});return o};
+    function corre(linea,solo){const t=parte(linea);if(!t.length)return;const Ls=solo?[solo]:lista();let peor=null;
+      for(const Li of Ls){const r=sigue(Li,t);let x=r.ok,arg;if(x)arg=[linea.slice(r.resto)];else if(r.c){x=r.c.find(y=>y.k.length===r.n);if(!x){peor=!peor||peor.e==='inv'?{e:'inc'}:peor;continue}arg=x.a}
+        if(!x){if(!peor||(r.e==='inv'&&peor.e==='inv'&&r.p>peor.p)||(r.e==='amb'&&peor.e==='inv'))peor=r;continue}
+        if(!solo&&Li===G&&s.mode!=='config'&&x.k[0]!=='exit'&&x.k[0]!=='end'&&x.k[0]!=='do'){s.mode='config';s.ctx=null}
+        if(x.f(...arg)===false&&x.k[1]==='range')peor={e:'inv',p:r.resto};else return}
+      if(peor.e==='amb')p(`% Ambiguous command:  "${linea.trim()}"`);else if(peor.e==='inc')p('% Incomplete command.');
+      else if((s.mode==='user'||s.mode==='priv')&&t.length===1){p(s.cfg.lookup?`Translating "${t[0].t}"...domain server (255.255.255.255)`:`Translating "${t[0].t}"`,'% Unknown command or computer name, or unable to find computer address')}
+      else p(' '.repeat(prompt().length+(solo?linea0.length-linea.length:0)+peor.p)+'^',"% Invalid input detected at '^' marker.");s.fallo=peor.e}
+    let linea0='';
+    const SU={user:'>',priv:'#',config:'(config)#',if:'(config-if)#',range:'(config-if-range)#',line:'(config-line)#'};
+    const prompt=()=>s.ask?s.ask.q:s.cfg.host+SU[s.mode];
+    function exec(l){out=[];s.fallo=null;s.paso=(s.paso||0)+1;linea0=l;if(s.ask)s.ask.fn(l);else corre(l);trafico();return out}
+    // Ctrl+Z y Ctrl+C
+    function corta(){out=[];if(s.ask){s.ask=null;return out}if(!['user','priv'].includes(s.mode))F.fin();return out}
+    function opciones(l){const t=parte(l),abierta=t.length&&!/\s$/.test(l),ult=abierta?t.pop().t.toLowerCase():'';let Ls=lista();if(t.length&&t[0].t.toLowerCase()==='do'&&!['user','priv'].includes(s.mode)){t.shift();Ls=[P]}const o=new Set();Ls.forEach(Li=>{const r=sigue(Li,t);if(!r.c)return;r.c.forEach(x=>{const k=x.k[r.n];if(k===undefined){if(!abierta)o.add('<cr>')}else if(k[0]==='<'){if(!abierta)o.add(VER[k])}else if(k.startsWith(ult))o.add(k)})});return {ult,abierta,o:[...o].sort()}}
+    function tab(l){if(s.ask)return l;const {ult,abierta,o}=opciones(l);return abierta&&o.length===1&&o[0]!=='<cr>'?l.slice(0,l.length-ult.length)+o[0]+' ':l}
+    function ayuda(l){if(s.ask)return [];const {o}=opciones(l);return o.length?o.map(x=>'  '+x):['% Unrecognized command']}
+    return {s,W,exec,prompt,tab,ayuda,corta,up,red,texto:()=>texto(s.cfg),trafico:()=>{out=[];trafico();return out},arranca:()=>{out=[];arranca();return out},guardada:()=>!!s.start&&!dirty(),lee:l=>l.split('\n').forEach(x=>exec(x.trim()))};
+  }
+  return {crea,texto,vacia,clon,PORTS,largo};
+})();
+/* ================= S1 · CONMUTADORES ================= */
+(function(){
+  const {acts,quiz,h,md,msg}=K,{r,pick,calc}=T,{elige,mezcla,bolsa,tabla}=P3;
+  // --- Rellena la tabla ---
+  function simula(root){
+    const PT={A:1,B:2,C:3,D:4,E:4},Q='ABCDE'.split('');
+    const paso=(t,f)=>{const pin=PT[f.o],nu=t[f.o]!==pin,t2={...t,[f.o]:pin};const k=f.d==='*'||t[f.d]===undefined?'I':t[f.d]===pin?'F':'R';return {pin,nu,t2,k,out:k==='I'?[1,2,3,4].filter(p=>p!==pin):k==='R'?[t[f.d]]:[]}};
+    function serie(){for(;;){const L=[];for(let i=0;i<8;i++){const o=pick(Q),d=Math.random()<.15?'*':pick(Q.filter(x=>x!==o));L.push({o,d})}let t={},c={I:0,R:0,F:0},b=0;L.forEach(f=>{const x=paso(t,f);c[x.k]++;if(f.d==='*')b++;t=x.t2});if(c.F>=1&&c.R>=2&&b>=1&&c.I-b>=2)return L}}
+    root.append(h('p',{class:'lead',html:md('Un switch **recién encendido**, con cinco equipos. Cada trama entra por el puerto del que la envía. Marca **por qué puertos sale**. Si no sale por ninguno, no marques nada.')}),
+      tabla(['Puerto','Fa0/1','Fa0/2','Fa0/3','Fa0/4 (con un hub)'],[['Equipo','A','B','C','D y E']]));
+    const sc=h('div',{class:'k-score'}),q=h('div',{class:'k-q'}),tb=h('div'),ops=h('div',{class:'x-ops',role:'group','aria-label':'Puertos de salida'}),m=h('div',{class:'k-msg',role:'status','aria-live':'polite'}),b=h('button',{class:'btn',onclick:()=>hecho?sigue():chk()},'Comprobar');
+    root.append(sc,q,tb,h('p',{class:'lead'},'¿Por dónde sale?'),ops,h('div',{class:'row'},b,h('button',{class:'btn alt',onclick:nuevo},'Otra serie')),m);
+    let S,i,t,ok,hecho;
+    function nuevo(){S=serie();i=0;t={};ok=0;pon()}
+    function verT(nv){tb.innerHTML='';const f=Object.keys(t).sort();const x=tabla(['MAC','Puerto'],f.length?f.map(k=>[k,'Fa0/'+t[k]]):[['(vacía)','']]);tb.append(h('p',{class:'lead',style:'margin-bottom:0'},'Tabla MAC'),x);if(nv)[...x.querySelectorAll('tbody tr')].forEach((y,k)=>{if(f[k]===nv)y.classList.add('nv')})}
+    function pon(){hecho=false;const f=S[i];root._sol=paso(t,f).out;q.innerHTML=`<div class="qn">Trama ${i+1} de ${S.length}</div><div class="qt">${f.o} → ${f.d==='*'?'difusión (todos)':f.d}</div>`;verT();ops.innerHTML='';[1,2,3,4].forEach(p=>{const x=h('button',{type:'button','data-k':p,'aria-pressed':'false',onclick:()=>{if(!hecho)x.setAttribute('aria-pressed',x.getAttribute('aria-pressed')!=='true')}},'Fa0/'+p);ops.append(x)});b.textContent='Comprobar';sc.innerHTML=`<span>Aciertos: <b>${ok}/${i}</b></span>`;msg(m,'','Mira la tabla antes de contestar.')}
+    function chk(){const f=S[i],x=paso(t,f),u=[...ops.children].filter(y=>y.getAttribute('aria-pressed')==='true').map(y=>+y.dataset.k),bien=u.join()===x.out.join();if(bien)ok++;[...ops.children].forEach(y=>{const k=+y.dataset.k;if(x.out.includes(k))y.classList.add('ok');else if(u.includes(k))y.classList.add('ko')});hecho=true;t=x.t2;verT(x.nu?f.o:'');
+      msg(m,bien?'good':'bad',(bien?'✓ <b>Bien.</b> ':'✗ <b>No.</b> ')+md((x.nu?`Aprende que **${f.o}** está en Fa0/${x.pin}. `:`**${f.o}** ya estaba en la tabla. `)+(x.k==='I'?(f.d==='*'?'Es una difusión: **inunda**, sale por todos menos por el de entrada.':`**${f.d}** no está en la tabla: **inunda**, sale por todos menos por el de entrada.`):x.k==='R'?`**${f.d}** está en Fa0/${x.out[0]}: **reenvía** solo por ahí.`:`**${f.d}** está en el mismo puerto por el que ha entrado: **filtra**. Ya la ha recibido por el hub.`)));
+      sc.innerHTML=`<span>Aciertos: <b>${ok}/${i+1}</b></span>`;b.textContent=i===S.length-1?'Otra serie':'Siguiente trama'}
+    function sigue(){if(i===S.length-1){nuevo();return}i++;pon()}
+    nuevo();
+  }
+  // --- LED ---
+  const L=[
+    {m:'STAT',l:'',tx:'apagada',r:'Sin enlace, o el puerto está desactivado',x:['El puerto está bloqueado por Spanning Tree','Hay enlace, pero nadie está enviando nada','El equipo del otro lado va a 10 Mbit/s'],p:'Apagada en STAT: no hay enlace. Cable suelto, equipo apagado o un `shutdown`.'},
+    {m:'STAT',l:'v',tx:'verde fija',r:'Hay enlace y ahora no pasa tráfico',x:['El puerto está negociando la velocidad','El puerto trabaja en dúplex completo','Hay enlace y está pasando mucho tráfico'],p:'Verde fija en STAT: enlace correcto. Cuando pasa tráfico, parpadea.'},
+    {m:'STAT',l:'vp',tx:'verde parpadeando',r:'Está enviando o recibiendo datos',x:['Está fallando: tiene demasiados errores','El puerto va a 1000 Mbit/s','Spanning Tree lo está bloqueando ahora'],p:'En STAT, parpadeo verde es actividad normal. En SPEED, en cambio, querría decir 1000 Mbit/s: mira siempre el modo.'},
+    {m:'STAT',l:'a',tx:'ámbar fija',r:'Bloqueado por Spanning Tree',x:['El cable está roto o mal crimpado','No hay ningún equipo conectado','Está recibiendo tramas con errores'],p:'Ámbar: el puerto no reenvía porque Spanning Tree lo tiene bloqueado. Unos 30 segundos al conectar es normal.'},
+    {m:'STAT',l:'va',tx:'alterna verde y ámbar',r:'Fallo de enlace: demasiados errores',x:['Está enviando y recibiendo a la vez','Bloqueado por Spanning Tree','Trabaja en semidúplex con el otro lado'],p:'Alternar verde y ámbar avisa de errores (tramas dañadas, colisiones). Se mira con `show interfaces`.'},
+    {m:'DUPLX',l:'v',tx:'verde fija',r:'Trabaja en dúplex completo',x:['El puerto va a 100 Mbit/s','Hay enlace y no hay tráfico','Trabaja en semidúplex'],p:'En DUPLX, verde es dúplex completo: envía y recibe a la vez.'},
+    {m:'DUPLX',l:'',tx:'apagada, con un equipo conectado',r:'Trabaja en semidúplex',x:['El puerto está desactivado','Trabaja en dúplex completo','El puerto va a 10 Mbit/s'],p:'En DUPLX, apagada es semidúplex. Con equipos modernos casi siempre hay un problema: revisa cable y configuración.'},
+    {m:'SPEED',l:'',tx:'apagada, con un equipo conectado',r:'El puerto va a 10 Mbit/s',x:['El puerto está desactivado','El puerto va a 100 Mbit/s','Trabaja en semidúplex'],p:'En SPEED: apagada, 10; verde fija, 100; verde parpadeando, 1000.'},
+    {m:'SPEED',l:'v',tx:'verde fija',r:'El puerto va a 100 Mbit/s',x:['El puerto va a 1000 Mbit/s','Hay enlace y no hay tráfico','El puerto va a 10 Mbit/s'],p:'En SPEED, verde fija es 100. Si el puerto y el equipo son de 1000, sospecha del cable.'},
+    {m:'SPEED',l:'vp',tx:'verde parpadeando',r:'El puerto va a 1000 Mbit/s',x:['Está enviando o recibiendo datos','El puerto va a 100 Mbit/s','Está negociando la velocidad'],p:'En SPEED, el parpadeo no es tráfico: es 1000 Mbit/s.'},
+    {m:'STAT',sy:'a',l:'v',tx:'verde fija',q:'Fíjate en **SYST**: está en ámbar. ¿Qué pasa?',r:'Tiene corriente, pero no funciona bien',x:['El switch está apagado o sin corriente','Todo es normal en modo STAT','Está bloqueado por Spanning Tree'],p:'SYST: verde, bien; ámbar, tiene corriente pero algo falla; apagado, sin corriente.'}];
+  const sigL=bolsa(L);
+  const frente=c=>h('div',{class:'x-front','aria-hidden':'true'},h('div',{class:'g'},...['SYST','RPS','STAT','DUPLX','SPEED'].map(n=>h('div',{class:'l'},h('i',{class:n==='SYST'?c.sy||'v':n===c.m?'v':''}),n))),h('div',{class:'l'},h('i',{class:c.l}),h('div',{class:'x-rj'}),'Fa0/5'));
+  // --- ¿Qué switch le pones? ---
+  const MO=[['1','24 puertos',24,0,0],['2','24 puertos',24,1,0],['3','48 puertos',48,1,0],['4','24 puertos PoE',24,1,190],['5','24 puertos PoE',24,1,370],['6','48 puertos PoE',48,1,740]];
+  const elec=(n,ad,w)=>MO.find(x=>x[2]>=n&&x[3]>=ad&&x[4]>=w);
+  const pn=n=>String(Math.round(n*10)/10).replace('.',',');
+  let ult='';
+  function caso(){for(;;){const tip=pick(['casa','ofi','ofi','tel','cam','mix','mix']);let f=[],n=0,w=0,ad=1,e;const add=(k,t,x)=>{n+=k;w+=k*x;f.push([t,k+(x?` (${pn(x)} W cada uno)`:'')])};
+      if(tip==='casa'){ad=0;add(r(6,20),'Ordenadores',0);f.push(['Administración','Ninguna: una sola red, nadie la mantiene'])}
+      else{if(tip==='ofi')add(r(12,44),'Ordenadores',0);if(tip==='tel'){add(r(8,22),'Teléfonos IP',6.5)}if(tip==='cam'){add(r(6,22),'Cámaras IP',15.4)}if(tip==='mix'){add(r(6,20),'Ordenadores',0);add(r(4,14),'Teléfonos IP',6.5);add(r(2,8),'Puntos de acceso',30)}f.push(['Administración','Por SSH, con seguridad de puertos'])}
+      e=elec(n,ad,w);if(!e||e[0]===ult)continue;ult=e[0];f.push(['Enlace de subida','Va en un puerto SFP aparte']);const ant=MO[MO.indexOf(e)-1];
+      const peg=ant?(ant[2]<n?`tiene ${ant[2]} puertos y hacen falta ${n}`:ant[3]<ad?'no se puede administrar':`da ${ant[4]} W y hacen falta ${pn(w)}`):'';
+      return {f,r:e[0],por:`Hacen falta **${n} puertos**${w?` y **${pn(w)} W** de PoE`:', sin PoE'}. El **${e[0]}** cumple y es el más barato que cumple.`+(ant?` El ${ant[0]} no vale: ${peg}.`:' Los demás sobran.')}}}
+  acts(document.getElementById('r-conm'),[
+    {label:'Rellena la tabla',render:simula},
+    {label:'¿Qué dicen los LED?',render:el=>elige(el,{intro:'Frontal de un **Catalyst 2960**. Mira primero **qué modo** está encendido y después la luz del puerto.',otro:'Otro puerto',start:'Mira el modo y la luz.',
+      make(){const c=sigL();return {dib:frente(c),f:[['Modo elegido',c.m],['Luz de Fa0/5',c.tx]],q:c.q||'¿Qué quiere decir?',ops:mezcla([[ 'ok',c.r],...c.x.map((t,i)=>['x'+i,t])]),r:'ok',por:c.p}}})},
+    {label:'¿Qué switch le pones?',render:el=>{el.append(h('p',{class:'lead',html:md('Catálogo, **del más barato al más caro**. Todos llevan además puertos SFP para la subida.')}),tabla(['N.º','Puertos','Administrable','PoE total'],MO.map(x=>[x[0],x[1],x[3]?'Sí':'No',x[4]?x[4]+' W':'No'])));const d=h('div');el.append(d);
+      elige(d,{intro:'Elige **el más barato que cumpla todo**. Suma los puertos y los vatios.',otro:'Otro encargo',start:'Suma y elige.',ops:MO.map(x=>[x[0],'Switch '+x[0]]),make:caso})}},
+    {label:'Haz las cuentas',render:el=>calc(el,{intro:'Tres cuentas para leer la hoja de un switch. Redondea a <b>un decimal</b> si hace falta; en PoE, a equipos enteros.',fields:[{label:'Resultado',w:'7em'}],
+      make(){const k=r(1,3);if(k===1){const p=pick([8,16,24,48]),v=pick([1,1,2.5]),q=pick([2,4]),u=pick([10,25]),s=p*v+q*u;return {html:`Un switch tiene <b>${p} puertos de ${pn(v)} Gbit/s</b> y <b>${q} de ${u} Gbit/s</b>.<br>¿Qué capacidad de conmutación necesita para ser <b>no bloqueante</b>? (en Gbit/s)`,ans:[s*2],sol:`(${p} × ${pn(v)} + ${q} × ${u}) × 2 = ${pn(s)} × 2 = ${pn(s*2)} Gbit/s. El × 2 es por el dúplex completo.`}}
+        if(k===2){const w=pick([65,120,190,370,740]),e=pick([15.4,30]),n=Math.floor(w/e+1e-9),p=pick([24,48]);return {html:`Un switch de ${p} puertos da <b>${w} W</b> de PoE en total. Los equipos gastan <b>${pn(e)} W</b> cada uno.<br>¿A cuántos puede alimentar a la vez?`,ans:[Math.min(n,p)],sol:`${w} ÷ ${pn(e)} = ${pn(w/e)} → ${n} equipos.`+(n>p?` Pero solo hay ${p} puertos.`:' Se redondea hacia abajo.')}}
+        const [n,v,u,m]=pick([[24,1,10,1],[48,1,10,1],[48,1,10,2],[24,1,1,1],[24,1,1,2],[48,1,1,2],[48,1,25,1],[48,2.5,10,2],[24,2.5,10,1],[24,2.5,25,1]]),x=Math.round(n*v/(u*m)*10)/10;return {html:`Un switch de acceso tiene <b>${n} puertos de ${pn(v)} Gbit/s</b> y sube al central por <b>${m===1?'un enlace':m+' enlaces'} de ${u} Gbit/s</b>${m>1?' que se reparten la carga':''}.<br>¿Qué sobresuscripción tiene? (… a 1)`,ans:[x],sol:`${n} × ${pn(v)} = ${pn(n*v)} entre ${pn(u*m)} → ${pn(x)} a 1.`+(x>20?' Pasa de 20 a 1: es demasiada para acceso.':' Entra en lo que se acepta en acceso (hasta 20 a 1).')}}})},
+    {label:'Test',render:el=>quiz(el,{intro:'Diez preguntas.',questions:[
+      {q:'¿Qué dirección apunta un switch en su tabla?',o:['La MAC de origen de la trama','La MAC de destino de la trama','La IP de origen del paquete'],a:0,why:'Aprende del **origen**: es quien seguro que está detrás de ese puerto.'},
+      {q:'Llega una trama para una MAC que no está en la tabla. ¿Qué hace?',o:['La envía por todos menos el de entrada','La guarda hasta que la aprende y la envía','La envía al router de la red'],a:0,why:'Se llama **inundar**. Cuando el destino conteste, el switch lo aprenderá.'},
+      {q:'Un switch tiene 6 PC conectados y un router. ¿Cuántos dominios de colisión hay?',o:['7','1','6'],a:0,why:'Uno por cada puerto usado, también el del router.'},
+      {q:'¿Qué separa los dominios de difusión?',o:['Un router','Un switch','Un punto de acceso'],a:0,why:'El switch inunda las difusiones; el router no las pasa.'},
+      {q:'Una entrada de la tabla MAC desaparece sola. ¿Por qué?',o:['Lleva 300 segundos sin tráfico','El equipo ha cambiado de IP','La tabla se borra cada 30 segundos'],a:0,why:'La caducidad es de 300 segundos por defecto, y se reinicia con cada trama.'},
+      {q:'¿Qué método comprueba el FCS antes de reenviar?',o:['Almacenar y reenviar','Al vuelo (cut-through)','Libre de fragmentos'],a:0,why:'Necesita tener la trama entera; por eso no propaga errores.'},
+      {q:'Un switch de 24 puertos PoE da 370 W. ¿Puede alimentar 24 puntos de acceso de 30 W?',o:['No, solo 12','Sí, uno por puerto','No, solo 20'],a:0,why:'370 ÷ 30 = 12,3. El límite es la potencia **total**.'},
+      {q:'¿Qué puede hacer un switch administrable y uno no administrable no?',o:['Decirte por qué falla un puerto','Aprender las MAC de los equipos','Trabajar en dúplex completo'],a:0,why:'Los dos conmutan igual. Al administrable se le puede preguntar y configurar.'},
+      {q:'En un 2960, la luz del puerto está verde fija en modo SPEED. ¿A cuánto va?',o:['A 100 Mbit/s','A 1000 Mbit/s','A 10 Mbit/s'],a:0,why:'En SPEED: apagada, 10; verde, 100; parpadeando, 1000.'},
+      {q:'48 puertos de 1 Gbit/s salen por un enlace de 10 Gbit/s. ¿Qué sobresuscripción hay?',o:['4,8 a 1','0,2 a 1','9,6 a 1'],a:0,why:'48 ÷ 10 = 4,8. Aquí no se multiplica por dos.'}]})}
+  ]);
+})();
+/* ================= S2 · CONSOLA ================= */
+(function(){
+  const {acts,order,quiz}=K,{r,pick}=T,{elige,consola,mezcla,bolsa}=P3;
+  const H=()=>({hosts:{'Fa0/1':['0001.42a5.3c10'],'Fa0/24':['0090.21c4.0b9e']}});
+  const BASE='enable\nconfigure terminal\nhostname SW-P1-01\nno ip domain-lookup\n',IPV='interface vlan 1\nip address 192.168.10.2 255.255.255.0\nno shutdown\nexit\nip default-gateway 192.168.10.1\n',FIN='end\ncopy running-config startup-config\n\n';
+  const casa=(e,t)=>{e.lee(t);e.exec('disable')};
+  const NOM='SW-P1-01_2027-02-24.cfg';
+  const copia=()=>{const x=IOS.crea(H());x.lee(BASE+IPV+'enable secret Clase-2027\ninterface fa0/1\ndescription 1A-B01 Aula\nexit\nend\n');return x.s.cfg};
+  const RET=[
+    {t:'Reto 1 · Primera configuración',d:'Switch recién sacado de la caja. Nombre <b>SW-P1-01</b>, sin búsqueda de nombres, contraseña del modo privilegiado <b>Clase-2027</b> (con <i>secret</i>), contraseña de consola <b>Consola-2027</b> que se pida al entrar, las contraseñas disimuladas y un aviso al entrar (<i>banner motd</i>).',op:H,
+      checks:[['Se llama SW-P1-01',e=>e.s.cfg.host==='SW-P1-01'],['No busca nombres al equivocarte',e=>!e.s.cfg.lookup],['El modo privilegiado pide Clase-2027, guardada con secret',e=>e.s.cfg.secret==='Clase-2027'],['No has usado enable password',e=>!e.s.cfg.enpw],['La consola tiene la contraseña Consola-2027',e=>e.s.cfg.con.pw==='Consola-2027'],['Y la pide (login)',e=>e.s.cfg.con.login==='login'],['Las contraseñas no se ven en show running-config',e=>e.s.cfg.encr],['Hay un aviso al entrar',e=>e.s.cfg.banner.trim().length>5],['El aviso no dice «bienvenido»',e=>e.s.cfg.banner.trim()&&!/bienvenid|welcome/i.test(e.s.cfg.banner)]],
+      fin:'Escribe `end`, `exit` y vuelve a entrar: ahora pide las contraseñas. Mira también `show running-config`.'},
+    {t:'Reto 2 · Una IP para llegar a él',d:'El switch ya tiene nombre. Ponle la IP de administración <b>192.168.10.2/24</b> en la VLAN 1 y la puerta de enlace <b>192.168.10.1</b>. Comprueba con un <b>ping</b> al servidor, que es 192.168.10.10.',op:H,ini:e=>casa(e,BASE+'end\n'),
+      checks:[['La VLAN 1 tiene la 192.168.10.2',e=>e.s.cfg.ifs.Vlan1.ip==='192.168.10.2'],['Con máscara de /24',e=>e.s.cfg.ifs.Vlan1.mask==='255.255.255.0'],['La VLAN 1 está encendida',e=>e.up('Vlan1')],['La puerta de enlace es la 192.168.10.1',e=>e.s.cfg.gw==='192.168.10.1']],
+      fin:'Míralo con `show ip interface brief`: Vlan1, up y up.'},
+    {t:'Reto 3 · Solo SSH',d:'Deja la entrada por red solo con <b>SSH versión 2</b>. Dominio <b>aula.local</b>, clave RSA de <b>2048</b> bits y usuario <b>admin_red</b> con contraseña <b>Ssh-2027</b> (con <i>secret</i>). En las líneas vty 0 a 15, usuario local y nada de Telnet.',op:H,ini:e=>casa(e,BASE+IPV+'end\n'),
+      checks:[['El dominio es aula.local',e=>e.s.cfg.domain==='aula.local'],['La clave RSA es de 2048 bits',e=>e.s.rsa===2048],['Existe admin_red con secret Ssh-2027',e=>e.s.cfg.users.admin_red.p==='Ssh-2027'&&!!e.s.cfg.users.admin_red.s],['SSH versión 2',e=>e.s.cfg.sshv===2],['Las vty piden usuario local',e=>e.s.cfg.vty.login==='login local'],['Por las vty solo entra SSH',e=>e.s.cfg.vty.tr==='ssh']],
+      fin:'Compruébalo con `show ip ssh`. Desde un PC sería `ssh -l admin_red 192.168.10.2`.'},
+    {t:'Reto 4 · Que no se pierda',d:'La configuración está hecha, pero <b>sin guardar</b>. Guárdala en el switch y saca una copia al servidor TFTP <b>192.168.10.10</b> con el nombre <b>'+NOM+'</b>.',op:H,ini:e=>casa(e,BASE+IPV+'enable secret Clase-2027\nend\n'),nota:'La contraseña del modo privilegiado es Clase-2027.',
+      checks:[['La configuración de arranque es igual que la que funciona',e=>e.guardada()&&e.s.cfg.host==='SW-P1-01'],['La copia está en el servidor',e=>Object.keys(e.s.tftp).length>0],['Con el nombre pedido',e=>!!e.s.tftp[NOM]],['Y es la configuración completa',e=>IOS.texto(e.s.tftp[NOM]).join()===e.texto().join()]],
+      fin:'Ahora prueba: cambia el nombre, no guardes y escribe `reload`. ¿Con qué nombre arranca?'},
+    {t:'Reto 5 · Recupera el switch',d:'El SW-P1-01 se ha quemado. Este de repuesto viene de otra sala, con <b>restos de su configuración anterior</b>. Ya tiene IP. La copia está en el servidor 192.168.10.10 y se llama <b>'+NOM+'</b>. Déjalo <b>exactamente</b> como en la copia.',op:H,ini:e=>{e.s.tftp[NOM]=copia();casa(e,'enable\nconf t\nhostname SW-VIEJO\ninterface fa0/8\ndescription ANTIGUO\nshutdown\nexit\ninterface vlan 1\nip address 192.168.10.2 255.255.255.0\nno shutdown\n'+FIN)},nota:'Mira antes con show running-config qué queda de la otra sala.',
+      checks:[['Se llama SW-P1-01',e=>e.s.cfg.host==='SW-P1-01'],['No queda nada de la otra sala (Fa0/8)',e=>!e.s.cfg.ifs['Fa0/8'].shut&&!e.s.cfg.ifs['Fa0/8'].desc],['Funciona exactamente con la copia',e=>e.texto().join()===IOS.texto(e.s.tftp[NOM]).join()],['Está guardada: aguanta un corte de luz',e=>e.guardada()]],
+      fin:'A `startup-config` **sustituye**; a `running-config` **mezcla** y Fa0/8 se habría quedado apagado. En un equipo real habría que volver a crear la clave RSA: no viaja en la copia.'}];
+  // --- ¿Funciona aquí? ---
+  const M=[['Switch>','enable','ok','Es justo lo que se escribe ahí: pasa al modo privilegiado.'],['Switch>','configure terminal','inv','Desde usuario no se puede. Antes, `enable`.'],['Switch>','show running-config','inv','La configuración solo se ve en modo privilegiado. Antes, `enable`.'],['Switch#','configure terminal','ok','Pasa a configuración global: `Switch(config)#`.'],['Switch#','hostname SW-P1-01','inv','Cambia algo del switch: va en `(config)#`.'],['Switch#','copy running-config startup-config','ok','Copiar es del modo privilegiado.'],['Switch#','interface fa0/1','inv','Primero `configure terminal`.'],['Switch(config)#','show ip interface brief','inv','Los `show` van en `#`. Desde aquí, con `do` delante.'],['Switch(config)#','do show ip interface brief','ok','`do` permite usar una orden del modo privilegiado desde configuración.'],['Switch(config)#','copy running-config startup-config','inv','Es del modo privilegiado: `end` primero, o `do` delante.'],['Switch(config)#','ip address 192.168.10.2 255.255.255.0','inv','La IP va dentro de una interfaz: `interface vlan 1`.'],['Switch(config)#','interface vlan 1','ok','Entra en la interfaz de administración.'],['Switch(config-if)#','shutdown','ok','Apaga ese puerto.'],['Switch(config)#','shutdown','inv','Apagar, ¿qué? Hay que entrar antes en la interfaz.'],['Switch(config)#','login local','inv','Va dentro de una línea: `line vty 0 15`.'],['Switch(config-line)#','transport input ssh','ok','En las líneas vty: solo se entra por SSH.'],['Switch(config)#','enable secret','inc','Falta la contraseña al final.'],['Switch(config)#','hostname','inc','Falta el nombre.'],['Switch#','copy running-config','inc','Falta el destino: origen → destino.'],['Switch(config)#','interface','inc','Falta decir cuál.'],['Switch#','co','amb','Vale para `configure` y para `copy`.'],['Switch>','e','amb','Vale para `enable` y para `exit`.'],['Switch(config)#','int fa0/1','ok','`int` solo puede ser `interface`: la abreviatura vale.'],['Switch#','sh run','ok','Es `show running-config` abreviado.']];
+  const sigM=(()=>{const g={};M.forEach(x=>(g[x[2]]=g[x[2]]||[]).push(x));const b={};for(const k in g)b[k]=bolsa(g[k]);const t=bolsa(['ok','ok','inv','inv','inv','inc','amb']);return ()=>b[t()]()})();
+  // --- ¿Qué se pierde? ---
+  const NB=['SW-AULA','SW-PATIO','SW-SALA','SW-TALLER'];
+  function perdido(){for(;;){const n=mezcla(NB);let run=n[0],st=n[0],ev=[],p=[],k=1,rein=false;const L=r(3,5);
+      for(let i=0;i<L;i++){const o=pick(['h','h','g','r','e','l','t']);
+        if(o==='h'&&k<3){run=n[k++];ev.push('hostname '+run);p.push(`cambia la que funciona a ${run}`)}
+        else if(o==='g'&&run!==st){st=run;ev.push('copy running-config startup-config');p.push(`guarda ${st}`)}
+        else if(o==='r'&&i>0){ev.push('reload   (¿Guardar? no)');run=st||'Switch';rein=true;p.push('arranca con '+run)}
+        else if(o==='l'&&i>0){ev.push('(se va la luz y vuelve)');run=st||'Switch';rein=true;p.push('arranca con '+run)}
+        else if(o==='e'&&st){st='';ev.push('erase startup-config');p.push('borra la de arranque; la que funciona sigue')}
+        else if(o==='t'){st=n[3];ev.push('copy tftp: startup-config   (copia de '+n[3]+')');p.push('la de arranque pasa a ser '+n[3])}}
+      if(ev.length<3||!rein||ev.slice(1).some((x,i)=>x===ev[i])||/reload|luz/.test(ev[0])||ev.some((x,i)=>i&&/reload|luz/.test(x)&&/reload|luz/.test(ev[i-1])))continue;
+      return {code:'Al empezar se llama '+n[0]+' y está guardado.\n\n'+ev.map((x,i)=>(i+1)+'. '+x).join('\n'),r:run,ev,ops:[...n.map(x=>[x,x]),['Switch','Switch (de fábrica)']],por:p.map((x,i)=>`${i+1}, ${x}`).join('; ')+'.'}}}
+  acts(document.getElementById('r-ios'),[
+    {label:'Configura el switch',render:el=>consola(el,{intro:'Un **Catalyst 2960** simulado: admite las órdenes del tema, con abreviaturas, **Tab**, **?** y flecha arriba. En los equipos reales y en Packet Tracer hay muchas más.',retos:RET})},
+    {label:'¿Funciona aquí?',render:el=>elige(el,{intro:'Mira el **modo** en el que estás y la orden. ¿Qué contesta el switch?',otro:'Otra orden',start:'Fíjate en el final del prompt.',ops:[['ok','La acepta'],['inv','% Invalid input'],['inc','% Incomplete command'],['amb','% Ambiguous command']],make(){const x=sigM();return {code:x[0]+' '+x[1],r:x[2],por:x[3]}}})},
+    {label:'¿Qué se pierde?',render:el=>elige(el,{intro:'Sigue los pasos. Al final, **¿cómo se llama el switch?**',otro:'Otra historia',start:'Lleva dos cuentas: la que funciona y la de arranque.',make:perdido})},
+    {label:'Ordena la actualización',render:el=>order(el,{intro:'Hay que actualizar el IOS de un 2960 en producción. Ordena los pasos.',top:'Primero',bottom:'Al final',done:'La imagen antigua no se borra hasta estar seguro: es la vuelta atrás.',items:[
+      {t:'Mirar qué hay',d:'`show version` y `show flash:`'},{t:'Conseguir la imagen de ese modelo',d:'En la web del fabricante, con su suma de comprobación'},{t:'Sacar copias',d:'Configuración e imagen actual, al servidor'},{t:'Traer la imagen nueva',d:'`copy tftp: flash:`'},{t:'Comprobar que ha llegado bien',d:'`verify /md5`'},{t:'Decirle con cuál arrancar',d:'`boot system`'},{t:'Guardar y reiniciar',d:'A la hora acordada'},{t:'Verificar la versión y probar la red',d:'`show version`'},{t:'Borrar la imagen antigua',d:'Solo si hace falta sitio'}]})},
+    {label:'Test',render:el=>quiz(el,{intro:'Diez preguntas.',questions:[
+      {q:'Un switch nuevo, sin IP. ¿Cómo entras?',o:['Con el cable de consola','Por SSH, a su MAC','Por la web, a 192.168.1.1'],a:0,why:'La consola no usa la red. Lo demás necesita una IP.'},
+      {q:'¿Con qué se configura PuTTY para la consola de un Cisco?',o:['Serial a 9600, 8N1','Serial a 115200, 7E1','SSH al puerto 9600'],a:0,why:'9600 baudios, 8 bits, sin paridad y 1 de parada.'},
+      {q:'¿Por qué no se usa Telnet?',o:['Todo viaja sin cifrar','Solo admite un usuario','No funciona entre redes'],a:0,why:'Cualquiera que capture el tráfico lee la contraseña.'},
+      {q:'Pones contraseña en la consola y entra sin pedirla. ¿Qué falta?',o:['La orden login','Un reload','La orden enable'],a:0,why:'`password` la define; `login` hace que la pida.'},
+      {q:'¿Dónde se pone la IP de administración de un switch de capa 2?',o:['En interface vlan 1','En interface gi0/1','En line vty 0 15'],a:0,why:'Es una interfaz virtual. Y con `no shutdown`.'},
+      {q:'`crypto key generate rsa` contesta que definas otro nombre. ¿Por qué?',o:['Se sigue llamando Switch','El usuario no existe todavía','La versión de SSH es la 1'],a:0,why:'La clave se llama nombre.dominio: necesita un nombre propio y un dominio.'},
+      {q:'¿Qué archivo se pierde al apagar?',o:['running-config','startup-config','vlan.dat'],a:0,why:'Está en la RAM.'},
+      {q:'Restauras con `copy tftp: running-config`. ¿Qué pasa con lo que la copia no menciona?',o:['Se queda como estaba','Vuelve a los valores de fábrica','Se borra al terminar'],a:0,why:'Se mezcla. Para sustituir: a startup-config y `reload`.'},
+      {q:'¿Qué hay que borrar para dejar un 2960 como de fábrica?',o:['startup-config y vlan.dat','running-config y el IOS','Solo la startup-config'],a:0,why:'Las VLAN van en un archivo aparte de la flash. Después, `reload` sin guardar.'},
+      {q:'Vas a actualizar el IOS. ¿Cuándo borras la imagen antigua?',o:['Cuando la nueva ya funciona','Antes de copiar la nueva','Justo antes de reiniciar'],a:0,why:'Si la nueva falla, es con la que arrancas.'}]})}
+  ]);
+})();
+/* ================= S3 · PUERTOS SEGUROS ================= */
+(function(){
+  const {acts,quiz,h,md,msg}=K,{r,pick}=T,{elige,consola,mezcla,bolsa,tabla,ficha,macs}=P3;
+  const PC='0001.42a5.3c10',NV='00d0.bc0e.5023',IN='00e0.b0aa.77c2',P6=['0060.2f81.77de','0090.21c4.0b9e'];
+  const mundo=(a,b)=>()=>({hosts:{'Fa0/5':a||[PC],'Fa0/6':b||P6.slice(),'Fa0/1':['000a.f3aa.1204']}});
+  const PRE='enable\nconfigure terminal\nhostname SW-P1-01\nno ip domain-lookup\n',SEG='interface fa0/5\nswitchport mode access\nswitchport port-security\nswitchport port-security mac-address sticky\n',FIN='end\ncopy running-config startup-config\n\ndisable';
+  const lado=e=>{const f=n=>(e.W.hosts[n]||[]).map(m=>m===PC?'PC del puesto ('+m+')':m===NV?'PC nuevo ('+m+')':m===IN?'Portátil de una visita ('+m+')':m).join(' · ')||'Nada';return ficha([['Conectado en Fa0/5',f('Fa0/5')],['Conectado en Fa0/6',f('Fa0/6')]])};
+  const S=(e,n)=>e.s.cfg.ifs[n],cola=[...Array(12)].map((_,i)=>'Fa0/'+(i+13));
+  const RET=[
+    {t:'Reto 1 · Blinda dos puertos',d:'<b>Fa0/5</b>: puesto fijo. Solo el PC que ya está, con dirección <b>pegajosa</b>; si entra otro, que el puerto <b>se apague</b>.<br><b>Fa0/6</b>: sala con un punto de acceso sencillo. Hasta <b>2</b> direcciones, pegajosas; si llega otra, que la <b>descarte y avise</b> sin cortar a los demás. Guarda al terminar.',op:mundo(),ini:e=>e.lee(PRE+FIN),lado,
+      checks:[['Fa0/5 y Fa0/6 son puertos de acceso',e=>S(e,'Fa0/5').mode==='access'&&S(e,'Fa0/6').mode==='access'],['La seguridad está activada en los dos',e=>S(e,'Fa0/5').ps.on&&S(e,'Fa0/6').ps.on],['Fa0/5 admite 1 y se apaga con un intruso',e=>S(e,'Fa0/5').ps.on&&S(e,'Fa0/5').ps.max===1&&S(e,'Fa0/5').ps.viol==='shutdown'],['Fa0/6 admite 2, descarta y avisa',e=>S(e,'Fa0/6').ps.max===2&&S(e,'Fa0/6').ps.viol==='restrict'],['Las direcciones de los dos se han escrito solas',e=>S(e,'Fa0/5').ps.macs.filter(m=>m.t==='sticky').length===1&&S(e,'Fa0/6').ps.macs.filter(m=>m.t==='sticky').length===2],['Los dos puertos funcionan',e=>e.up('Fa0/5')&&e.up('Fa0/6')],['Está guardado',e=>e.guardada()]],
+      fin:'Míralo con `show port-security` y busca las líneas sticky en `show running-config`. Si Fa0/6 se te ha apagado por el camino, es que has activado la seguridad antes de subir el máximo a 2.'},
+    {t:'Reto 2 · Puerto caído',d:'Avisan de que el puesto de <b>Fa0/5</b> no tiene red. Averigua por qué y <b>recupéralo</b>, sin quitar la seguridad.',op:mundo(),ini:e=>{e.lee(PRE+SEG+FIN);e.W.hosts['Fa0/5']=[IN];e.trafico()},lado,nota:'Empieza por mirar: show port-security interface fa0/5.',
+      acc:[{t:'Desconectar el portátil y poner el PC del puesto',f:e=>{e.W.hosts['Fa0/5']=[PC];return 'Has quitado el portátil de Fa0/5 y has conectado el PC del puesto'}}],
+      checks:[['El intruso ya no está conectado',e=>!e.W.hosts['Fa0/5'].includes(IN)],['Fa0/5 funciona',e=>e.up('Fa0/5')],['La seguridad sigue activada, con máximo 1',e=>S(e,'Fa0/5').ps.on&&S(e,'Fa0/5').ps.max===1],['Sigue apagándose si entra otro',e=>S(e,'Fa0/5').ps.viol==='shutdown'],['El único permitido es el PC del puesto',e=>S(e,'Fa0/5').ps.macs.length===1&&S(e,'Fa0/5').ps.macs[0].m===PC]],
+      fin:'Con el portátil puesto, vuelve a caer en cuanto lo enciendes. Primero la causa; después, `shutdown` y `no shutdown`.'},
+    {t:'Reto 3 · PC nuevo',d:'Han cambiado el PC de <b>Fa0/5</b> por uno nuevo y no tiene red. Este equipo <b>sí</b> es de la empresa. Haz que funcione <b>solo él</b>, con dirección pegajosa, y guarda.',op:mundo(),ini:e=>{e.lee(PRE+SEG+FIN);e.W.hosts['Fa0/5']=[NV];e.trafico()},lado,nota:'El PC antiguo era el '+PC+'.',
+      checks:[['Fa0/5 funciona',e=>e.up('Fa0/5')],['La dirección antigua ya no está permitida',e=>!S(e,'Fa0/5').ps.macs.some(m=>m.m===PC)],['La del PC nuevo está como pegajosa',e=>S(e,'Fa0/5').ps.macs.some(m=>m.m===NV&&m.t==='sticky')],['Sigue con máximo 1 y la seguridad activada',e=>S(e,'Fa0/5').ps.on&&S(e,'Fa0/5').ps.max===1],['Está guardado',e=>e.guardada()]],
+      fin:'Si guardas sin quitar la antigua, al reiniciar vuelve el problema.'},
+    {t:'Reto 4 · Puertos libres',d:'Del <b>Fa0/13 al Fa0/24</b> no hay nada: descripción <b>LIBRE</b> y apagados. En <b>Fa0/5</b>, descripción <b>1A-B05 Recepcion</b>. Hazlo con <i>interface range</i> y guarda.',op:mundo(),ini:e=>e.lee(PRE+FIN),lado,
+      checks:[['Del 13 al 24, apagados',e=>cola.every(n=>S(e,n).shut)],['Con la descripción LIBRE',e=>cola.every(n=>S(e,n).desc==='LIBRE')],['Los puertos en uso siguen encendidos',e=>['Fa0/1','Fa0/5','Fa0/6'].every(e.up)],['Fa0/5 dice qué es',e=>S(e,'Fa0/5').desc==='1A-B05 Recepcion'],['Está guardado',e=>e.guardada()]],
+      fin:'En `show ip interface brief` salen como administratively down.'}];
+  // --- ¿Qué hace el puerto? ---
+  const sigP=bolsa(['fuera','fuera','fuera','hueco','sabe','off']),sigV=bolsa(['protect','restrict','shutdown']);
+  function violacion(){const t=sigP(),v=sigV(),max=r(1,3),n=t==='hueco'?r(0,max-1):max,L=macs(n+1),nueva=L.pop(),llega=t==='sabe'?pick(L):nueva;
+    const c=['interface FastEthernet0/9',' switchport mode access'];if(t!=='off')c.push(' switchport port-security');if(max>1||t==='off')c.push(' switchport port-security maximum '+max);c.push(' switchport port-security mac-address sticky');if(v!=='shutdown')c.push(' switchport port-security violation '+v);L.forEach(m=>c.push(' switchport port-security mac-address sticky '+m));
+    const res=t==='fuera'?{protect:'pro',restrict:'res',shutdown:'shu'}[v]:'pasa';
+    return {code:c.join('\n'),q:`Llega una trama de **${llega}**. ¿Qué hace el puerto?`,r:res,por:t==='off'?'Falta `switchport port-security`, sin nada más. Lo demás está escrito, pero **no hace nada**: pasa cualquiera.':t==='sabe'?'Esa dirección ya está en la lista: es de las permitidas.':t==='hueco'?`El máximo es ${max} y hay ${n}: queda sitio. La aprende, la escribe como pegajosa y la deja pasar.`:(max===1&&v==='shutdown'?'No se ve ni máximo ni modo: son los de fábrica, **1** y **shutdown**. ':`Ya están las ${max} permitidas. `)+{protect:'En **protect** descarta y no dice nada.',restrict:'En **restrict** descarta, avisa y suma al contador. Los permitidos siguen.',shutdown:'En **shutdown** apaga el puerto entero: err-disabled.'}[v]}}
+  // --- ¿Dónde está ese equipo? ---
+  function rastro(root){
+    root.append(h('p',{class:'lead',html:md('Un equipo está dando problemas. Sabes su IP. Sigue el rastro: **IP → MAC → puerto → siguiente switch**.')}));
+    const sc=h('div',{class:'k-score'}),box=h('div'),g=h('div',{class:'x-grid'}),m=h('div',{class:'k-msg',role:'status','aria-live':'polite'});
+    const sel=(t,o)=>{const s=h('select',{class:'x-sel','aria-label':t},h('option',{value:''},'Elige…'),...o.map(x=>h('option',{value:x},x)));g.append(h('label',{},t,s));return s};
+    const s1=sel('Switch',['S1','S2','S3']),s2=sel('Puerto',[...Array(24)].map((_,i)=>'Fa0/'+(i+1)).concat('Gi0/1','Gi0/2'));
+    root.append(sc,box,g,h('div',{class:'row'},h('button',{class:'btn',onclick:chk},'Comprobar'),h('button',{class:'btn alt',onclick:nuevo},'Otro caso')),m);
+    let C,ok=0,tot=0,fin;
+    function nuevo(){const M=macs(9),D=M.map((x,i)=>({m:x,s:['S1','S2','S3'][i%3],p:''}));['S1','S2','S3'].forEach(s=>{const u=new Set();while(u.size<3)u.add(r(1,24));[...u].forEach((n,i)=>{D.filter(d=>d.s===s)[i].p='Fa0/'+n})});
+      const X=Math.random()<.2?D.find(d=>d.s==='S1'):pick(D.filter(d=>d.s!=='S1')),ips=new Set();while(ips.size<4)ips.add(r(20,199));const I=[...ips],otros=mezcla(D.filter(d=>d!==X)).slice(0,3),A=mezcla([[I[0],X],...otros.map((d,i)=>[I[i+1],d])]);
+      const win=x=>x.replace(/\./g,'').match(/../g).join('-'),via=(s,d)=>d.s===s?d.p:s==='S1'?(d.s==='S2'?'Gi0/1':'Gi0/2'):'Gi0/1';
+      C={X,ip:'192.168.10.'+I[0]};root._sol=[X.s,X.p];fin=false;[s1,s2].forEach(z=>{z.value='';z.className='x-sel'});box.innerHTML='';
+      box.append(h('div',{class:'k-q'},h('div',{class:'qt'},`Está saturando la red la ${C.ip}. ¿En qué switch y en qué puerto está?`)),h('p',{class:'lead'},'En tu PC, arp -a:'),tabla(['Dirección IP','Dirección física','Tipo'],A.map(([n,d])=>['192.168.10.'+n,win(d.m),'dinámico'])),
+        h('p',{class:'lead',html:md('Enlaces, vistos con `show cdp neighbors`: **S1 Gi0/1 ↔ S2 Gi0/1** y **S1 Gi0/2 ↔ S3 Gi0/1**.')}),h('div',{class:'x-tres'},...['S1','S2','S3'].map(s=>h('div',{},h('h4',{},s+(s==='S1'?' (central)':'')),tabla(['Mac Address','Ports'],mezcla(D).map(d=>[d.m,via(s,d)]))))));msg(m,'','Empieza por la tabla arp.')}
+    function chk(){if(!s1.value||!s2.value){msg(m,'warn','Elige el switch y el puerto.');return}const a=s1.value===C.X.s,b=s2.value===C.X.p,bien=a&&b;s1.className='x-sel '+(a?'ok':'ko');s2.className='x-sel '+(b?'ok':'ko');if(!fin){tot++;if(bien)ok++;fin=true}sc.innerHTML=`<span>Aciertos: <b>${ok}/${tot}</b></span>`;
+      const x=C.X;msg(m,bien?'good':'bad',(bien?'✓ <b>Localizado.</b> ':'✗ <b>No.</b> ')+md(`${C.ip} es **${x.m}**. `+(x.s==='S1'?`En S1 está en ${x.p}, que es un puerto de equipo: ahí está.`:`En S1 sale por ${x.s==='S2'?'Gi0/1':'Gi0/2'}, que es el enlace con ${x.s}. En ${x.s} está en **${x.p}**.`)+(bien||s2.value[0]!=='G'?'':' Un puerto Gi es el enlace con otro switch: hay que seguir.')))}
+    nuevo();
+  }
+  // --- Leer show port-security interface ---
+  const sigL=bolsa(['up','shu','res','dis','down','pro']);
+  function lee(){const t=sigL(),[a,b]=macs(2),n=r(2,20),p='Fa0/'+n,e=IOS.crea({hosts:{[p]:[a]}}),max=r(1,2);
+    e.lee(`enable\nconfigure terminal\nhostname SW-P1-01\ninterface ${p}\nswitchport mode access\n`+(max>1?'switchport port-security maximum 2\n':'')+(t==='dis'?'':'switchport port-security\n')+'switchport port-security mac-address sticky\n'+(t==='res'?'switchport port-security violation restrict\n':t==='pro'?'switchport port-security violation protect\n':'')+'end');
+    if(max>1&&t!=='dis')e.lee(`configure terminal\ninterface ${p}\nswitchport port-security mac-address sticky ${macs(1)[0]}\nend`);
+    if(t==='shu'||t==='res'){e.W.hosts[p]=[a,b];for(let i=0;i<r(1,30);i++)e.trafico();}if(t==='down')e.W.hosts[p]=[];
+    return {code:'SW-P1-01# show port-security interface '+p.toLowerCase()+'\n'+e.exec('show port-security interface '+p).join('\n'),r:{up:'up',pro:'up',shu:'shu',res:'res',dis:'dis',down:'down'}[t],
+      por:{up:'Enabled, Secure-up y el contador a 0: todo en orden.',pro:'Todo en orden… que se sepa: en **protect** el contador no sube, así que un 0 no garantiza que nadie lo haya intentado.',shu:'**Secure-shutdown**: una violación ha apagado el puerto. En Last Source está el intruso.',res:'El contador ha subido, pero sigue en **Secure-up**: es lo que hace restrict. Los permitidos trabajan y el intruso no.',dis:'**Disabled**: falta `switchport port-security` sin nada más. Las demás órdenes no hacen nada.',down:'**Secure-down** con la seguridad activada: no hay enlace. Mira el cable o el equipo.'}[t]}}
+  acts(document.getElementById('r-mac'),[
+    {label:'Blinda el switch',render:el=>consola(el,{intro:'El mismo switch simulado. Los equipos conectados **envían tráfico** después de cada orden, así que las direcciones se aprenden solas.',retos:RET})},
+    {label:'¿Qué hace el puerto?',render:el=>elige(el,{intro:'Lee la configuración del puerto y decide qué pasa con el que llega.',otro:'Otro puerto',start:'¿Está activada? ¿Cuántas caben? ¿Qué modo?',ops:[['pasa','Lo deja pasar'],['pro','Lo descarta sin avisar'],['res','Lo descarta y avisa'],['shu','Apaga el puerto']],make:violacion})},
+    {label:'¿Dónde está ese equipo?',render:rastro},
+    {label:'¿Qué ha pasado?',render:el=>elige(el,{intro:'Lee la salida y di qué ha pasado en ese puerto.',otro:'Otro puerto',start:'Mira Port Security, Port Status y el contador.',ops:[['up','Funciona, sin violaciones'],['shu','Hubo un intruso y el puerto está apagado'],['res','Hubo un intruso y el puerto sigue en marcha'],['dis','La seguridad no está activada'],['down','No hay nada conectado']],make:lee})},
+    {label:'Test',render:el=>quiz(el,{intro:'Diez preguntas.',questions:[
+      {q:'En la tabla MAC hay 14 direcciones en Gi0/1. ¿Qué es lo más probable?',o:['Que detrás hay otro switch','Que el puerto está fallando','Que hay 14 PC en un bucle'],a:0,why:'Un puerto con muchas MAC suele ser un enlace. También puede ser un punto de acceso.'},
+      {q:'¿Qué tipo de entrada caduca?',o:['DYNAMIC','STATIC','Las dos'],a:0,why:'La dinámica, a los 300 segundos sin tráfico.'},
+      {q:'Una impresora tiene una entrada estática en Fa0/12 y la pasas a Fa0/3. ¿Qué ocurre?',o:['Deja de funcionar','El switch corrige la entrada','Funciona en los dos puertos'],a:0,why:'El switch sigue enviando a Fa0/12. Hay que cambiar la entrada a mano.'},
+      {q:'¿Qué consigue un ataque de inundación de MAC?',o:['Que el switch reparta todo como un hub','Que el switch cambie de IP','Que los PC pierdan su dirección MAC'],a:0,why:'Llena la tabla: el switch ya no aprende y lo inunda todo.'},
+      {q:'Escribes el máximo, sticky y el modo, pero entra cualquiera. ¿Qué falta?',o:['switchport port-security','switchport mode trunk','interface range'],a:0,why:'Es la orden que la activa. Sin ella, las demás no hacen nada.'},
+      {q:'¿Cuáles son los valores por defecto de la seguridad de puertos?',o:['1 dirección y shutdown','2 direcciones y restrict','1 dirección y protect'],a:0,why:'Un equipo, y si llega otro se apaga el puerto.'},
+      {q:'¿Qué modo descarta al intruso sin que nadie se entere?',o:['protect','restrict','shutdown'],a:0,why:'Ni avisa ni suma al contador. Por eso casi no se usa.'},
+      {q:'Un puerto está en err-disabled y ya has quitado al intruso. ¿Qué haces?',o:['shutdown y no shutdown','Esperar 300 segundos','clear mac address-table'],a:0,why:'No vuelve solo, salvo que se haya programado errdisable recovery.'},
+      {q:'¿Qué dirección pegajosa sobrevive a un reinicio?',o:['La guardada en la startup-config','Todas: se escriben en la flash','Ninguna: se aprenden de nuevo'],a:0,why:'Sticky la escribe en la running-config. Si no guardas, se pierde.'},
+      {q:'¿En qué puerto NO se pone la seguridad de puertos?',o:['En el enlace con otro switch','En el del PC de recepción','En el de la impresora'],a:0,why:'Por un enlace llegan muchas MAC y es normal.'}]})}
+  ]);
+})();
+/* ================= S4 · SPANNING TREE ================= */
+(function(){
+  const {acts,quiz,h,md,msg}=K,{r,pick}=T,{elige,consola,mezcla,bolsa,ficha,macs,red}=P3;
+  const POS3={S1:[130,300],S2:[350,50],S3:[570,300]},POS4={S1:[130,50],S2:[570,50],S3:[570,300],S4:[130,300]};
+  const L3=()=>[{a:'S1',ap:1,b:'S2',bp:1,c:4},{a:'S2',ap:2,b:'S3',bp:1,c:4},{a:'S1',ap:2,b:'S3',bp:2,c:4}],L4=()=>[{a:'S1',ap:1,b:'S2',bp:1,c:4},{a:'S2',ap:2,b:'S3',bp:1,c:4},{a:'S3',ap:2,b:'S4',bp:1,c:4},{a:'S4',ap:2,b:'S1',bp:2,c:4}];
+  const VEL={100:'10 Mbit/s',19:'100 Mbit/s',4:'1 Gbit/s',2:'10 Gbit/s'};
+  // --- ¿Quién manda? ---
+  function manda(root){
+    root.append(h('p',{class:'lead',html:md('Haz lo mismo que Spanning Tree: **1)** la raíz, **2)** un puerto raíz en cada uno de los demás, **3)** un designado por enlace, **4)** el resto, bloqueado. Costes: 100 Mbit/s, 19; 1 Gbit/s, 4; 10 Gbit/s, 2.')}));
+    const sc=h('div',{class:'k-score'}),dib=h('div'),g=h('div',{class:'x-grid'}),m=h('div',{class:'k-msg',role:'status','aria-live':'polite'});
+    root.append(sc,dib,g,h('div',{class:'row'},h('button',{class:'btn',onclick:chk},'Comprobar'),h('button',{class:'btn alt',onclick:()=>{fin=true;ver();msg(m,'warn','Solución: '+md(por()))}},'Ver solución'),h('button',{class:'btn alt',onclick:nuevo},'Otra red')),m);
+    let N,P,X,S,fin,ok=0,tot=0;
+    const sel=(t,o)=>{const s=h('select',{class:'x-sel','aria-label':t},h('option',{value:''},'Elige…'),...o.map(([v,x])=>h('option',{value:v},x)));g.append(h('label',{},t,s));return s};
+    function nuevo(){const q=Math.random()<.35;P=q?POS4:POS3;const ids=Object.keys(P),M=macs(ids.length),t=Math.random();N={sw:{},lk:q?L4():L3()};ids.forEach((s,i)=>N.sw[s]={mac:M[i],pri:32768});if(t<.6){N.sw[pick(ids)].pri=pick([4096,8192,24576,28672]);if(t<.2)N.sw[pick(ids)].pri=pick([4096,24576,40960])}
+      if(Math.random()<.5)N.lk.forEach(l=>{l.c=pick([4,4,19,2])});X=STP.calcula(N);root._sol=X;root._net=N;fin=false;g.innerHTML='';S=[[sel('Raíz',ids.map(s=>[s,s])),X.raiz]];
+      ids.forEach(s=>N.lk.forEach((l,i)=>{if(l.a===s)S.push([sel(`${s}, puerto hacia ${l.b}`,OP),X.pu[i].a]);else if(l.b===s)S.push([sel(`${s}, puerto hacia ${l.a}`,OP),X.pu[i].b])}));
+      dib.innerHTML='';dib.append(red(N,P,null,{costes:l=>VEL[l.c],al:'Red sin resolver'}));msg(m,'','Empieza por la raíz: el Bridge ID más bajo.')}
+    const OP=[['R','Raíz'],['D','Designado'],['B','Bloqueado']];
+    function ver(){dib.innerHTML='';dib.append(red(N,P,i=>X.pu[i],{raiz:X.raiz,costes:l=>String(l.c),al:'Red resuelta: raíz '+X.raiz}))}
+    function por(){const ids=Object.keys(N.sw),mn=Math.min(...ids.map(s=>N.sw[s].pri)),emp=ids.filter(s=>N.sw[s].pri===mn);let t=`Raíz: **${X.raiz}**, `+(emp.length>1?`empatan en prioridad ${emp.length} y tiene la MAC más baja`:`por prioridad (${mn})`)+'. ';t+='Coste hasta la raíz: '+ids.filter(s=>s!==X.raiz).map(s=>`${s}, ${X.d[s]}`).join('; ')+'. ';const b=[];N.lk.forEach((l,i)=>{if(X.pu[i].a==='B'||X.pu[i].b==='B'){const x=X.pu[i].a==='B'?[l.a,l.b]:[l.b,l.a];b.push(`el de ${x[0]} hacia ${x[1]}`+(X.d[l.a]===X.d[l.b]?` (empatan en coste y ${x[1]} tiene el Bridge ID más bajo)`:` (${x[1]} está más cerca de la raíz)`))}});return t+'Bloqueado: '+b.join('; ')+'.'}
+    function chk(){if(S.some(([s])=>!s.value)){msg(m,'warn','Rellena todos los desplegables.');return}let n=0;S.forEach(([s,v])=>{const k=s.value===v;s.className='x-sel '+(k?'ok':'ko');if(k)n++});const bien=n===S.length;if(!fin){tot++;if(bien)ok++;fin=bien}sc.innerHTML=`<span>Aciertos: <b>${ok}/${tot}</b></span>`;if(bien){ver();msg(m,'good','✓ <b>Árbol correcto.</b> '+md(por()))}else msg(m,'bad',S[0][0].value!==S[0][1]?'✗ La raíz no es esa, y lo demás depende de ella. Primero la prioridad; si empatan, la MAC más baja.':`✗ Llevas ${n} de ${S.length}. Suma los costes hasta la raíz por cada camino.`)}
+    nuevo();
+  }
+  // --- Consola ---
+  const RED=(p2,p3)=>()=>({hosts:{'Fa0/1':['000a.f3aa.1204'],'Fa0/2':['0001.42a5.3c10']},mac:'0060.5c33.0a01',yo:'S1',enl:{'Gi0/1':{},'Gi0/2':{}},cdp:[['S2','Gi0/1','Gi0/1'],['S3','Gi0/2','Gi0/2']],red:{sw:{S1:{pri:32768,mac:'0060.5c33.0a01'},S2:{pri:p2,mac:'0002.4a10.0001'},S3:{pri:p3,mac:'00d0.9711.0c03'}},lk:[{a:'S1',ap:25,b:'S2',bp:25,c:4},{a:'S2',ap:26,b:'S3',bp:25,c:4},{a:'S1',ap:26,b:'S3',bp:26,c:4}]}});
+  const PRE='enable\nconfigure terminal\nhostname S1\nno ip domain-lookup\nend\ncopy running-config startup-config\n\ndisable';
+  const lado=e=>{const n=e.red(),x=STP.calcula(n);return red(n,POS3,i=>x.pu[i],{raiz:x.raiz,al:'Árbol actual: la raíz es '+x.raiz})};
+  const pc=[...Array(10)].map((_,i)=>'Fa0/'+(i+1)),I=(e,n)=>e.s.cfg.ifs[n],raiz=e=>STP.calcula(e.red()).raiz;
+  const RET=[
+    {t:'Reto 1 · Que mande S1',d:'Estás en <b>S1</b>, el switch central. Ahora manda S2, porque alguien le puso prioridad 24576. Haz que la raíz sea <b>S1</b>, compruébalo y guarda. El dibujo cambia con lo que haces.',op:RED(24576,32768),ini:e=>e.lee(PRE),lado,nota:'Mira primero quién manda: show spanning-tree.',
+      checks:[['S1 es la raíz',e=>raiz(e)==='S1'],['Por tener la prioridad más baja',e=>e.s.cfg.stp.pri<24576],['Spanning Tree sigue activado',e=>e.s.cfg.stp.on],['Está guardado',e=>e.guardada()]],
+      fin:'`root primary` mira la raíz actual y se pone por debajo. Con 24576 a mano habrías empatado con S2, y ganaría él por MAC.'},
+    {t:'Reto 2 · El suplente',d:'La raíz es <b>S3</b> (prioridad 24576) y así debe seguir. Haz que, si S3 se apaga, la nueva raíz sea <b>S1</b> y no S2. Guarda.',op:RED(32768,24576),ini:e=>e.lee(PRE),lado,
+      checks:[['S3 sigue siendo la raíz',e=>raiz(e)==='S3'],['Sin S3, mandaría S1',e=>{const n=e.red();return n.sw.S1.pri<n.sw.S2.pri}],['Spanning Tree sigue activado',e=>e.s.cfg.stp.on],['Está guardado',e=>e.guardada()]],
+      fin:'Con las prioridades de fábrica habría mandado S2, que tiene la MAC más baja.'},
+    {t:'Reto 3 · Puertos de PC',d:'De <b>Fa0/1 a Fa0/10</b> hay ordenadores: que no esperen 30 segundos y que el puerto <b>se apague si alguien conecta un switch</b>. Los enlaces Gi0/1 y Gi0/2 no se tocan. Pasa además el switch a la versión rápida (<b>rapid-pvst</b>) y guarda.',op:RED(32768,24576),ini:e=>e.lee(PRE),lado,
+      checks:[['PortFast en los diez puertos',e=>pc.every(n=>I(e,n).pf)],['BPDU Guard en los diez puertos',e=>pc.every(n=>I(e,n).bg)],['Los enlaces entre switches no llevan nada de eso',e=>['Gi0/1','Gi0/2'].every(n=>!I(e,n).pf&&!I(e,n).bg)],['Modo rapid-pvst',e=>e.s.cfg.stp.mode==='rapid-pvst'],['Spanning Tree sigue activado',e=>e.s.cfg.stp.on],['Está guardado',e=>e.guardada()]],
+      fin:'La versión rápida hay que ponerla en todos los switches.'}];
+  // --- Diagnóstico ---
+  const li=(p,a,b,x)=>[`FastEthernet0/${p} is ${a}, line protocol is ${b}`,...x].join('\n');
+  const DG=[
+    p=>({code:'S1# show interfaces fa0/'+p+'\n'+li(p,'down','down (notconnect)',['  Auto-duplex, Auto-speed','     0 packets input, 0 runts, 0 giants']),r:'No llega señal: cable, roseta o equipo apagado',x:['Alguien ha escrito shutdown en el puerto','Lo ha apagado la seguridad de puertos','El dúplex es distinto en cada extremo'],por:'**notconnect**: el puerto está bien, pero al otro lado no hay nada encendido o el cable no llega.'}),
+    p=>({code:'S1# show interfaces fa0/'+p+'\n'+li(p,'administratively down','down (disabled)',['  Auto-duplex, Auto-speed']),r:'Alguien ha escrito shutdown en el puerto',x:['No llega señal: cable, roseta o equipo apagado','Lo ha apagado la seguridad de puertos','Spanning Tree lo tiene bloqueado'],por:'**administratively down** es una persona. Antes de encenderlo, pregunta por qué está así.'}),
+    p=>({code:'S1# show interfaces fa0/'+p+'\n'+li(p,'down','down (err-disabled)',['  Auto-duplex, Auto-speed'])+'\n\nS1# show port-security\n      Fa0/'+p+'          1            1               1         Shutdown',r:'Lo ha apagado la seguridad de puertos',x:['Alguien ha escrito shutdown en el puerto','El cable está dañado y pierde tramas','Spanning Tree lo tiene bloqueado'],por:'**err-disabled** es el switch protegiéndose. El contador de violaciones a 1 dice que ha sido la seguridad de puertos.'}),
+    p=>({code:'S1# show interfaces fa0/'+p+'\n'+li(p,'down','down (err-disabled)',['  Auto-duplex, Auto-speed'])+'\n\nS1# show running-config\ninterface FastEthernet0/'+p+'\n switchport mode access\n spanning-tree portfast\n spanning-tree bpduguard enable',r:'Han conectado un switch en un puerto de PC',x:['Lo ha apagado la seguridad de puertos','No llega señal: cable, roseta o equipo apagado','Alguien ha escrito shutdown en el puerto'],por:'Está err-disabled y no hay seguridad de puertos, pero sí **BPDU Guard**: ha llegado una BPDU, que solo envían los switches.'}),
+    p=>({code:'S1# show interfaces fa0/'+p+'\n'+li(p,'up','up (connected)',['  Half-duplex, 100Mb/s','     184420 packets input, 0 runts, 0 giants','     3 input errors, 3 CRC','     205170 packets output, '+r(400,2900)+' late collision']),r:'El dúplex es distinto en cada extremo',x:['El cable está dañado y pierde tramas','Hay un bucle entre dos switches','La tarjeta va a 10 Mbit/s'],por:'**Late collisions** y un lado en half: desajuste de dúplex. Los dos en auto, o los dos fijos con lo mismo.'}),
+    p=>{const c=r(900,8000);return {code:'S1# show interfaces fa0/'+p+'\n'+li(p,'up','up (connected)',['  Full-duplex, 100Mb/s','     184420 packets input, 0 runts, 0 giants',`     ${c} input errors, ${c} CRC`,'     205170 packets output, 0 late collision']),r:'El cable está dañado o hay interferencias',x:['El dúplex es distinto en cada extremo','La seguridad de puertos descarta tramas','Spanning Tree lo tiene bloqueado'],por:'Muchos **CRC** en dúplex completo y sin colisiones: las tramas llegan estropeadas. Cambia el latiguillo y mira si el contador sigue subiendo.'}},
+    p=>({code:'S1# show spanning-tree\nInterface   Role Sts Cost\nGi0/1       Root FWD 4\nGi0/2       Altn BLK 4',q:'Nadie usa Gi0/2: su luz está en ámbar. ¿Qué le pasa?',r:'Nada: es el enlace de reserva',x:['El cable está dañado y pierde tramas','Alguien ha escrito shutdown en el puerto','Lo ha apagado BPDU Guard'],por:'**Altn BLK**: Spanning Tree lo bloquea para que no haya bucle. Si cae Gi0/1, se activa.'}),
+    p=>({code:'Acabas de conectar un PC en Fa0/'+p+'.\nLa luz está en ámbar.\n\nS1# show spanning-tree\nInterface   Role Sts Cost\nFa0/'+p+'       Desg LRN 19',r:'Hay que esperar unos segundos',x:['Hay un bucle en ese puerto','La tarjeta del PC está averiada','Lo ha apagado la seguridad de puertos'],por:'**LRN** es learning: 15 segundos de listening, 15 de learning y pasa a reenviar. Con PortFast no espera.'}),
+    p=>({code:'S1# show interfaces fa0/'+p+'\n'+li(p,'up','up (connected)',['  Full-duplex, 100Mb/s','     184420 packets input, 0 runts, 0 giants','     0 input errors, 0 CRC','     205170 packets output, 0 late collision'])+'\n\nEl PC de ese puerto no tiene Internet.',r:'El puerto está bien: hay que mirar la IP',x:['El cable está dañado y pierde tramas','El dúplex es distinto en cada extremo','El switch necesita reiniciarse'],por:'Enlace activo y sin errores: el problema está más arriba. IP, máscara, puerta de enlace, DNS.'})];
+  const sigD=bolsa(DG);
+  // --- Tormenta ---
+  function tormenta(root){
+    root.append(h('p',{class:'lead',html:md('Cada switch tiene un PC. **PC1** envía **una** difusión. Mira cuántas copias hay en cada cable y cuántas le llegan a cada PC.')}));
+    const seg=h('div',{class:'row',style:'gap:8px'}),dib=h('div'),dat=h('div'),cab=h('div',{class:'row',style:'gap:8px;margin:8px 0'}),ul=h('ul',{class:'ed-checks'}),m=h('div',{class:'k-msg',role:'status','aria-live':'polite'});
+    const bt=(t,f)=>h('button',{class:'btn alt',onclick:f},t),bE=h('button',{class:'btn',onclick:envia},'PC1 envía una difusión'),bP=bt('Un paso',()=>paso()),bC=bt('Diez pasos',()=>{let k=0;clearInterval(tm);tm=setInterval(()=>{paso();if(++k>=10||!F.length)clearInterval(tm)},350)}),b3=bt('3 switches',()=>topo(3)),b4=bt('4 switches, todos con todos',()=>topo(4)),bS=bt('',()=>{stp=!stp;limpia()});
+    const HE=[['Deja correr 10 pasos con 3 switches y sin Spanning Tree',0],['Haz lo mismo con 4 switches',0],['Para la tormenta cortando cables',0],['Activa Spanning Tree y envía otra: llega una copia a cada PC',0]];
+    root.append(seg,dib,dat,h('div',{class:'row',style:'gap:8px'},bE,bP,bC),h('p',{class:'lead',style:'margin:10px 0 0'},'Cortar o volver a conectar un cable:'),cab,m,h('p',{class:'lead',style:'margin:12px 0 0'},'Prueba esto:'),ul);seg.append(b3,b4,bS);
+    let N,P,F=[],R={},cor=new Set(),stp=false,n=0,tm,hubo=false;
+    const vivos=()=>N.lk.map((l,i)=>i).filter(i=>!cor.has(i));
+    const arbol=()=>{const v=vivos(),x=STP.calcula({sw:N.sw,lk:v.map(i=>N.lk[i])}),o={};v.forEach((i,k)=>o[i]=x.pu[k]);return o};
+    const pasa=()=>{const a=stp?arbol():null;return vivos().filter(i=>!a||(a[i].a!=='B'&&a[i].b!=='B'))};
+    const sale=(s,menos)=>pasa().filter(i=>i!==menos&&(N.lk[i].a===s||N.lk[i].b===s)).map(i=>({i,to:N.lk[i].a===s?N.lk[i].b:N.lk[i].a}));
+    function topo(k){clearInterval(tm);P=k===3?POS3:POS4;const M=['0002.4a10.0001','0060.5c33.0a01','0090.21c4.0b9e','00d0.9711.0c03'];N={sw:{},lk:[]};Object.keys(P).forEach((s,i)=>N.sw[s]={pri:32768,mac:M[i]});const S=Object.keys(P),pt={};S.forEach(s=>pt[s]=1);S.forEach((a,i)=>S.slice(i+1).forEach(b=>N.lk.push({a,ap:pt[a]++,b,bp:pt[b]++,c:4})));cor=new Set();b3.className=k===3?'btn':'btn alt';b4.className=k===4?'btn':'btn alt';limpia()}
+    function limpia(){clearInterval(tm);F=[];R={};n=0;hubo=false;Object.keys(N.sw).forEach(s=>R[s]=0);pinta();msg(m,'',stp?'Spanning Tree está activado: el cable en rojo está bloqueado.':'Sin Spanning Tree, todos los cables están activos.')}
+    function envia(){Object.keys(R).forEach(s=>{if(s!=='S1')R[s]=0});R.S1=0;F=sale('S1',-1);n=0;pinta();di()}
+    function paso(){if(!F.length){msg(m,'warn','No hay ninguna copia en los cables. Envía una difusión.');return}const G=[];for(const f of F){R[f.to]++;for(const g of sale(f.to,f.i)){if(G.length<4000)G.push(g)}}F=G;n++;pinta();di();
+      if(!stp&&n>=10&&F.length&&!cor.size){HE[Object.keys(N.sw).length===3?0:1][1]=1}if(F.length&&n>=2)hubo=true;if(!F.length&&hubo&&!stp&&cor.size)HE[2][1]=1;if(!F.length&&stp&&Object.keys(R).every(s=>s==='S1'?R[s]===0:R[s]===1))HE[3][1]=1;checks()}
+    function di(){const k=Object.keys(R).map(s=>`PC${s[1]}: ${R[s]}`).join(' · ');if(!F.length)msg(m,'good',`✓ Ya no queda ninguna copia en los cables. Han llegado: ${k}.`);else if(n<2)msg(m,'',`Paso ${n}: ${F.length} copias en los cables.`);else msg(m,'bad',`Paso ${n}: ${F.length>=4000?'más de 4000':F.length} copias en los cables, y ha salido <b>una sola</b> trama. Cada PC tiene que leerlas todas.`)}
+    function pinta(){const a=stp?arbol():{};const c={};F.forEach(f=>c[f.i]=(c[f.i]||0)+1);dib.innerHTML='';dib.append(red(N,P,i=>cor.has(i)?{off:1}:{a:a[i]&&a[i].a==='B'?'B':'',b:a[i]&&a[i].b==='B'?'B':''},{costes:l=>{const i=N.lk.indexOf(l);return cor.has(i)?'cortado':String(c[i]||0)},sub:s=>`PC${s[1]} ha recibido ${R[s]||0}`,vb:'0 0 700 350',cruz:Object.keys(P).length===4,al:'Copias en cada cable'}));bS.textContent=stp?'Spanning Tree: activado':'Spanning Tree: desactivado';bS.className=stp?'btn':'btn alt';bS.setAttribute('aria-pressed',stp);
+      cab.innerHTML='';N.lk.forEach((l,i)=>cab.append(h('button',{class:'btn alt','aria-pressed':cor.has(i),onclick:()=>{cor.has(i)?cor.delete(i):cor.add(i);F=F.filter(f=>f.i!==i);if(!F.length&&hubo&&!stp&&cor.size)HE[2][1]=1;pinta();if(n)di();checks()}},(cor.has(i)?'✗ ':'')+l.a+'–'+l.b)))}
+    function checks(){ul.innerHTML='';HE.forEach(([t,o])=>ul.append(h('li',{'data-ok':o?'1':'0'},(o?'✓ ':'○ ')+t)));if(HE.every(x=>x[1])&&!F.length)msg(m,'good','✓ <b>Hecho.</b> Con 3 switches las copias dan vueltas sin parar; con 4, además, se doblan en cada paso. Spanning Tree deja un solo camino, y los cables bloqueados quedan de reserva.')}
+    root._t={get F(){return F},get R(){return R},get HE(){return HE}};topo(3);checks();
+  }
+  acts(document.getElementById('r-stp'),[
+    {label:'¿Quién manda?',render:manda},
+    {label:'Elige la raíz',render:el=>consola(el,{intro:'Tres switches en triángulo. Tú estás en **S1**, conectado por Gi0/1 a S2 y por Gi0/2 a S3.',retos:RET})},
+    {label:'¿Qué le pasa al puerto?',render:el=>elige(el,{intro:'Lee la salida y elige el diagnóstico.',otro:'Otra incidencia',start:'De abajo arriba: enlace, errores y después lo demás.',make(){const c=sigD()(r(2,20));return {code:c.code,q:c.q,ops:mezcla([['ok',c.r],...c.x.map((t,i)=>['x'+i,t])]),r:'ok',por:c.por}}})},
+    {label:'Provoca una tormenta',render:tormenta},
+    {label:'Test',render:el=>quiz(el,{intro:'Diez preguntas.',questions:[
+      {q:'`show ip interface brief` dice «administratively down». ¿Qué ha pasado?',o:['Alguien ha apagado el puerto','El cable está desconectado','El switch ha detectado un intruso'],a:0,why:'Es el resultado de un `shutdown`. Se enciende con `no shutdown`.'},
+      {q:'Un puerto tiene muchas late collisions. ¿Qué miras primero?',o:['El dúplex de los dos extremos','La prioridad de Spanning Tree','La contraseña de la consola'],a:0,why:'Es la señal típica de un lado en full y el otro en half.'},
+      {q:'¿Por qué una trama puede dar vueltas sin fin y un paquete IP no?',o:['La trama no tiene TTL','La trama pesa menos','El paquete IP va cifrado'],a:0,why:'El TTL baja en cada router. En capa 2 no hay nada parecido.'},
+      {q:'¿Qué switch gana la elección de puente raíz?',o:['El de Bridge ID más bajo','El de Bridge ID más alto','El que tiene más puertos'],a:0,why:'Primero la prioridad y, si empatan, la MAC. Siempre la más baja.'},
+      {q:'S1 y S2 tienen prioridad 32768. S1 es 0060.5c33.0a01 y S2, 0002.4a10.0001. ¿Quién es la raíz?',o:['S2','S1','Los dos, por turnos'],a:0,why:'Empatan en prioridad: 0002… es más baja que 0060….'},
+      {q:'¿Cuántos puertos raíz tiene un switch que no es la raíz?',o:['Uno','Ninguno','Uno por cada enlace'],a:0,why:'El de menor coste hacia la raíz. El puente raíz no tiene ninguno.'},
+      {q:'¿Qué camino prefiere Spanning Tree con los costes clásicos?',o:['Dos saltos de 1 Gbit/s','Un salto de 100 Mbit/s','El que se conectó antes'],a:0,why:'4 + 4 = 8, y uno de 100 Mbit/s cuesta 19.'},
+      {q:'¿Cuál de estas prioridades admite el switch?',o:['8192','10000','4000'],a:0,why:'Solo múltiplos de 4096: 0, 4096, 8192…'},
+      {q:'En un puerto con PortFast y BPDU Guard conectan un switch. ¿Qué ocurre?',o:['El puerto se apaga','El switch nuevo pasa a ser raíz','El puerto tarda 30 segundos'],a:0,why:'Llega una BPDU y queda en err-disabled.'},
+      {q:'¿Dónde NO se pone PortFast?',o:['En un enlace entre switches','En el puerto de una impresora','En el puerto de un PC'],a:0,why:'Pasaría a reenviar al momento y podría cerrar un bucle.'}]})}
+  ]);
+})();
+</script></body></html>
