@@ -1,0 +1,671 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Laboratorio de Aplicaciones Web · Tema 3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Open+Sans:wght@400;600;700&family=Poppins:wght@600;700&display=swap">
+<style>
+:root{
+  --bg:#F4F6F8; --surface:#FFFFFF; --ink:#0E1B32; --muted:#55697C; --line:#C9D5DF;
+  --accent:#00B8CF; --accent-ink:#17627C; --chip:#DFF5F9; --warn:#C9741F; --warn-bg:#FCE6CC;
+  --bad:#C2412D; --bad-bg:#FBE1DC; --good:#1F8A5B; --good-bg:#DDF2E7;
+  --lamp:#FFC93C; --lamp-glow:rgba(255,201,60,.55); --lamp-off:#DCE3EA;
+  --l-app:#FBE3C4; --l-tcp:#CFEAF7; --l-ip:#D9EBD0; --l-eth:#E6DCF4;
+  --f-head:'Poppins',system-ui,sans-serif; --f-body:'Open Sans',system-ui,sans-serif; --f-mono:'IBM Plex Mono',ui-monospace,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0B1628; --surface:#12223A; --ink:#E6EEF6; --muted:#93A7BC; --line:#2A4362;
+  --accent:#2BD3EA; --accent-ink:#6FE3F2; --chip:#143553; --warn:#F0A961; --warn-bg:#4A3218;
+  --bad:#F37563; --bad-bg:#4A1E1A; --good:#43C88D; --good-bg:#163B2B;
+  --lamp:#FFD25A; --lamp-glow:rgba(255,210,90,.45); --lamp-off:#24384F;
+  --l-app:#5A3E1E; --l-tcp:#18405C; --l-ip:#27482D; --l-eth:#3B3059; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0B1628; --surface:#12223A; --ink:#E6EEF6; --muted:#93A7BC; --line:#2A4362;
+  --accent:#2BD3EA; --accent-ink:#6FE3F2; --chip:#143553; --warn:#F0A961; --warn-bg:#4A3218;
+  --bad:#F37563; --bad-bg:#4A1E1A; --good:#43C88D; --good-bg:#163B2B;
+  --lamp:#FFD25A; --lamp-glow:rgba(255,210,90,.45); --lamp-off:#24384F;
+  --l-app:#5A3E1E; --l-tcp:#18405C; --l-ip:#27482D; --l-eth:#3B3059; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:400 18px/1.5 var(--f-body)}
+.wrap{max-width:1240px;margin:0 auto;padding:20px 20px 48px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;border-top:6px solid var(--accent);padding-top:18px}
+.eyebrow{font:600 13px/1.2 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent-ink)}
+h1{font:700 clamp(28px,4vw,40px)/1.1 var(--f-head);margin:6px 0 0;text-wrap:balance}
+.speed{display:flex;align-items:center;gap:10px;font:600 15px var(--f-body);color:var(--muted)}
+nav.tabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin:20px 0 22px}
+.tab{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:12px 14px;background:var(--surface);border:2px solid var(--line);border-radius:10px;min-width:0}
+.tab b{font:600 17px/1.25 var(--f-head)}
+.tab span{font:600 12px var(--f-mono);color:var(--muted);letter-spacing:.03em}
+.tab[aria-selected="true"]{border-color:var(--accent);background:var(--chip)}
+.tab:focus-visible,.btn:focus-visible,.seg button:focus-visible,.bulb:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px clamp(16px,3vw,30px) 26px}
+.panel h2{font:700 clamp(24px,3vw,30px)/1.2 var(--f-head);margin:0;text-wrap:balance}
+.lead{color:var(--muted);margin:6px 0 18px;max-width:70ch}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.btn{all:unset;cursor:pointer;font:600 17px var(--f-head);padding:12px 20px;border-radius:10px;background:var(--ink);color:var(--surface);text-align:center}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn[disabled]{opacity:.4;cursor:default}
+.seg{display:inline-flex;border:2px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{all:unset;cursor:pointer;padding:10px 18px;font:600 16px var(--f-head)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+input[type=number],select{font:600 20px var(--f-mono);padding:8px 10px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:7.5em}
+select{width:auto}
+label.lbl{font:600 15px var(--f-body);color:var(--muted)}
+.note{background:var(--chip);border-radius:10px;padding:14px 18px;margin-top:18px;max-width:80ch}
+.note b{font-family:var(--f-head)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:860px){.grid2{grid-template-columns:1fr}}
+.svgbox{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.svgbox svg{display:block;width:100%;min-width:560px;height:auto}
+svg text{font-family:var(--f-body);fill:var(--ink)}
+.mono{font-family:var(--f-mono)}
+.log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;max-height:420px;overflow:auto}
+.log li{padding:10px 12px;border-left:4px solid var(--accent);background:var(--bg);border-radius:6px;font-size:16px}
+.log li.bad{border-color:var(--bad);background:var(--bad-bg)}
+.log li.good{border-color:var(--good);background:var(--good-bg)}
+.log li.warn{border-color:var(--warn);background:var(--warn-bg)}
+.side h3{font:600 15px var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--accent-ink);margin:0 0 10px}
+
+/* ===== Kit de actividades (clasificar, ordenar, test) ===== */
+.k-acts{margin:0 0 18px}
+.k-stage{min-height:120px}
+.k-msg{border-radius:12px;padding:12px 16px;background:var(--bg);border:2px solid var(--line);font-size:17px;margin:12px 0;min-height:52px}
+.k-msg.good{background:var(--good-bg);border-color:var(--good)}
+.k-msg.bad{background:var(--bad-bg);border-color:var(--bad)}
+.k-msg.warn{background:var(--warn-bg);border-color:var(--warn)}
+.k-msg b{font-family:var(--f-head)}
+.k-score{font:600 15px var(--f-mono);color:var(--muted);display:flex;gap:18px;flex-wrap:wrap}
+.k-score b{color:var(--ink)}
+.k-pool{display:flex;flex-wrap:wrap;gap:8px;padding:12px;border:2px dashed var(--line);border-radius:12px;min-height:64px;background:var(--bg);margin:10px 0 14px}
+.k-pool:empty::after{content:'¡Todas colocadas!';font:600 16px var(--f-head);color:var(--good);padding:8px}
+.k-chip{all:unset;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;padding:9px 13px;border-radius:10px;border:2px solid var(--line);background:var(--surface);font:600 16px/1.3 var(--f-body);max-width:100%;overflow-wrap:anywhere}
+.k-chip.sel{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent)}
+.k-chip.ok{background:var(--good-bg);border-color:var(--good);cursor:default}
+.k-chip.shake{animation:kshake .35s}
+.k-chip:focus-visible,.k-bucket:focus-visible,.k-opt:focus-visible,.k-oi:focus-visible,.k-tok:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.k-ghost{position:fixed;z-index:50;pointer-events:none;opacity:.92;transform:translate(-50%,-50%) scale(1.05);box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.k-buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px}
+.k-bucket{border:2px solid var(--line);border-radius:12px;padding:10px;background:var(--surface);min-height:120px;display:flex;flex-direction:column;gap:6px;cursor:pointer;min-width:0}
+.k-bucket.over{border-color:var(--accent);background:var(--chip)}
+.k-bucket.armed{border-style:dashed;border-color:var(--accent)}
+.k-bucket h4{margin:0 0 4px;font:700 17px/1.2 var(--f-head)}
+.k-bucket h4 small{display:block;font:600 12px var(--f-mono);color:var(--muted);letter-spacing:.03em;margin-top:2px}
+.k-bucket .k-chip{font-size:14px;padding:6px 9px}
+@keyframes kshake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.k-olist{list-style:none;margin:10px 0;padding:0;display:flex;flex-direction:column;gap:8px;max-width:860px}
+.k-oi{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--surface);cursor:pointer}
+.k-oi .n{font:700 18px var(--f-mono);color:var(--muted);min-width:1.6em;text-align:center}
+.k-oi .t{font:600 17px/1.35 var(--f-body)}
+.k-oi .t small{display:block;font-weight:400;color:var(--muted);font-size:14px}
+.k-oi .mv{display:flex;gap:4px}
+.k-oi .mv button{all:unset;cursor:pointer;width:38px;height:38px;border-radius:8px;border:2px solid var(--line);text-align:center;font:700 18px/34px var(--f-mono);background:var(--bg)}
+.k-oi.sel{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent)}
+.k-oi.ok{border-color:var(--good);background:var(--good-bg)}
+.k-oi.ko{border-color:var(--bad);background:var(--bad-bg)}
+.k-olabel{font:600 13px var(--f-mono);color:var(--accent-ink);text-transform:uppercase;letter-spacing:.06em}
+.k-q{max-width:900px}
+.k-q .qn{font:600 14px var(--f-mono);color:var(--muted)}
+.k-q .qt{font:700 clamp(20px,2.4vw,24px)/1.3 var(--f-head);margin:6px 0 14px;text-wrap:pretty}
+.k-q .qfig{margin:0 0 14px}
+.k-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px}
+.k-opt{all:unset;cursor:pointer;padding:14px 16px;border:2px solid var(--line);border-radius:10px;background:var(--surface);font:600 17px/1.35 var(--f-body)}
+.k-opt:hover{border-color:var(--accent)}
+.k-opt.ok{border-color:var(--good);background:var(--good-bg)}
+.k-opt.ko{border-color:var(--bad);background:var(--bad-bg)}
+.k-opt[disabled]{cursor:default}
+.k-bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:6px 0 12px;max-width:900px}
+.k-bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+.k-end{font:700 24px var(--f-head);margin:8px 0}
+.k-two{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px;align-items:start}
+.k-two.wide{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)}
+@media (max-width:900px){.k-two,.k-two.wide{grid-template-columns:minmax(0,1fr)}}
+.k-two>*{min-width:0}
+.k-tok{all:unset;cursor:pointer;font:700 clamp(18px,2.4vw,26px) var(--f-mono);padding:8px 12px;border-radius:8px;border:2px solid var(--line);background:var(--surface)}
+.k-tok.seen{background:var(--chip);border-color:var(--accent)}
+.k-tok.sel{box-shadow:0 0 0 3px var(--accent)}
+.k-toks{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.k-tbl{border-collapse:collapse;font-size:16px;width:100%}
+.k-tbl th,.k-tbl td{border:1px solid var(--line);padding:7px 9px;text-align:left}
+.k-tbl th{background:var(--bg);font:600 13px var(--f-mono);text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.k-tbl tr.hl td{background:var(--warn-bg)}
+.k-tbl tr.new td{background:var(--good-bg);animation:pop .4s}
+.k-tbl td.fk,.k-tbl td.pk{font-family:var(--f-mono);font-weight:700}
+.k-tbl td.fk button{all:unset;cursor:pointer;color:var(--accent-ink);text-decoration:underline;text-underline-offset:3px}
+.k-tbl td.chg{background:var(--good-bg);font-weight:700}
+.k-tblwrap{overflow-x:auto;border-radius:10px;border:1px solid var(--line);background:var(--surface)}
+.k-cap{font:700 16px var(--f-head);margin:14px 0 6px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.k-cap small{font:600 12px var(--f-mono);color:var(--muted)}
+.k-mission{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.k-mission li{padding:10px 12px;border-radius:8px;background:var(--bg);border-left:4px solid var(--line);font-size:16px}
+.k-mission li.cur{border-color:var(--accent);background:var(--chip)}
+.k-mission li.done{border-color:var(--good);background:var(--good-bg)}
+.k-mission li.done::before{content:'✓ ';font-weight:700;color:var(--good)}
+.k-term{background:#0C1220;color:#D8E1EA;border-radius:12px;padding:14px 16px;font:500 15px/1.5 var(--f-mono);min-height:340px;max-height:460px;overflow:auto;border:2px solid var(--line)}
+.k-term .pr{color:#7FE3A0}
+.k-term .ps{color:#7CC4FF}
+.k-term .er{color:#FF9C8C}
+.k-term .wn{color:#FFD27A}
+.k-term pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}
+.k-term .in{display:flex;gap:8px;align-items:center}
+.k-term input{all:unset;flex:1;min-width:0;color:#fff;caret-color:#7FE3A0}
+.k-chips2{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.k-chips2 button{all:unset;cursor:pointer;font:600 14px var(--f-mono);padding:6px 10px;border-radius:8px;border:2px solid var(--line);background:var(--bg)}
+.k-chips2 button:focus-visible{outline:3px solid var(--accent)}
+.k-dm{border:2px solid var(--line);border-radius:10px;background:var(--surface);font:400 15px var(--f-body);overflow:hidden}
+.k-dm .tb{background:var(--bg);padding:6px 10px;border-bottom:1px solid var(--line);font:600 14px var(--f-body)}
+.k-dm ul{list-style:none;margin:0;padding:4px 0 8px}
+.k-dm li{margin:0}
+.k-dm .cat,.k-dm .dev{all:unset;cursor:pointer;display:flex;gap:8px;align-items:center;padding:5px 10px;width:100%;box-sizing:border-box}
+.k-dm .dev{padding-left:34px}
+.k-dm .cat:hover,.k-dm .dev:hover{background:var(--chip)}
+.k-dm .dev.sel{background:var(--chip);outline:2px solid var(--accent);outline-offset:-2px}
+.k-dm .ic{width:18px;height:18px;flex:none}
+.k-dm .car{width:14px;font:700 13px var(--f-mono);color:var(--muted)}
+.k-props{border:2px solid var(--line);border-radius:10px;background:var(--surface)}
+.k-props .ptabs{display:flex;border-bottom:2px solid var(--line)}
+.k-props .ptabs button{all:unset;cursor:pointer;padding:8px 14px;font:600 15px var(--f-body)}
+.k-props .ptabs button[aria-pressed="true"]{background:var(--chip);box-shadow:inset 0 -3px 0 var(--accent)}
+.k-props .pbody{padding:14px 16px;font-size:16px;min-height:170px}
+.k-props .pbody .mono{background:var(--bg);padding:8px 10px;border-radius:6px;display:block;overflow-wrap:anywhere;margin-top:6px}
+.k-svgfig{border:1px solid var(--line);border-radius:12px;background:var(--bg);overflow:hidden}
+.k-svgfig svg{display:block;width:100%;height:auto}
+.seg.k-acts,.k-stage .seg{display:flex;flex-wrap:wrap;width:fit-content;max-width:100%}
+.k-q .qt b{color:var(--accent-ink)}
+.readouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:20px 0;max-width:900px}
+.ro{background:var(--bg);border-radius:10px;padding:10px 14px;min-width:0}
+.ro small{display:block;font:600 13px var(--f-mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.ro div{font:700 26px var(--f-mono);overflow-wrap:anywhere}
+.ro.big div{font-size:44px;line-height:1.1}
+.sum{font:600 20px var(--f-mono);margin:4px 0 0;color:var(--accent-ink);overflow-wrap:anywhere}
+.target{font:700 20px var(--f-head);padding:8px 14px;border-radius:8px;background:var(--warn-bg)}
+.target.ok{background:var(--good-bg);color:var(--good)}
+svg g[role=button]:focus{outline:none}svg g[role=button]:focus-visible .slot{stroke:var(--accent);stroke-width:5}
+.lbl{font:600 15px var(--f-body);color:var(--muted)}
+select{font:600 17px var(--f-body);padding:8px 10px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+
+select,label.lbl{max-width:100%;min-width:0}
+.hdr-note{font:600 14px var(--f-body);color:var(--muted)}
+
+.x-ficha{border-collapse:collapse;width:100%;max-width:720px;margin:6px 0 14px}
+.x-ficha th,.x-ficha td{border:1px solid var(--line);padding:8px 12px;text-align:left;overflow-wrap:anywhere}
+.x-ficha th{background:var(--chip);width:38%}
+.x-ops{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+.x-ops button{all:unset;cursor:pointer;font:600 16px var(--f-body);padding:9px 14px;border:2px solid var(--line);border-radius:10px;background:var(--surface)}
+.x-ops button:focus-visible,.x-lin button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.x-ops button.ok{border-color:var(--good);background:var(--good-bg)}.x-ops button.ko{border-color:var(--bad);background:var(--bad-bg)}
+.x-cod{background:#0f1e34;color:#e6eef5;border-radius:10px;padding:14px 16px;margin:8px 0 14px;font:500 16px/1.55 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere;max-width:760px}
+.ed-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:10px}
+@media (max-width:820px){.ed-wrap{grid-template-columns:minmax(0,1fr)}}
+.ed-ta{width:100%;min-height:330px;box-sizing:border-box;font:15px/1.55 var(--f-mono);padding:12px;border:2px solid var(--line);border-radius:10px;background:#0f1e34;color:#e6eef5;resize:vertical;tab-size:2}
+.ed-ta:focus{outline:3px solid var(--accent);outline-offset:1px}
+.ed-prev{border:2px solid var(--line);border-radius:10px;background:#dfe6ec;overflow:hidden;display:flex;flex-direction:column}
+.ed-bar{font:600 13px var(--f-mono);padding:6px 10px;background:var(--bg);border-bottom:1px solid var(--line);color:var(--muted);display:flex;justify-content:space-between;gap:8px;align-items:center}
+.ed-bar button{all:unset;cursor:pointer;font:600 13px var(--f-body);padding:3px 9px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink)}
+.ed-bar button:focus-visible{outline:3px solid var(--accent)}
+.ed-prev iframe{border:0;width:100%;flex:1;min-height:300px;background:#fff;margin:0 auto;display:block}
+.ed-checks{list-style:none;padding:0;margin:10px 0 0;font:16px var(--f-body)}.ed-checks li{padding:3px 0}
+.ed-html{margin:8px 0}.ed-html summary{cursor:pointer;font-weight:600}
+.ed-con{background:#0C0C0C;color:#E6E6E6;border-radius:10px;padding:12px 14px;font:500 15px/1.5 var(--f-mono);min-height:330px;max-height:420px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;box-sizing:border-box}
+.ed-con .e{color:#FF9C8F}.ed-con .a{color:#FFD97A}.ed-con .q{color:#9BD3FF}
+.x-lin{list-style:none;padding:0;margin:8px 0 14px;max-width:760px}
+.x-lin button{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;font:500 16px/1.4 var(--f-mono);padding:5px 12px;border:2px solid transparent;border-left:5px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere}
+.x-lin button:hover{background:var(--chip)}
+.x-lin button[aria-pressed="true"]{border-color:var(--accent);background:var(--chip)}
+.x-lin button.ok{border-color:var(--good);background:var(--good-bg)}.x-lin button.ko{border-color:var(--bad);background:var(--bad-bg)}
+.x-flex{border:3px dashed #7A8CA3;border-radius:10px;background:#fff;height:210px;max-width:680px;padding:10px;box-sizing:border-box;margin:8px 0 14px}
+.x-flex span{background:#1F5C93;color:#fff;font:700 18px var(--f-head);border-radius:8px;padding:10px 18px;text-align:center}
+.lbl{min-width:0;max-width:100%}.lbl input{max-width:100%;box-sizing:border-box}
+</style></head><body>
+<div class="wrap">
+<header>
+  <div>
+    <div class="eyebrow">Tema 3 · Aplicaciones web · SMR</div>
+    <h1>Laboratorio de Aplicaciones Web · Tema 3</h1>
+  </div>
+</header>
+<nav class="tabs" role="tablist" aria-label="Sesiones">
+  <button class="tab" role="tab" data-t="css"><b>Primeros estilos</b><span>Sesión 1 · Reglas, selectores y cascada</span></button>
+  <button class="tab" role="tab" data-t="caja"><b>Cajas y Flexbox</b><span>Sesión 2 · Medidas, colocación y móvil</span></button>
+  <button class="tab" role="tab" data-t="js"><b>Primeros scripts</b><span>Sesión 3 · Variables, operadores, if y for</span></button>
+  <button class="tab" role="tab" data-t="dom"><b>La página reacciona</b><span>Sesión 4 · DOM, eventos y formularios</span></button>
+</nav>
+<section class="panel" id="p-css" role="tabpanel" hidden>
+  <h2>Primeros estilos</h2>
+  <div id="r-css"></div>
+</section>
+<section class="panel" id="p-caja" role="tabpanel" hidden>
+  <h2>Cajas y Flexbox</h2>
+  <div id="r-caja"></div>
+</section>
+<section class="panel" id="p-js" role="tabpanel" hidden>
+  <h2>Primeros scripts</h2>
+  <div id="r-js"></div>
+</section>
+<section class="panel" id="p-dom" role="tabpanel" hidden>
+  <h2>La página reacciona</h2>
+  <div id="r-dom"></div>
+</section>
+</div>
+<script>
+
+/* ===== Kit de actividades ===== */
+const K=(function(){
+  const h=(tag,attrs={},...kids)=>{const e=document.createElement(tag);for(const k in attrs){if(k==='class')e.className=attrs[k];else if(k==='html')e.innerHTML=attrs[k];else if(k.startsWith('on'))e.addEventListener(k.slice(2),attrs[k]);else e.setAttribute(k,attrs[k])}kids.flat().forEach(c=>{if(c==null)return;e.append(c.nodeType?c:document.createTextNode(c))});return e};
+  const md=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`(.+?)`/g,'<span class="mono">$1</span>');
+  const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  function msg(el,cls,html){el.className='k-msg'+(cls?' '+cls:'');el.innerHTML=html}
+
+  // Selector de actividades dentro de una pestaña
+  function acts(root,list){
+    const seg=h('div',{class:'seg k-acts',role:'group','aria-label':'Actividad'});
+    const stage=h('div',{class:'k-stage'});
+    root.append(seg,stage);
+    const views=list.map(()=>null);
+    const btns=list.map((a,i)=>{const b=h('button',{'aria-pressed':i===0?'true':'false',onclick:()=>go(i)},a.label);seg.append(b);return b});
+    function go(i){btns.forEach((b,j)=>b.setAttribute('aria-pressed',j===i));views.forEach(v=>v&&(v.hidden=true));
+      if(!views[i]){views[i]=h('div');stage.append(views[i]);list[i].render(views[i])}views[i].hidden=false}
+    go(0);
+  }
+
+  // Clasificar: tocar ficha + tocar caja, o arrastrar
+  function sort(root,cfg){
+    root.append(h('p',{class:'lead',html:md(cfg.intro)}));
+    const score=h('div',{class:'k-score'});
+    const pool=h('div',{class:'k-pool','aria-label':'Fichas sin colocar'});
+    const m=h('div',{class:'k-msg',role:'status','aria-live':'polite'});
+    const grid=h('div',{class:'k-buckets'});
+    const bk={};
+    cfg.buckets.forEach(b=>{const el=h('div',{class:'k-bucket',tabindex:0,role:'button','aria-label':'Caja '+b.name,'data-b':b.id},h('h4',{html:md(b.name)+(b.sub?'<small>'+md(b.sub)+'</small>':'')}));
+      el.addEventListener('click',()=>{if(sel)drop(sel,b.id)});
+      el.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&sel){e.preventDefault();drop(sel,b.id)}});
+      bk[b.id]=el;grid.append(el)});
+    const row=h('div',{class:'row',style:'margin-top:14px'},
+      h('button',{class:'btn alt',onclick:reset},'Empezar de nuevo'),
+      h('button',{class:'btn alt',onclick:solve},'Ver solución'));
+    root.append(score,pool,m,grid,row);
+    let sel=null,ok=0,ko=0,chips=[];
+    const bname=id=>cfg.buckets.find(b=>b.id===id).name.replace(/\*\*/g,'');
+    function upd(){score.innerHTML=`<span>Colocadas: <b>${ok}/${cfg.items.length}</b></span><span>Fallos: <b>${ko}</b></span>`;
+      Object.values(bk).forEach(b=>b.classList.toggle('armed',!!sel))}
+    function pick(c){if(c.classList.contains('ok'))return;if(sel===c){c.classList.remove('sel');sel=null}else{sel&&sel.classList.remove('sel');sel=c;c.classList.add('sel');
+      msg(m,'','<b>'+md(c._it.t)+'</b>. Ahora toca la caja donde va (o arrástrala).')}upd()}
+    function drop(c,b){const it=c._it;c.classList.remove('sel');sel=null;
+      if(it.b===b||(Array.isArray(it.b)&&it.b.includes(b))){c.classList.add('ok');c.setAttribute('tabindex','-1');bk[b].append(c);ok++;
+        msg(m,'good','✓ <b>'+md(it.t)+'</b> → '+md(bname(b))+(it.why?'. '+md(it.why):''));
+        if(ok===cfg.items.length)msg(m,'good','<b>¡Completado!</b> '+ok+' fichas con '+ko+' fallo'+(ko===1?'':'s')+'. '+(it.why?md(it.why):''))}
+      else{ko++;c.classList.add('shake');setTimeout(()=>c.classList.remove('shake'),400);
+        msg(m,'bad','✗ <b>'+md(it.t)+'</b> no va en «'+md(bname(b))+'». '+(it.hint?md(it.hint):'Piénsalo otra vez.'))}
+      upd()}
+    function build(){pool.innerHTML='';Object.values(bk).forEach(b=>[...b.querySelectorAll('.k-chip')].forEach(c=>c.remove()));
+      chips=shuffle(cfg.items).map(it=>{const c=h('button',{class:'k-chip',type:'button',html:md(it.t)});c._it=it;
+        c.addEventListener('pointerdown',e=>startDrag(e,c));
+        c.addEventListener('click',e=>{if(c._dragged){c._dragged=false;return}pick(c)});
+        pool.append(c);return c});
+      ok=0;ko=0;sel=null;msg(m,'',cfg.start||'Toca una ficha y después la caja donde va. También puedes arrastrarla.');upd()}
+    function reset(){build()}
+    function solve(){chips.forEach(c=>{if(!c.classList.contains('ok')){const b=Array.isArray(c._it.b)?c._it.b[0]:c._it.b;c.classList.add('ok');c.classList.remove('sel');bk[b].append(c)}});sel=null;msg(m,'warn','Solución a la vista. Pulsa «Empezar de nuevo» para intentarlo sin ayuda.');upd()}
+    let dr=null;
+    function startDrag(e,c){if(c.classList.contains('ok')||e.button>0)return;dr={c,x:e.clientX,y:e.clientY,g:null,id:e.pointerId}}
+    window.addEventListener('pointermove',e=>{if(!dr||e.pointerId!==dr.id)return;
+      if(!dr.g){if(Math.hypot(e.clientX-dr.x,e.clientY-dr.y)<8)return;dr.g=dr.c.cloneNode(true);dr.g.classList.add('k-ghost');document.body.append(dr.g);dr.c.style.opacity=.35}
+      e.preventDefault();dr.g.style.left=e.clientX+'px';dr.g.style.top=e.clientY+'px';
+      Object.values(bk).forEach(b=>b.classList.remove('over'));const t=document.elementFromPoint(e.clientX,e.clientY);const b=t&&t.closest&&t.closest('.k-bucket');if(b&&grid.contains(b))b.classList.add('over')},{passive:false});
+    window.addEventListener('pointerup',e=>{if(!dr||e.pointerId!==dr.id)return;const d=dr;dr=null;if(!d.g)return;
+      d.g.remove();d.c.style.opacity='';d.c._dragged=true;setTimeout(()=>d.c._dragged=false,0);Object.values(bk).forEach(b=>b.classList.remove('over'));
+      const t=document.elementFromPoint(e.clientX,e.clientY);const b=t&&t.closest&&t.closest('.k-bucket');if(b&&grid.contains(b))drop(d.c,b.dataset.b)});
+    window.addEventListener('pointercancel',()=>{if(dr&&dr.g){dr.g.remove();dr.c.style.opacity=''}dr=null});
+    build();
+  }
+
+  // Ordenar
+  function order(root,cfg){
+    root.append(h('p',{class:'lead',html:md(cfg.intro)}));
+    if(cfg.top)root.append(h('div',{class:'k-olabel'},'▲ '+cfg.top));
+    const ol=h('ol',{class:'k-olist'});root.append(ol);
+    if(cfg.bottom)root.append(h('div',{class:'k-olabel'},'▼ '+cfg.bottom));
+    const m=h('div',{class:'k-msg',role:'status','aria-live':'polite'});
+    root.append(m,h('div',{class:'row'},h('button',{class:'btn',onclick:check},'Comprobar'),h('button',{class:'btn alt',onclick:()=>{cur=shuffleNotSorted();sel=-1;draw();msg(m,'','Ordena de nuevo.')}},'Mezclar'),h('button',{class:'btn alt',onclick:()=>{cur=cfg.items.map((_,i)=>i);sel=-1;draw(true);msg(m,'warn','Este es el orden correcto. Fíjate en las explicaciones en gris.')}},'Ver solución')));
+    let sel=-1,cur=shuffleNotSorted(),tries=0;
+    function shuffleNotSorted(){let a;do{a=shuffle(cfg.items.map((_,i)=>i))}while(a.every((v,i)=>v===i)&&a.length>1);return a}
+    function swap(i,j){if(j<0||j>=cur.length)return;[cur[i],cur[j]]=[cur[j],cur[i]];draw()}
+    function draw(showD){ol.innerHTML='';cur.forEach((v,i)=>{const it=cfg.items[v];
+      const li=h('li',{class:'k-oi'+(sel===i?' sel':''),tabindex:0},h('span',{class:'n'},String(i+1)),h('span',{class:'t',html:md(it.t)+(showD&&it.d?'<small>'+md(it.d)+'</small>':'')}),
+        h('span',{class:'mv'},h('button',{'aria-label':'Subir',onclick:e=>{e.stopPropagation();sel=-1;swap(i,i-1)}},'↑'),h('button',{'aria-label':'Bajar',onclick:e=>{e.stopPropagation();sel=-1;swap(i,i+1)}},'↓')));
+      li.addEventListener('click',()=>{if(sel<0){sel=i;draw()}else if(sel===i){sel=-1;draw()}else{const s=sel;sel=-1;swap(s,i)}});
+      ol.append(li)})}
+    function check(){tries++;let n=0;[...ol.children].forEach((li,i)=>{const good=cur[i]===i;if(good)n++;li.classList.add(good?'ok':'ko')});
+      if(n===cur.length){draw(true);[...ol.children].forEach(li=>li.classList.add('ok'));msg(m,'good','<b>¡Perfecto!</b> Todo en orden'+(tries>1?' (en '+tries+' intentos)':'')+'. '+(cfg.done?md(cfg.done):''))}
+      else msg(m,'bad',`<b>${n} de ${cur.length}</b> en su sitio (en verde). Mueve los rojos: toca uno y luego otro para intercambiarlos, o usa las flechas.`)}
+    draw();msg(m,'',cfg.start||'Toca un elemento y después otro para intercambiarlos, o usa las flechas ↑ ↓. Cuando acabes, pulsa «Comprobar».');
+  }
+
+  // Test de una pregunta cada vez
+  function quiz(root,cfg){
+    if(cfg.intro)root.append(h('p',{class:'lead',html:md(cfg.intro)}));
+    const box=h('div',{class:'k-q'});root.append(box);
+    let qs,i,ok,answered;
+    function start(){qs=(cfg.noShuffle?cfg.questions:shuffle(cfg.questions)).map(q=>{const o=q.o.map((t,j)=>({t,c:j===q.a}));return Object.assign({},q,{opts:cfg.fixed||q.fixed?o:shuffle(o)})});i=0;ok=0;draw()}
+    function draw(){box.innerHTML='';
+      if(i>=qs.length){box.append(h('div',{class:'k-end'},`Resultado: ${ok} de ${qs.length}`),h('p',{},ok===qs.length?'¡Todas bien!':ok>=qs.length*.7?'Muy bien. Repasa las que fallaste.':'Vuelve a intentarlo: lee bien la explicación de cada pregunta.'),h('button',{class:'btn',onclick:start},'Otra vez (en otro orden)'));return}
+      const q=qs[i];answered=false;
+      const bar=h('div',{class:'k-bar'},h('i',{style:`width:${i/qs.length*100}%`}));
+      const opts=h('div',{class:'k-opts'});const m=h('div',{class:'k-msg',role:'status','aria-live':'polite'},'Elige una respuesta.');
+      const next=h('button',{class:'btn',onclick:()=>{i++;draw()},hidden:''},i===qs.length-1?'Ver resultado':'Siguiente pregunta');
+      q.opts.forEach(o=>{const b=h('button',{class:'k-opt',html:md(o.t)});b.onclick=()=>{if(answered)return;answered=true;
+        if(o.c){ok++;b.classList.add('ok');msg(m,'good','✓ <b>Correcto.</b> '+md(q.why||''))}
+        else{b.classList.add('ko');[...opts.children].forEach((x,k)=>{if(q.opts[k].c)x.classList.add('ok')});msg(m,'bad','✗ <b>No.</b> '+md(q.why||''))}
+        [...opts.children].forEach(x=>x.setAttribute('disabled',''));next.hidden=false;next.focus()};opts.append(b)});
+      box.append(h('div',{class:'qn'},`Pregunta ${i+1} de ${qs.length} · aciertos: ${ok}`),bar,h('div',{class:'qt',html:md(q.q)}));
+      if(q.fig){const f=h('div',{class:'qfig'});q.fig(f);box.append(f)}
+      box.append(opts,m,next)}
+    start();
+  }
+  return {h,md,shuffle,msg,acts,sort,order,quiz};
+})();
+
+</script>
+<script>
+(function(){const tabs=[...document.querySelectorAll('.tab')];
+function show(id){if(!document.getElementById('p-'+id))id=tabs[0].dataset.t;tabs.forEach(t=>t.setAttribute('aria-selected',t.dataset.t===id));document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!=='p-'+id);try{history.replaceState(null,'','#'+id)}catch(e){}}
+tabs.forEach(t=>t.addEventListener('click',()=>show(t.dataset.t)));show((location.hash||'').slice(1));})();
+</script>
+<script>
+/* ================= Ejercicio de cálculo con casos al azar (T.calc) ================= */
+const T=(function(){
+  const {h,msg}=K;
+  const inp=(label,w,txt)=>h('input',{type:'text',inputmode:txt?'text':'decimal','aria-label':label,autocomplete:'off',style:`font:600 20px var(--f-mono);padding:8px 10px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:${w||'6em'}`});
+  const field=(label,el)=>h('label',{class:'lbl',style:'display:flex;flex-direction:column;gap:4px'},label,el);
+  const num=v=>parseFloat(String(v).replace(',','.'));
+  const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+  const pick=a=>a[Math.floor(Math.random()*a.length)];
+  // ejercicio aleatorio: cfg.intro, cfg.fields [{label,w}], cfg.make() -> {html, ans:[...], sol:'texto', eq:[fn]}
+  function calc(root,cfg){
+    root.append(h('p',{class:'lead',html:cfg.intro}));
+    const q=h('div',{class:'k-q'});root.append(q);
+    const ins=cfg.fields.map(f=>inp(f.label,f.w,f.text));
+    root.append(h('div',{class:'row',style:'gap:14px;align-items:end'},...ins.map((x,k)=>field(cfg.fields[k].label,x))));
+    const m=h('div',{class:'k-msg',role:'status','aria-live':'polite'}),sc=h('div',{class:'k-score'});
+    root.append(h('div',{class:'row',style:'margin-top:12px'},h('button',{class:'btn',onclick:chk},'Comprobar'),h('button',{class:'btn alt',onclick:sol},'Ver solución'),h('button',{class:'btn alt',onclick:nuevo},'Otro caso')),sc,m);
+    let C,ok=0,tot=0,done=false;
+    function nuevo(){C=cfg.make();done=false;q.innerHTML=C.html;ins.forEach(i=>{i.value='';i.style.borderColor=''});msg(m,'',cfg.start||'Calcula y pulsa «Comprobar».')}
+    function good(k,v){const f=cfg.fields[k];return f.text?String(v).trim().toUpperCase().replace(/\s+/g,'')===String(C.ans[k]).toUpperCase():num(v)===C.ans[k]}
+    function chk(){if(ins.some(i=>!i.value.trim())){msg(m,'warn','Rellena todas las casillas.');return}
+      let all=true;ins.forEach((i,k)=>{const g=good(k,i.value);i.style.borderColor=g?'var(--good)':'var(--bad)';if(!g)all=false});
+      if(!done){tot++;if(all)ok++;done=all}sc.innerHTML=`<span>Aciertos: <b>${ok}/${tot}</b></span>`;
+      msg(m,all?'good':'bad',all?'✓ <b>Correcto.</b> '+C.sol:'✗ Hay casillas mal (en rojo). Revisa el cálculo o pulsa «Ver solución».')}
+    function sol(){ins.forEach((i,k)=>{i.value=String(C.ans[k]);i.style.borderColor='var(--good)'});msg(m,'warn','Solución: '+C.sol);done=true}
+    nuevo();
+  }
+  return {calc,r,pick,num};
+})();
+
+/* ================= Utilidades de este tema ================= */
+const W3=(function(){
+  const {h,md,msg}=K,esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  const mezcla=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  const bolsa=l=>{let b=[];return ()=>{if(!b.length)b=mezcla(l);return b.pop()}};
+  const ficha=f=>h('table',{class:'x-ficha'},h('tbody',{},...f.map(([a,b])=>h('tr',{},h('th',{scope:'row'},a),h('td',{},b)))));
+  // Elegir una respuesta en casos al azar: make() -> {code?, f?, dib?, q?, ops?, r, por}
+  function elige(root,cfg){
+    const lead=h('p',{class:'lead',html:md(cfg.intro)}),sc=h('div',{class:'k-score'}),box=h('div'),ops=h('div',{class:'x-ops',role:'group','aria-label':'Respuesta'}),m=h('div',{class:'k-msg',role:'status','aria-live':'polite'});
+    root.append(lead,sc,box,ops,m,h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn',onclick:nuevo},cfg.otro||'Otro caso')));
+    let c,fin,ok=0,tot=0;
+    function nuevo(){fin=false;c=cfg.make();box.innerHTML='';if(c.f)box.append(ficha(c.f));if(c.code)box.append(h('pre',{class:'x-cod'},c.code));if(c.dib)box.append(c.dib);if(c.q)box.append(h('p',{class:'lead',html:md(c.q)}));ops.innerHTML='';
+      (c.ops||cfg.ops).forEach(([k,t])=>ops.append(h('button',{type:'button','data-k':k,onclick:()=>resp(k)},t)));msg(m,'',cfg.start||'Lee el código y elige.');marca()}
+    function resp(k){if(fin)return;fin=true;tot++;if(k===c.r)ok++;[...ops.children].forEach(b=>{if(b.dataset.k===c.r)b.classList.add('ok');else if(b.dataset.k===k)b.classList.add('ko')});msg(m,k===c.r?'good':'bad',(k===c.r?'✓ <b>Bien.</b> ':'✗ <b>No.</b> ')+md(c.por));marca()}
+    function marca(){sc.innerHTML=`<span>Aciertos: <b>${ok}/${tot}</b></span>`}
+    nuevo();
+  }
+  // Base común de los editores: retos, código, botones y lista de comprobaciones
+  function base(root,cfg,der,ejecuta,comprueba){
+    root.append(h('p',{class:'lead',html:cfg.intro}));const seg=h('div',{class:'row',style:'gap:8px'}),desc=h('div',{class:'k-q'}),det=h('details',{class:'ed-html'});root.append(seg,desc,det);
+    const ta=h('textarea',{class:'ed-ta',spellcheck:'false',autocapitalize:'off','aria-label':cfg.leng});root.append(h('div',{class:'ed-wrap'},ta,der));
+    const ul=h('ul',{class:'ed-checks'}),m=h('div',{class:'k-msg',role:'status','aria-live':'polite'});
+    root.append(h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn',onclick:chk},'Comprobar'),...(cfg.boton?[h('button',{class:'btn alt',onclick:()=>ejecuta(ta.value,R)},cfg.boton)]:[]),h('button',{class:'btn alt',onclick:()=>{ta.value=R.start;ul.innerHTML='';msg(m,'','Código reiniciado.');ejecuta(ta.value,R)}},'Empezar de nuevo')),m,ul);
+    let R,timer;const saved={};
+    ta.addEventListener('input',()=>{saved[R.t]=ta.value;if(!cfg.boton){clearTimeout(timer);timer=setTimeout(()=>ejecuta(ta.value,R),350)}});
+    ta.addEventListener('keydown',e=>{if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();ta.setRangeText('  ',ta.selectionStart,ta.selectionEnd,'end');saved[R.t]=ta.value}});
+    async function chk(){const mio=R;msg(m,'','Comprobando…');ejecuta(ta.value,R);const {res,aviso}=await comprueba(ta.value,R);if(R!==mio)return;ul.innerHTML='';const n=res.filter(x=>x[1]).length;res.forEach(([t,ok])=>ul.append(h('li',{'data-ok':ok?'1':'0'},(ok?'✓ ':'✗ ')+t)));
+      msg(m,n===res.length?'good':'bad',(n===res.length?'✓ <b>Reto superado.</b> '+md(R.fin||''):`Llevas ${n} de ${res.length}. Mira los que tienen ✗.`)+(aviso?'<br>'+aviso:''))}
+    function carga(i){R=cfg.retos[i];[...seg.children].forEach((b,k)=>b.className=k===i?'btn':'btn alt');desc.innerHTML=`<div class="qn">${R.t}</div><div class="qt" style="font-size:17px;font-weight:400">${R.d}</div>`;
+      det.hidden=!R.html;det.innerHTML='';if(R.html)det.append(h('summary',{},'Ver el HTML (no se cambia)'),h('pre',{class:'x-cod'},R.html));ta.value=saved[R.t]!=null?saved[R.t]:R.start;ul.innerHTML='';msg(m,'','Escribe y pulsa Comprobar.');ejecuta(ta.value,R)}
+    cfg.retos.forEach((r,i)=>seg.append(h('button',{class:'btn alt',onclick:()=>carga(i)},r.t.split(' · ')[0])));carga(0);
+  }
+  const VP='<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">';
+  // Declaraciones que el navegador va a ignorar
+  function ignora(css){const out=[];css.replace(/\/\*[\s\S]*?\*\//g,'').replace(/\{([^{}]*)\}/g,(_,b)=>{b.split(';').map(x=>x.trim()).filter(Boolean).forEach(d=>{const i=d.indexOf(':');if(i<0||!CSS.supports(d.slice(0,i).trim(),d.slice(i+1).trim()))out.push(d.replace(/\s+/g,' '))});return ''});return out}
+  // Monta la página con ese CSS a un ancho dado y devuelve su documento
+  const monta=(html,css,w)=>new Promise(ok=>{const f=h('iframe',{sandbox:'allow-same-origin',title:'Comprobación','aria-hidden':'true',tabindex:'-1',style:`position:fixed;left:-9999px;top:0;width:${w}px;height:900px;border:0`});f.onload=()=>{if(f.contentDocument&&f.contentDocument.getElementById('hoja'))ok([f.contentDocument,()=>f.remove()])};f.srcdoc=`<!DOCTYPE html><html lang="es"><head>${VP}<style id="hoja">${css.replace(/<\/style/gi,'')}</style></head><body>${html}</body></html>`;document.body.append(f)});
+  function css(root,cfg){
+    const fr=h('iframe',{sandbox:'allow-same-origin',title:'Vista previa'}),mo=h('button',{type:'button',onclick:()=>{movil=!movil;fr.style.width=movil?'340px':'100%';mo.textContent=movil?'Ver en ordenador':'Ver en móvil'}},'Ver en móvil');let movil=false;
+    base(root,{...cfg,leng:'Código CSS'},h('div',{class:'ed-prev'},h('div',{class:'ed-bar'},h('span',{},'Vista previa'),mo),fr),
+      (c,R)=>{fr.srcdoc=`<!DOCTYPE html><html lang="es"><head>${VP}<style>${c.replace(/<\/style/gi,'')}</style></head><body>${R.html}</body></html>`},
+      async(c,R)=>{const [g,x]=await monta(R.html,c,1000),[p,y]=await monta(R.html,c,380);const S=(d,s,k)=>{const e=d.querySelector(s);return e?d.defaultView.getComputedStyle(e)[k]:''},o={css:c.replace(/\/\*[\s\S]*?\*\//g,''),g:(s,k)=>S(g,s,k),p:(s,k)=>S(p,s,k),cajas:(s,m)=>[...(m?p:g).querySelectorAll(s)].map(e=>e.getBoundingClientRect())};
+        const res=R.checks.map(([t,f])=>{let ok=false;try{ok=!!f(o)}catch(e){}return [t,ok]});x();y();const ig=ignora(c);return {res,aviso:ig.length?'⚠ El navegador <b>ignora</b>: '+ig.map(d=>`<code>${esc(d)}</code>`).join(' · '):''}});
+  }
+  // JavaScript sin página: se ejecuta aparte y se para si no termina
+  const PRE=`const __o=[];const __t=x=>typeof x==='string'?x:x===undefined?'undefined':x!==null&&typeof x==='object'?JSON.stringify(x):String(x);const __f=()=>postMessage({o:__o});
+self.console={log:(...a)=>{__o.push(['l',a.map(__t).join(' ')]);if(__o.length>500)throw new Error('Demasiadas líneas: ¿termina el bucle?')}};self.alert=x=>{__o.push(['a',__t(x)])};let __i=0;self.prompt=q=>{const v=__e[__i++];__o.push(['q',__t(q)+' → '+(v===undefined?'(Cancelar)':v)]);return v===undefined?null:v};self.confirm=q=>{__o.push(['q',__t(q)+' → Aceptar']);return true};
+self.onerror=m=>{__o.push(['e',String(m)]);__f();return true};`;
+  const corre=(code,ent=[])=>new Promise(ok=>{const url=URL.createObjectURL(new Blob([`const __e=${JSON.stringify(ent)};${PRE}try{(0,eval)(${JSON.stringify(code)})}catch(e){__o.push(['e',String(e)])}__f();`],{type:'text/javascript'}));const w=new Worker(url);
+    const t=setTimeout(()=>{w.terminate();ok([['e','El programa no termina: revisa la condición del bucle.']])},1500);const fin=o=>{clearTimeout(t);w.terminate();ok(o)};w.onmessage=e=>fin(e.data.o);w.onerror=e=>{e.preventDefault();fin([['e',e.message||'Error']])}});
+  function consola(root,cfg){
+    const con=h('div',{class:'ed-con',role:'log','aria-label':'Consola',tabindex:'0'});let n=0;
+    base(root,{...cfg,leng:'Código JavaScript',boton:'Ejecutar'},con,async(c,R)=>{const k=++n;if(!c.trim()){con.textContent='La consola está vacía.';return}const o=await corre(c,R.ent&&R.ent[0]);if(k!==n)return;con.innerHTML='';if(!o.length)con.textContent='El programa ha terminado sin escribir nada.';o.forEach(([t,x])=>con.append(h('div',{class:t==='l'?'':t},(t==='a'?'[aviso] ':t==='q'?'[pregunta] ':t==='e'?'✗ ':'')+x)))},
+      async(c,R)=>{const runs=[];for(const e of R.ent||[[]])runs.push(await corre(c,e));const er=runs.flat().find(x=>x[0]==='e'),sal=runs.map(o=>o.filter(x=>x[0]==='l'||x[0]==='a').map(x=>x[1]));return {res:[['El programa se ejecuta sin errores',!er],...R.checks.map(([t,f])=>{let ok=false;try{ok=!er&&!!f(sal,c.replace(/\/\/.*$/gm,'').replace(/\/\*[\s\S]*?\*\//g,''))}catch(e){}return [t,ok]})],aviso:er?'Consola: <code>'+esc(er[1])+'</code>':''}});
+  }
+  // JavaScript con página: se prueba con clics y envíos de verdad
+  const guarda=c=>c.replace(/\b(for|while)\s*\(([^{}]*)\)\s*\{/g,m=>m+'if(++window.__n>1e5)throw new Error("El bucle no termina");');
+  const pag=(R,c,prueba)=>`<!DOCTYPE html><html lang="es"><head>${VP}<style>body{font:17px/1.5 Arial,sans-serif;padding:14px;color:#1f2d3d}button,input{font:inherit;padding:6px 12px}${R.css||''}</style><script>window.__n=0;window.onerror=function(m){parent.postMessage({w3:1,er:String(m)},'*');return true};document.addEventListener('submit',function(e){setTimeout(function(){},0)});<\/script></head><body>${R.html}<script>${guarda(c).replace(/<\/script/gi,'<\\/script')}<\/script><script>window.addEventListener('submit',function(e){window.__env=!e.defaultPrevented;e.preventDefault();if(window.__env&&!window.__pr){var d=document.getElementById('__s')||document.body.appendChild(document.createElement('p'));d.id='__s';d.style.color='#1b7f4b';d.textContent='(Aquí se enviaría el formulario)'}});${prueba||''}<\/script></body></html>`;
+  function dom(root,cfg){
+    const fr=h('iframe',{sandbox:'allow-scripts allow-forms',title:'Tu página'}),bar=h('span',{},'Tu página: pruébala');let esp=null;
+    window.addEventListener('message',e=>{const d=e.data;if(!d||!d.w3)return;if(e.source===fr.contentWindow&&d.er)bar.textContent='Consola: ✗ '+d.er;if(esp&&e.source===esp.f.contentWindow){if(d.er)esp.er=esp.er||d.er;if(d.res)esp.ok(d.res)}});
+    base(root,{...cfg,leng:'Código JavaScript'},h('div',{class:'ed-prev'},h('div',{class:'ed-bar'},bar),fr),(c,R)=>{bar.textContent='Tu página: pruébala';fr.srcdoc=pag(R,c)},
+      async(c,R)=>{const f=h('iframe',{sandbox:'allow-scripts allow-forms',title:'Comprobación','aria-hidden':'true',tabindex:'-1',style:'position:fixed;left:-9999px;top:0;width:600px;height:500px;border:0'});
+        const res=await new Promise(ok=>{esp={f,ok,er:''};setTimeout(()=>ok(null),2500);f.srcdoc=pag(R,c,`window.__pr=1;(function(){var $=function(s){return document.querySelector(s)},r=[];function p(f){try{r.push(!!f())}catch(e){r.push(false)}}${R.prueba}parent.postMessage({w3:1,res:r},'*')})();`);document.body.append(f)});const er=esp.er;esp=null;f.remove();
+        return {res:[['El script no da errores',!er&&!!res],...R.checks.map((t,i)=>[t,!!(res&&res[i])])],aviso:er?'Consola: <code>'+esc(er)+'</code>':''}});
+  }
+  return {mezcla,bolsa,elige,ficha,css,consola,dom,esc};
+})();
+/* ================= S1 · PRIMEROS ESTILOS ================= */
+(function(){
+  const {acts,sort,quiz,h,md,msg}=K,{pick,r}=T,{elige,bolsa,mezcla,css}=W3;
+  const HT=`<header>
+  <h1>Club de ajedrez El Alfil</h1>
+</header>
+<nav>
+  <a href="#">Inicio</a>
+  <a href="#">Torneos</a>
+  <a href="#">Contacto</a>
+</nav>
+<main>
+  <p class="destacado">Este sábado, partidas gratis para todos.</p>
+  <p>Nos reunimos los martes y los jueves en la biblioteca.</p>
+  <h2>Premios del torneo</h2>
+  <ul id="premios">
+    <li>Un tablero de madera</li>
+    <li>Un reloj de ajedrez</li>
+    <li>Un libro de aperturas</li>
+  </ul>
+</main>
+<footer id="pie">Club El Alfil · Talavera de la Reina</footer>`;
+  const fondo=c=>c&&c!=='rgba(0, 0, 0, 0)'&&c!=='rgb(255, 255, 255)',regla=(css,re)=>re.test(css);
+  const RETOS=[
+    {t:'Reto 1 · Tres reglas',html:HT,start:'body {\n  \n}\n',d:'Escribe tres reglas: en <b>body</b>, el tipo de letra <b>Arial, sans-serif</b> y un color de fondo claro; en <b>header</b>, un fondo oscuro y la letra blanca (<b>white</b>); en <b>h1</b>, el texto <b>centrado</b>.',fin:'El h1 sale blanco sin decírselo: hereda el color de header.',
+      checks:[['body tiene la letra Arial, sans-serif',o=>/arial/i.test(o.g('body','fontFamily'))&&/sans-serif/i.test(o.g('body','fontFamily'))],['body tiene un color de fondo',o=>fondo(o.g('body','backgroundColor'))],['header tiene un color de fondo',o=>fondo(o.g('header','backgroundColor'))],['La letra de header es blanca',o=>o.g('header','color')==='rgb(255, 255, 255)'],['El h1 está centrado',o=>o.g('h1','textAlign')==='center']]},
+    {t:'Reto 2 · Clase, id y menú',html:HT,start:'.destacado {\n  \n}\n',d:'Da estilo a la clase <b>destacado</b> (fondo de color y negrita), al id <b>pie</b> (texto centrado, letra de 14px) y a los <b>enlaces del menú</b>, solo a los de dentro de nav: sin subrayado y, al pasar el ratón, subrayados.',fin:'Pasa el ratón por el menú de la vista previa.',
+      checks:[['.destacado tiene un color de fondo',o=>fondo(o.g('.destacado','backgroundColor'))],['.destacado está en negrita',o=>+o.g('.destacado','fontWeight')>=600],['El otro párrafo no está en negrita',o=>+o.g('main p:nth-of-type(2)','fontWeight')<600],['#pie tiene el texto centrado',o=>o.g('#pie','textAlign')==='center'],['La letra de #pie mide 14px',o=>o.g('#pie','fontSize')==='14px'],['Los enlaces del menú no están subrayados',o=>o.g('nav a','textDecorationLine')==='none'],['Hay una regla nav a:hover que los subraya',o=>regla(o.css,/nav\s+a:hover\s*\{[^}]*text-decoration(-line)?\s*:\s*underline/i)]]},
+    {t:'Reto 3 · Encuentra los 6 errores',html:HT,start:'h1 {\n  colour: navy;\n  font-size: 30 px;\n}\n.premios {\n  list-style: square;\n}\nh2 {\n  color: 1f4f9c;\n}\n#pie {\n  background-color: #eeeeee\n  text-align: center;\n  font-size: 14;\n}\n',d:'Esta hoja debería dejar el <b>título</b> azul marino (navy) y a 30px, la <b>lista de premios</b> con cuadrados, el <b>h2</b> de color #1f4f9c y el <b>pie</b> gris, centrado y con letra de 14px. Tiene <b>6 errores</b>.',fin:'El navegador no avisa de ninguno: solo los ignora.',
+      checks:[['El h1 es de color navy',o=>o.g('h1','color')==='rgb(0, 0, 128)'],['El h1 mide 30px',o=>o.g('h1','fontSize')==='30px'],['La lista de premios lleva cuadrados',o=>o.g('#premios','listStyleType')==='square'],['El h2 es de color #1f4f9c',o=>o.g('h2','color')==='rgb(31, 79, 156)'],['El pie tiene el fondo #eeeeee',o=>o.g('#pie','backgroundColor')==='rgb(238, 238, 238)'],['El pie está centrado',o=>o.g('#pie','textAlign')==='center'],['La letra del pie mide 14px',o=>o.g('#pie','fontSize')==='14px']]}];
+
+  // Marca a quién afecta un selector: lo decide el navegador con querySelectorAll
+  const LIN=[[0,'<header id="cabecera">'],[1,'<h1>El Alfil</h1>'],[1,'<nav>'],[2,'<a href="index.html">Inicio</a>'],[2,'<a href="torneos.html" class="destacado">Torneos</a>'],[0,'<main>'],[1,'<h2>Avisos</h2>'],[1,'<p class="destacado">Partidas gratis</p>'],[1,'<p>Martes y jueves</p>'],[1,'<ul>'],[2,'<li>Tablero</li>'],[2,'<li class="destacado">Reloj</li>'],[0,'<footer id="pie">'],[1,'<p>Talavera</p>']];
+  const DOC=(()=>{const pila=[],raiz=document.createElement('div');LIN.forEach(([n,t],i)=>{const d=document.createElement('template');d.innerHTML=t;const e=d.content.firstChild;e.dataset.i=i;(n?pila[n-1]:raiz).append(e);pila[n]=e});return raiz})();
+  const SEL=[['p','Todos los párrafos, estén donde estén.'],['.destacado','El **punto** es de clase: todos los que tienen class="destacado", sea cual sea la etiqueta.'],['#pie','La **almohadilla** es de id: solo el que tiene id="pie".'],['nav a','Los enlaces que están **dentro** de nav.'],['main p','Solo los párrafos de dentro de main: el del pie no.'],['#pie p','El párrafo que está dentro del elemento con id="pie".'],['h1, h2','La **coma** junta dos selectores: los h1 y los h2.'],['li','Todos los elementos de lista.'],['.pie','No hay ninguna **clase** pie: pie es un **id** y se escribe con #.'],['.Destacado','Ninguno: las clases distinguen **mayúsculas**.'],['#destacado','Ninguno: destacado es una **clase** y se escribe con punto.'],['main .destacado','Los que tienen la clase y además están dentro de main.'],['*','El asterisco es **todos** los elementos.'],['header a','Los enlaces de dentro de header. Valen los «nietos»: están en nav, y nav está en header.'],['main a','En main no hay ningún enlace.']];
+  function quien(root){
+    const lead=h('p',{class:'lead'}),sc=h('div',{class:'k-score'}),ul=h('ul',{class:'x-lin'}),m=h('div',{class:'k-msg',role:'status','aria-live':'polite'}),saca=bolsa(SEL);let c,fin,ok=0,tot=0;
+    root.append(lead,sc,ul,m,h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn',onclick:chk},'Comprobar'),h('button',{class:'btn alt',onclick:nuevo},'Otro selector')));
+    LIN.forEach(([n,t],i)=>ul.append(h('li',{},h('button',{type:'button','data-i':i,'aria-pressed':'false',onclick:e=>{if(fin)return;const b=e.currentTarget;b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true')}},'  '.repeat(n)+t))));
+    function nuevo(){c=saca();fin=false;lead.innerHTML='Toca <b>todos</b> los elementos a los que se aplica <code style="font-size:1.15em">'+c[0]+' { … }</code>. Si no afecta a ninguno, comprueba sin marcar nada.';ul.querySelectorAll('button').forEach(b=>{b.className='';b.setAttribute('aria-pressed','false')});msg(m,'','Cada línea es un elemento. Los que están más a la derecha van dentro del de arriba.');marca()}
+    function chk(){if(fin)return;fin=true;tot++;const si=new Set([...DOC.querySelectorAll(c[0])].map(e=>e.dataset.i));let mal=0;ul.querySelectorAll('button').forEach(b=>{const on=b.getAttribute('aria-pressed')==='true',va=si.has(b.dataset.i);if(va)b.classList.add('ok');else if(on)b.classList.add('ko');if(on!==va)mal++});if(!mal)ok++;msg(m,mal?'bad':'good',(mal?`✗ <b>${mal===1?'Hay 1 fallo':'Hay '+mal+' fallos'}.</b> `:'✓ <b>Perfecto.</b> ')+md(c[1]));marca()}
+    function marca(){sc.innerHTML=`<span>Perfectos: <b>${ok}/${tot}</b></span>`}
+    nuevo();
+  }
+  const COL=[['red','Rojo'],['blue','Azul'],['green','Verde'],['orange','Naranja'],['purple','Morado']];
+  const ERR=[['colour: red;','prop','Es **color**, en inglés de Estados Unidos.'],['font-size: 18;','uni','A las medidas les falta la unidad: **18px**.'],['margin: 10 px;','esp','Entre el número y la unidad no va espacio: **10px**.'],['background-color: 1f4f9c;','alm','A los colores hexadecimales les falta la **#**.'],['text-align: centre;','val','El valor es **center**.'],['text-decoration: off;','val','Para quitar el subrayado, el valor es **none**.'],['backgroun-color: white;','prop','Le falta la d: **background-color**.'],['font-weight: negrita;','val','Los valores van en inglés: **bold**.'],['line-height: 1.5;','ok','line-height es de las pocas que van **sin unidad**: 1.5 veces la letra.'],['margin: 0;','ok','El **0** es el único que no necesita unidad.'],['color: #fff;','ok','Tres cifras valen: #fff es lo mismo que **#ffffff**.'],['font-size: 1.5rem;','ok','Los decimales, con **punto**, y la unidad pegada.'],['padding: 12;','uni','Le falta la unidad: **12px**.'],['font-size: 1.2 rem;','esp','Pegado: **1.2rem**.'],['color: 333333;','alm','Es un hexadecimal: le falta la **#**.'],['letra: Arial;','prop','Las propiedades van en inglés: **font-family**.'],['background-color: tomato;','ok','tomato es uno de los colores con nombre.']];
+  const saca=bolsa(ERR);
+  acts(document.getElementById('r-css'),[
+    {label:'Editor y retos',render:el=>css(el,{intro:'Escribe <b>CSS</b> a la izquierda y mira la página a la derecha. Es lo mismo que harás en estilos.css, pero sin guardar ni recargar.',retos:RETOS})},
+    {label:'¿A quién afecta?',render:quien},
+    {label:'¿Quién gana?',render:el=>elige(el,{intro:'Varias reglas cambian el color del **mismo párrafo**. ¿De qué color se ve?',
+      make(){const cs=mezcla(COL),n=r(2,3),tip=mezcla(['p','p','.aviso','.aviso','#nota','body']).slice(0,n);if(tip.every(x=>x==='body'))tip[0]='p';const lin=Math.random()<.2,F={body:0,p:1,'.aviso':2,'#nota':3};
+        const rs=tip.map((s,i)=>({s,c:cs[i]}));let g=rs[0];rs.forEach(x=>{if(F[x.s]>=F[g.s])g=x});const emp=rs.filter(x=>x.s===g.s).length>1,ln=lin?cs[n]:null,win=ln||g.c;
+        const por=ln?'El estilo **en línea** gana a todo lo demás. Por eso se evita: luego no se puede cambiar desde la hoja.':emp?`Hay dos reglas iguales para **${g.s}**: gana la que está **más abajo**.`:g.s==='#nota'?'El **id** es lo más concreto: gana a la clase y a la etiqueta, esté donde esté.':g.s==='.aviso'?'La **clase** gana a la etiqueta, aunque esté más arriba.':'La regla de **p** va directa al párrafo. La de body solo se **hereda**, y lo heredado pierde siempre.';
+        return {code:rs.map(x=>`${x.s} { color: ${x.c[0]}; }`).join('\n')+`\n\n<p id="nota" class="aviso"${ln?` style="color: ${ln[0]};"`:''}>Hola</p>`,ops:mezcla(rs.map(x=>x.c).concat(ln?[ln]:[])),r:win[0],por}}})},
+    {label:'Caza el error',render:el=>elige(el,{intro:'¿Qué le pasa a esta línea de CSS? Cuidado: algunas están **bien**.',otro:'Otra línea',ops:[['prop','La propiedad está mal'],['val','El valor no existe'],['uni','Falta la unidad'],['esp','Sobra un espacio'],['alm','Falta la #'],['ok','Está bien']],make(){const c=saca();return {code:c[0],r:c[1],por:c[2]}}})},
+    {label:'Test',render:el=>quiz(el,{questions:[
+      {q:'Tu web tiene 20 páginas. ¿Qué ganas con una hoja de estilos **externa**?',o:['Cambias un color una vez y cambia en todas','Las páginas ya no necesitan etiquetas HTML','El navegador avisa si te equivocas en algo','Nadie puede ver el código de tus páginas'],a:0},
+      {q:'¿Dónde va la etiqueta **<link>** que enlaza la hoja?',o:['En el head','En el footer','Dentro de main','En el fichero .css'],a:0},
+      {q:'En `h1 { color: navy; }`, ¿qué es **color**?',o:['La propiedad','El selector','El valor','La clase'],a:0},
+      {q:'Escribes mal una propiedad. ¿Qué hace el navegador?',o:['Ignora esa línea y sigue','Enseña un aviso en rojo','Deja la página en blanco','Corrige la palabra él solo'],a:0},
+      {q:'¿Cuántos elementos de una página pueden tener el mismo **id**?',o:['Uno','Dos','Los que quieras','Ninguno'],a:0},
+      {q:'¿Cómo se escribe en el HTML la clase que en el CSS es `.oferta`?',o:['class="oferta"','class=".oferta"','id="oferta"','class="#oferta"'],a:0},
+      {q:'¿Cuál de estas propiedades se **hereda** del body?',o:['color','border','margin','padding'],a:0},
+      {q:'Hay una regla para **.aviso** arriba y otra para **p** debajo. ¿Cuál gana?',o:['La de .aviso: es más concreta','La de p: está más abajo','La de p: es una etiqueta','Ninguna: se anulan las dos'],a:0},
+      {q:'¿Dónde ves qué regla ha perdido?',o:['En F12, tachada','En la consola, en rojo','En el HTML, comentada','En la barra de direcciones'],a:0},
+      {q:'¿Qué color es **#000000**?',o:['Negro','Blanco','Rojo','Ninguno'],a:0}]})}
+  ]);
+})();
+/* ================= S2 · CAJAS Y FLEXBOX ================= */
+(function(){
+  const {acts,sort,quiz,h}=K,{calc,pick,r}=T,{elige,css}=W3;
+  const HT=`<nav>
+  <a href="#">Inicio</a>
+  <a href="#">Menú</a>
+  <a href="#">Reservas</a>
+</nav>
+<main>
+  <h1>Pizzería La Leña</h1>
+  <div class="tarjetas">
+    <div class="tarjeta">
+      <h3>Margarita</h3>
+      <p>Tomate, mozzarella y albahaca.</p>
+    </div>
+    <div class="tarjeta">
+      <h3>Barbacoa</h3>
+      <p>Ternera, beicon y salsa.</p>
+    </div>
+    <div class="tarjeta">
+      <h3>Cuatro quesos</h3>
+      <p>Para los que no se deciden.</p>
+    </div>
+  </div>
+</main>`;
+  const px=v=>parseFloat(v)||0,cer=(a,b)=>Math.abs(a-b)<1.5,fila=b=>b.length===3&&cer(b[0].top,b[1].top)&&cer(b[1].top,b[2].top)&&b[1].left>b[0].left,col=b=>b.length===3&&b[1].top>=b[0].bottom-1&&b[2].top>=b[1].bottom-1;
+  const LISTO='* { box-sizing: border-box; }\n.tarjeta {\n  border: 1px solid #c9d5df;\n  border-radius: 8px;\n  padding: 16px;\n}\n';
+  const RETOS=[
+    {t:'Reto 1 · La caja',html:HT,start:'.tarjeta {\n  \n}\n',d:'Dale a cada <b>.tarjeta</b> un borde de <b>2px</b>, continuo y del color que quieras; las esquinas redondeadas; <b>16px</b> de relleno por los cuatro lados, y <b>12px</b> de margen <b>abajo</b>. Y con el selector universal, que el ancho incluya el relleno y el borde.',fin:'Relleno: dentro del borde. Margen: fuera.',
+      checks:[['El borde mide 2px y es continuo',o=>o.g('.tarjeta','borderTopWidth')==='2px'&&o.g('.tarjeta','borderTopStyle')==='solid'&&o.g('.tarjeta','borderLeftStyle')==='solid'],['Las esquinas están redondeadas',o=>px(o.g('.tarjeta','borderTopLeftRadius'))>0],['El relleno es de 16px por los cuatro lados',o=>['Top','Right','Bottom','Left'].every(l=>o.g('.tarjeta','padding'+l)==='16px')],['El margen de abajo es de 12px',o=>o.g('.tarjeta','marginBottom')==='12px'],['Todos los elementos usan border-box',o=>o.g('.tarjeta','boxSizing')==='border-box'&&o.g('main','boxSizing')==='border-box'&&o.g('p','boxSizing')==='border-box']]},
+    {t:'Reto 2 · En fila',html:HT,start:LISTO,d:'Pon el <b>menú</b> en fila con <b>20px</b> de hueco. Pon las <b>tres tarjetas</b> en fila, <b>igual de anchas</b> y con <b>16px</b> de hueco. Y haz que <b>main</b> mida como mucho <b>800px</b> y quede centrado.',fin:'display: flex va en el padre; flex: 1, en los hijos.',
+      checks:[['nav es un contenedor flex',o=>o.g('nav','display')==='flex'],['Hay 20px entre los enlaces del menú',o=>{const b=o.cajas('nav a');return cer(b[1].left-b[0].right,20)}],['Las tres tarjetas están en fila',o=>fila(o.cajas('.tarjeta'))],['Las tres miden lo mismo de ancho',o=>{const b=o.cajas('.tarjeta');return cer(b[0].width,b[1].width)&&cer(b[1].width,b[2].width)}],['Hay 16px entre las tarjetas',o=>{const b=o.cajas('.tarjeta');return cer(b[1].left-b[0].right,16)}],['main no pasa de 800px',o=>cer(o.cajas('main')[0].width,800)],['main está centrado',o=>{const b=o.cajas('main')[0],c=o.cajas('body')[0];return cer(b.left-c.left,c.right-b.right)&&b.left-c.left>5}],['En una pantalla estrecha, main también se estrecha',o=>o.cajas('main',1)[0].width<400]]},
+    {t:'Reto 3 · En el móvil',html:HT,start:LISTO+'nav { display: flex; gap: 20px; }\n.tarjetas { display: flex; gap: 16px; }\n.tarjeta { flex: 1; }\nh1 { font-size: 32px; }\n\n',d:'Al final de la hoja, escribe una <b>media query</b> para pantallas de <b>600px o menos</b>: el menú y las tarjetas en <b>columna</b> y el h1 a <b>24px</b>. En el ordenador no puede cambiar nada. Pruébalo con <b>Ver en móvil</b>.',fin:'La media query va al final para ganar a las reglas de arriba.',
+      checks:[['Hay una @media con max-width: 600px',o=>/@media[^{]*\(\s*max-width\s*:\s*600px\s*\)/i.test(o.css)],['En el móvil, el menú está en columna',o=>o.p('nav','flexDirection')==='column'],['En el móvil, las tarjetas van una debajo de otra',o=>col(o.cajas('.tarjeta',1))],['En el móvil, el h1 mide 24px',o=>o.p('h1','fontSize')==='24px'],['En el ordenador, las tarjetas siguen en fila',o=>fila(o.cajas('.tarjeta'))],['En el ordenador, el h1 sigue a 32px',o=>o.g('h1','fontSize')==='32px'&&o.g('nav','flexDirection')==='row']]}];
+  acts(document.getElementById('r-caja'),[
+    {label:'Editor y retos',render:el=>css(el,{intro:'Escribe <b>CSS</b> a la izquierda. El botón <b>Ver en móvil</b> estrecha la página.',retos:RETOS})},
+    {label:'¿Cuánto mide?',render:el=>calc(el,{intro:'¿Cuántos píxeles de <b>ancho</b> ocupa la caja en pantalla, contando el borde? Fíjate en si lleva <b>box-sizing: border-box</b>.',fields:[{label:'Ancho en píxeles'}],
+      make(){const w=10*r(12,60),p=pick([5,8,10,12,15,20]),b=r(1,6),bb=Math.random()<.4,ml=pick([0,10,20]);const t=bb?w:w+2*p+2*b;
+        return {html:`<div class="qn">La caja</div><div class="qt mono" style="font-size:18px;line-height:1.6">width: ${w}px;<br>padding: ${p}px;<br>border: ${b}px solid black;<br>margin: ${ml}px;${bb?'<br>box-sizing: border-box;':''}</div>`,ans:[t],sol:bb?`Con <b>border-box</b>, width ya incluye el relleno y el borde: <b>${w} px</b>.`:`${w} + ${p} + ${p} + ${b} + ${b} = <b>${t} px</b>.${ml?' El margen queda fuera de la caja: no cuenta.':''}`}}})},
+    {label:'Valores abreviados',render:el=>calc(el,{intro:'¿Cuánto vale cada lado? Con cuatro valores, como las agujas del reloj: arriba, derecha, abajo, izquierda.',fields:[{label:'Arriba',w:'5em'},{label:'Derecha',w:'5em'},{label:'Abajo',w:'5em'},{label:'Izquierda',w:'5em'}],
+      make(){const n=pick([1,2,2,3,4,4]),v=[];while(v.length<n){const x=pick([0,4,5,8,10,12,15,20,24,30]);if(!v.includes(x))v.push(x)}const a=[v[0],v[1]??v[0],v[2]??v[0],v[3]??v[1]??v[0]],pr=pick(['padding','margin']);
+        return {html:`<div class="qn">En píxeles</div><div class="qt mono">${pr}: ${v.map(x=>x?x+'px':'0').join(' ')};</div>`,ans:a,sol:({1:'Un valor: los cuatro lados iguales.',2:'Dos valores: arriba y abajo · derecha e izquierda.',3:'Tres valores: arriba · los dos lados · abajo.',4:'Cuatro valores: arriba, derecha, abajo, izquierda.'})[n]+` <b>${a.join(' · ')}</b>`}}})},
+    {label:'¿Qué lleva el padre?',render:el=>elige(el,{intro:'Este contenedor tiene **display: flex** y una propiedad más. ¿Cuál?',otro:'Otro dibujo',start:'Mira cómo se han colocado.',ops:[['cen','justify-content: center'],['bet','justify-content: space-between'],['ali','align-items: center'],['col','flex-direction: column'],['gap','gap: 30px']],
+      make(){const k=pick(['cen','bet','ali','col','gap']),n=r(3,4),d=h('div',{class:'x-flex','data-p':k,style:'display:flex;align-items:'+(k==='ali'?'center':'flex-start')+';'+({cen:'justify-content:center;',bet:'justify-content:space-between;',ali:'',col:'flex-direction:column;',gap:'gap:30px;'})[k]});for(let i=1;i<=n;i++)d.append(h('span',{style:k==='col'?'padding:'+(n===4?'4px 18px':'10px 18px'):''},String(i)));
+        return {dib:d,r:k,por:({cen:'Todos **juntos en el centro** de la fila: **justify-content: center**.',bet:'El primero y el último, pegados a los bordes, y el resto **repartido**: **space-between**.',ali:'Están al principio de la fila, pero centrados **en vertical**: **align-items: center**.',col:'Uno **debajo de otro**: **flex-direction: column**.',gap:'En fila y con un **hueco** entre ellos: **gap**.'})[k]}}})},
+    {label:'Test',render:el=>quiz(el,{questions:[
+      {q:'¿Qué hay entre el contenido y el borde?',o:['El padding','El margin','El gap','El display'],a:0},
+      {q:'Pones `border: 2px navy;` y no se ve. ¿Qué falta?',o:['El estilo, como solid','El color, en hexadecimal','El radio de las esquinas','La unidad del grosor'],a:0},
+      {q:'¿Para qué sirve `margin: 0 auto` en main?',o:['Para centrar la caja','Para centrar el texto','Para quitar el borde','Para ponerla en fila'],a:0},
+      {q:'¿Cuál de estos empieza siempre en una línea nueva?',o:['div','span','a','strong'],a:0},
+      {q:'Las tres tarjetas siguen en columna y has puesto `display: flex` en cada **.tarjeta**. ¿Qué haces?',o:['Ponerlo en el padre, .tarjetas','Añadir flex: 1 en el padre','Quitar el padding de las tarjetas','Cambiar los div por span'],a:0},
+      {q:'¿Qué hace `flex: 1` en los hijos?',o:['Reparte el ancho a partes iguales','Los pone en una sola columna','Deja un píxel de hueco entre ellos','Enseña solo el primero de ellos'],a:0},
+      {q:'¿Qué pasa en el móvil si falta la etiqueta **viewport**?',o:['La web sale en miniatura','La web se queda en blanco','Se ve sin colores ni fotos','El menú desaparece del todo'],a:0},
+      {q:'¿Cuándo se aplica `@media (max-width: 600px)`?',o:['Si la pantalla mide 600px o menos','Si la pantalla mide más de 600px','Solo si la página se ve en un móvil','Cuando la caja llega a los 600px'],a:0,why:'También en un ordenador, si estrechas la ventana.'},
+      {q:'¿Por qué se pone la media query al **final** de la hoja?',o:['Para que gane a las reglas de arriba','Porque arriba el navegador no la lee','Para que la página cargue antes','Porque es más larga que las demás'],a:0},
+      {q:'¿Qué teclas activan el modo dispositivo con F12 abierto?',o:['Ctrl + Mayús + M','Ctrl + Mayús + F5','Alt + F4','Ctrl + Alt + Supr'],a:0}]})}
+  ]);
+})();
+/* ================= S3 · PRIMEROS SCRIPTS ================= */
+(function(){
+  const {acts,sort,quiz}=K,{calc,pick,r}=T,{elige,consola}=W3;
+  const RETOS=[
+    {t:'Reto 1 · Preséntate',start:'const nombre = "";\n',d:'Guarda un <b>nombre</b> en una <b>const</b> y una <b>edad</b> en un <b>let</b>. Después súmale 1 a la edad y escribe en la consola, con una <b>plantilla</b>: <b>Me llamo Vera y el año que viene tendré 17 años</b> (con tus datos).',fin:'Las plantillas van con comillas invertidas y ${ }.',
+      checks:[['Usa const para el nombre',(o,c)=>/\bconst\s+nombre\s*=\s*["'`]\s*\S/.test(c)],['Usa let para la edad',(o,c)=>/\blet\s+edad\s*=\s*\d+/.test(c)],['Hace la suma: no está escrita a mano',(o,c)=>{const e=+(c.match(/\blet\s+edad\s*=\s*(\d+)/)||[])[1];return /edad\s*(\+|\+=|\+\+)/.test(c)&&o[0].some(x=>new RegExp('\\b'+(e+1)+'\\b').test(x))}],['La frase sale completa en la consola',o=>o[0].some(x=>/^Me llamo .+ y el año que viene tendré \d+ años\.?$/.test(x))],['Usa una plantilla con ${ }',(o,c)=>/`[^`]*\$\{[^`]*`/.test(c)]]},
+    {t:'Reto 2 · Suma bien',ent:[['7','5'],['10','2.5'],['0','3']],start:'const a = prompt("Primer número");\nconst b = prompt("Segundo número");\nconsole.log(a + b);\n',d:'Este programa pide dos números y los suma, pero con <b>7</b> y <b>5</b> dice <b>75</b>. Arréglalo. Aquí, <b>prompt</b> contesta solo: 7 y 5. Al comprobar se prueba también con otros números.',fin:'Lo que llega de prompt es texto: el + lo pega.',
+      checks:[['Con 7 y 5 sale 12',o=>o[0].join()==='12'],['Con 10 y 2.5 sale 12.5',o=>o[1].join()==='12.5'],['Con 0 y 3 sale 3',o=>o[2].join()==='3']]},
+    {t:'Reto 3 · Decide',ent:[['17'],['18'],['64'],['65'],['4']],start:'const edad = Number(prompt("¿Cuántos años tienes?"));\n\n',d:'Es la taquilla de un cine. Según la edad, escribe en la consola <b>solo una</b> de estas palabras: <b>Joven</b> si tiene menos de 18, <b>Normal</b> si tiene entre 18 y 64, y <b>Jubilado</b> a partir de 65.',fin:'Los límites son lo que más falla: ¿> o >=?',
+      checks:[['Con 17: Joven',o=>o[0].join()==='Joven'],['Con 18: Normal',o=>o[1].join()==='Normal'],['Con 64: Normal',o=>o[2].join()==='Normal'],['Con 65: Jubilado',o=>o[3].join()==='Jubilado'],['Con 4: Joven',o=>o[4].join()==='Joven']]},
+    {t:'Reto 4 · Repite',start:'for (let i = 1; i <= 5; i++) {\n  console.log(i);\n}\n',d:'Cambia el bucle para que escriba en la consola <b>solo los números pares</b> del <b>2 al 20</b>, uno en cada línea. Hay varias maneras.',fin:'Vale con if y %, y también multiplicando i por 2.',
+      checks:[['Escribe 10 líneas',o=>o[0].length===10],['Empieza en 2 y acaba en 20',o=>o[0][0]==='2'&&o[0][o[0].length-1]==='20'],['Solo salen pares, en orden',o=>o[0].join()==='2,4,6,8,10,12,14,16,18,20'],['Usa un bucle for',(o,c)=>/\bfor\s*\(/.test(c)]]}];
+  // Expresiones con su resultado, calculado aparte y sin eval
+  const EX=[()=>{const a=r(3,20),b=r(2,9);return [`${a} + ${b}`,a+b,'Dos números: el + suma.']},()=>{const a=r(2,9),b=r(2,9);return [`"${a}" + ${b}`,`${a}${b}`,`Uno es **texto**: el + los **pega**.`]},()=>{const a=r(2,30),b=r(2,9);return [`Number("${a}") + ${b}`,a+b,'Number() convierte el texto en número, y entonces suma.']},()=>{const b=r(2,7),a=r(b+1,40);return [`${a} % ${b}`,a%b,`El resto: ${a} = ${b} × ${Math.floor(a/b)} + ${a%b}.`]},()=>{const a=2*r(1,15)+1;return [`${a} / 2`,a/2,'Los decimales, con **punto**.']},()=>{const a=r(2,9),b=r(2,9);return [`${a} * ${b}`,a*b,'El asterisco multiplica.']},
+    ()=>{const a=r(2,9);return [`${a} === "${a}"`,false,'Mismo valor, pero uno es número y el otro texto: === mira **también el tipo**.']},()=>{const a=r(1,9),b=pick([a,r(1,9)]);return [`${a} !== ${b}`,a!==b,'!== pregunta si son **distintos**.']},()=>{const a=r(1,10);return [`${a} >= 5`,a>=5,'>= es mayor **o igual**.']},()=>{const a=r(1,10);return [`${a} >= 5 && ${a} < 9`,a>=5&&a<9,'&&: tienen que cumplirse **las dos**.']},()=>{const a=r(1,10);return [`${a} < 3 || ${a} > 7`,a<3||a>7,'||: basta con que se cumpla **una**.']},()=>{const a=r(1,10);return [`!(${a} > 5)`,!(a>5),'! le da la vuelta.']},()=>{const a=r(2,9),b=r(2,9);return ['`${'+a+' + '+b+'} puntos`',`${a+b} puntos`,'Dentro de ${ } se calcula; lo de fuera se queda como está.']}];
+  const TX=[['Excelente','Bien','Suficiente','Suspenso'],['Oro','Plata','Bronce','Sin medalla'],['Alerta roja','Alerta naranja','Alerta amarilla','Sin alerta']];
+  acts(document.getElementById('r-js'),[
+    {label:'Consola y retos',render:el=>consola(el,{intro:'Escribe <b>JavaScript</b> a la izquierda y pulsa <b>Ejecutar</b>. A la derecha está la consola, como la de F12.',retos:RETOS})},
+    {label:'¿Qué responde la consola?',render:el=>calc(el,{intro:'Escribes esto en la consola. ¿Qué contesta? Los decimales, con punto. Si es verdadero o falso, <b>true</b> o <b>false</b>.',fields:[{label:'La consola responde',w:'13em',text:true}],
+      make(){const [e,v,p]=pick(EX)();return {html:`<div class="qn">Consola</div><div class="qt mono">&gt; ${e.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</div>`,ans:[String(v).replace(/\s+/g,'')],sol:`<b class="mono">${v}</b>. ${K.md(p)}`}}})},
+    {label:'¿Qué mensaje sale?',render:el=>elige(el,{intro:'Sigue el programa de arriba abajo. ¿Qué escribe en la consola?',
+      make(){const t=pick(TX),a=r(8,9),b=r(6,7),c=r(3,5),x=pick([a,b,c,a-1,b-1,c-1,10,r(0,10)]),i=x>=a?0:x>=b?1:x>=c?2:3;
+        return {code:`let n = ${x};\n\nif (n >= ${a}) {\n  console.log("${t[0]}");\n} else if (n >= ${b}) {\n  console.log("${t[1]}");\n} else if (n >= ${c}) {\n  console.log("${t[2]}");\n} else {\n  console.log("${t[3]}");\n}`,ops:t.map((s,k)=>['m'+k,s]),r:'m'+i,por:i===3?`${x} no llega a ${c}: no se cumple ninguna y se va al **else**.`:`${x} >= ${[a,b,c][i]} es **true**, y es la primera que se cumple. Las de debajo ya no se miran.`}}})},
+    {label:'Sigue el bucle',render:el=>calc(el,{intro:'¿Qué escribe este bucle en la consola? Fíjate en si pone <b>&lt;</b> o <b>&lt;=</b>.',fields:[{label:'Primera línea',w:'6em'},{label:'Última línea',w:'6em'},{label:'¿Cuántas líneas?',w:'6em'}],
+      make(){const a=pick([0,1,1,2,3]),b=a+r(3,9),ig=Math.random()<.5,k=pick([1,1,2,3,5,10]),f=ig?b:b-1,n=f-a+1;
+        return {html:`<div class="qn">El programa</div><div class="qt mono" style="font-size:18px;line-height:1.6">for (let i = ${a}; i ${ig?'&lt;=':'&lt;'} ${b}; i++) {<br>&nbsp;&nbsp;console.log(${k===1?'i':'i * '+k});<br>}</div>`,ans:[a*k,f*k,n],sol:`i va de ${a} a ${f}${ig?'':` (con &lt;, el ${b} no entra)`}: <b>${n}</b> vueltas. Escribe de <b>${a*k}</b> a <b>${f*k}</b>.`}}})},
+    {label:'Test',render:el=>quiz(el,{questions:[
+      {q:'¿Dónde se ejecuta el JavaScript de una página?',o:['En el navegador del visitante','En el servidor que guarda la web','En la base de datos de la web','En el programa VS Code'],a:0},
+      {q:'¿Qué hace **defer** en un script externo?',o:['Lo ejecuta cuando el HTML ya está leído','Lo ejecuta cada vez que alguien pulsa','Lo descarga solo si hay algún error','Lo guarda para la siguiente visita'],a:0},
+      {q:'Tu script no hace nada. ¿Qué miras primero?',o:['La consola','El CSS','El fichero de estilos','La conexión a Internet'],a:0},
+      {q:'¿Cuándo usas **let** en vez de **const**?',o:['Si el valor va a cambiar','Si el valor es un texto','Si la variable es larga','Si el valor es un número'],a:0},
+      {q:'¿Qué diferencia hay entre `=` y `===`?',o:['= guarda y === compara','= compara y === guarda','= es para textos y === para números','Ninguna: son dos formas de comparar'],a:0},
+      {q:'¿Qué devuelve siempre **prompt**, si no se cancela?',o:['Un texto','Un número','true o false','Nada'],a:0},
+      {q:'¿Con qué operador sabes si un número es par?',o:['Con %','Con /','Con ===','Con ||'],a:0,why:'Si n % 2 da 0, es par.'},
+      {q:'En `for (let i = 1; i <= 10; i++)`, ¿qué hace **i++**?',o:['Suma 1 en cada vuelta','Suma 10 al terminar','Repite el bucle dos veces','Vuelve a poner i a 1'],a:0},
+      {q:'¿Por qué lo importante se comprueba **también** en el servidor?',o:['Porque lo del navegador se puede saltar','Porque el navegador no sabe comparar','Porque así la página va más rápida','Porque JavaScript solo entiende textos'],a:0},
+      {q:'¿Qué riesgo tienen los scripts de **otras webs**?',o:['Que recojan datos de tus visitantes','Que borren los ficheros de tu servidor','Que solo funcionen si hay wifi','Que cambien la contraseña de tu PC'],a:0}]})}
+  ]);
+})();
+/* ================= S4 · LA PÁGINA REACCIONA ================= */
+(function(){
+  const {acts,sort,order,quiz}=K,{pick}=T,{elige,dom,bolsa}=W3;
+  const RETOS=[
+    {t:'Reto 1 · Un botón que saluda',html:'<h1>Club de ajedrez El Alfil</h1>\n<button id="boton-saludo">Salúdame</button>\n<p id="saludo">…</p>',start:'// Busca el botón y el párrafo\n\n// Escucha el clic del botón\n',d:'Al pulsar el botón <b>#boton-saludo</b>, el párrafo <b>#saludo</b> tiene que decir <b>¡Bienvenido al club!</b> Antes de pulsar no puede cambiar nada. Prueba tu página pulsando el botón de la derecha.',fin:'El texto cambia sin recargar la página.',
+      checks:['Antes de pulsar, el párrafo no ha cambiado','Al pulsar, dice ¡Bienvenido al club!'],prueba:`p(function(){return $('#saludo').textContent==='…'});$('#boton-saludo').click();p(function(){return $('#saludo').textContent.trim()==='¡Bienvenido al club!'});`},
+    {t:'Reto 2 · Pon y quita',html:'<h1>Las reglas</h1>\n<button id="boton-reglas">Reglas</button>\n<p id="reglas" class="oculto">Pieza tocada, pieza jugada.</p>',css:'.oculto{display:none}',start:'const boton = document.querySelector("#boton-reglas");\n',d:'La clase <b>oculto</b> ya está en el CSS: esconde lo que la lleva. Haz que el botón <b>#boton-reglas</b> enseñe el párrafo <b>#reglas</b> y, al pulsarlo otra vez, lo esconda.',fin:'classList.toggle pone la clase si no está y la quita si está.',
+      checks:['Al principio, las reglas están escondidas','Con un clic, se ven','Con otro clic, se esconden','Con un tercer clic, se vuelven a ver'],prueba:`var v=function(){return getComputedStyle($('#reglas')).display!=='none'};p(function(){return !v()});var b=$('#boton-reglas');b.click();p(function(){return v()});b.click();p(function(){return !v()});b.click();p(function(){return v()});`},
+    {t:'Reto 3 · Comprueba el formulario',html:'<h1>Torneo por equipos</h1>\n<form id="formulario">\n  <label for="equipo">Nombre del equipo:</label>\n  <input type="text" id="equipo" name="equipo">\n  <button type="submit">Apuntar</button>\n</form>\n<p id="mensaje"></p>',css:'.error{color:#c2412d;font-weight:bold}',start:'const formulario = document.querySelector("#formulario");\nconst equipo = document.querySelector("#equipo");\nconst mensaje = document.querySelector("#mensaje");\n\nformulario.addEventListener("submit", function (evento) {\n  \n});\n',d:'Si el nombre del equipo tiene <b>menos de 4 letras</b> (sin contar los espacios del principio y del final), el formulario <b>no se envía</b> y en <b>#mensaje</b> sale un aviso con la clase <b>error</b>. Si está bien, se envía.',fin:'trim() quita los espacios de los extremos antes de contar.',
+      checks:['Vacío: no se envía','Con «Rey»: no se envía','Sale un aviso en #mensaje','El aviso lleva la clase error','Con cinco espacios: no se envía','Con «Alfil»: se envía'],prueba:`var e=function(t){window.__env=null;$('#mensaje').textContent='';$('#mensaje').className='';$('#equipo').value=t;$('#formulario').requestSubmit();return window.__env};p(function(){return e('')===false});p(function(){return e('Rey')===false});p(function(){return $('#mensaje').textContent.trim().length>3});p(function(){return $('#mensaje').classList.contains('error')});p(function(){return e('     ')===false});p(function(){return e('Alfil')===true});`}];
+  const H='<button id="enviar">Enviar</button>\n<p id="aviso"></p>\n\n';
+  const F=[['const b = document.querySelector("enviar");\nb.addEventListener("click", saludar);','sel','Falta la **#**: sin ella busca una etiqueta <enviar>, no la encuentra y devuelve **null**.'],['const b = document.querySelector("#enviar");\nb.addEventListener("onclick", saludar);','eve','El evento se llama **click**, sin «on».'],['const b = document.querySelector("#enviar");\nb.addEventListener("click", saludar());','par','Con paréntesis se ejecuta **al cargar** la página. Al pulsar no pasa nada.'],['const a = document.querySelector("#aviso");\na.textcontent = "Hola";','pro','Es **textContent**, con la C mayúscula. No da error, pero el texto no cambia.'],['const b = document.querySelector("#Enviar");\nb.addEventListener("click", saludar);','sel','El id es **enviar**, con minúscula: las mayúsculas cuentan.'],['const b = document.querySelector("#enviar");\nb.addEventListener("click", saludar);','ok','El selector lleva #, el evento va sin «on» y la función, sin paréntesis.'],['const a = document.querySelector("#aviso");\na.style.background-color = "red";','pro','En JavaScript, sin guion: **backgroundColor**.'],['const a = document.getElementById("aviso");\na.textContent = "Hola";','ok','getElementById lleva el id **sin** almohadilla. Está bien.'],['const a = document.getElementById("#aviso");\na.textContent = "Hola";','sel','En **getElementById** el id va sin almohadilla. Con #, en querySelector.'],['const b = document.querySelector("#enviar");\nb.addEventListener("clic", saludar);','eve','El evento se escribe en inglés: **click**.'],['const a = document.querySelector("#aviso");\na.classList.add("error");','ok','classList.add añade la clase, y va **sin punto**.'],['const b = document.querySelector(".enviar");\nb.addEventListener("click", saludar);','sel','enviar es un **id**: se busca con #, no con punto.']];
+  const saca=bolsa(F);
+  acts(document.getElementById('r-dom'),[
+    {label:'Editor y retos',render:el=>dom(el,{intro:'Escribe <b>JavaScript</b> a la izquierda. A la derecha tienes tu página: <b>púlsala y pruébala</b>.',retos:RETOS})},
+    {label:'¿Qué falla?',render:el=>elige(el,{intro:'La función **saludar** ya existe y está bien. ¿Qué le pasa a este script? Alguno está **bien**.',otro:'Otro script',ops:[['sel','No encuentra el elemento'],['eve','El evento no existe'],['par','Sobran los paréntesis'],['pro','La propiedad está mal escrita'],['ok','Está bien']],make(){const c=saca();return {code:H+c[0],r:c[1],por:c[2]}}})},
+    {label:'¿Se envía?',render:el=>elige(el,{intro:'Es el formulario de los apuntes: el correo y las normas son **required** y el script pide 3 letras y los apellidos. Alguien pulsa **Enviar**. ¿Qué pasa?',otro:'Otra persona',start:'Primero comprueba el navegador; después, el script.',ops:[['nav','Lo para el navegador'],['tres','El script: pocas letras'],['ape','El script: faltan los apellidos'],['si','Se envía']],
+      make(){const n=pick(['Lu','Jo','  Al  ','Lucía','Mateo','Vera','Lucía Martín','Pablo Ruiz','Ana Gil','Iker Sanz']),c=pick(['vera@correo.es','pablo@correo.es','ana@correo.es','ana@correo.es','','vera.correo.es']),z=Math.random()<.85,t=n.trim(),hc=/^\S+@\S+$/.test(c);
+        const k=!hc||!z?'nav':t.length<3?'tres':!t.includes(' ')?'ape':'si';
+        return {f:[['Nombre',`«${n}»`],['Correo',c||'(vacío)'],['Acepto las normas',z?'Marcada':'Sin marcar']],r:k,por:k==='nav'?(!c?'El correo es **required** y está vacío.':!hc?'El correo no tiene **@**: type="email" no lo acepta.':'La casilla es **required** y no está marcada.')+' El navegador avisa y el script ni se entera.':k==='tres'?`Sin los espacios de los extremos quedan ${t.length} letras: el script llama a **preventDefault()**.`:k==='ape'?'Tiene 3 letras o más, pero no hay ningún espacio en medio: faltan los apellidos.':'Pasa la comprobación del navegador y la del script. En el servidor se comprueba otra vez.'}}})},
+    {label:'¿Qué pasa y cuándo?',render:el=>order(el,{intro:'Una página tiene un botón de **modo oscuro** y un script con defer. Ordena lo que pasa.',top:'Primero',bottom:'Al final',
+      items:[{t:'El navegador lee el HTML',d:'Y construye el DOM'},{t:'Se ejecuta el script',d:'Por defer, ahora y no antes'},{t:'querySelector busca el botón',d:'Ya existe: lo encuentra'},{t:'addEventListener se queda esperando',d:'La función aún no se ejecuta'},{t:'Alguien pulsa el botón',d:'Es el evento click'},{t:'Se ejecuta la función',d:'classList.toggle pone la clase'},{t:'La página se ve oscura',d:'El CSS de .oscuro ya se aplica'}],done:'Entre esperar y pulsar pueden pasar horas: el script no se queda parado, solo está pendiente.'})},
+    {label:'Test',render:el=>quiz(el,{questions:[
+      {q:'Escribes una función y no pasa nada. ¿Por qué?',o:['Hay que llamarla con su nombre y ( )','Hay que guardarla en un fichero aparte','Las funciones solo valen con botones','Le falta un console.log en la última línea'],a:0},
+      {q:'¿Para qué sirve **return**?',o:['Para devolver un resultado','Para repetir la función','Para volver a la página anterior','Para recargar la página'],a:0},
+      {q:'¿Qué es el **DOM**?',o:['El árbol de la página en memoria','El dominio donde está la web','El fichero donde va el script','La lista de estilos de la página'],a:0},
+      {q:'¿Qué selectores entiende **querySelector**?',o:['Los mismos que CSS','Solo los id','Solo las etiquetas','Los nombres de fichero'],a:0},
+      {q:'`querySelector` no encuentra el elemento. ¿Qué devuelve?',o:['null','false','0','Un texto vacío'],a:0},
+      {q:'¿Con qué lees lo que han escrito en un campo?',o:['Con value','Con textContent','Con style','Con classList'],a:0},
+      {q:'¿Qué evento salta con **cada letra** que se escribe?',o:['input','click','submit','change'],a:0},
+      {q:'¿Qué hace `evento.preventDefault()` en un submit?',o:['Cancela el envío','Borra los campos','Envía dos veces','Recarga la página'],a:0},
+      {q:'La consola dice **Cannot read properties of null**. ¿Qué suele ser?',o:['Que el selector no encuentra nada','Que falta el punto y coma de una línea','Que sobra una llave al final','Que la página no tiene hoja de estilos'],a:0},
+      {q:'¿Por qué es mejor **classList** que cambiar style uno a uno?',o:['Porque el aspecto sigue en el CSS','Porque style ya no funciona','Porque así no hace falta el id','Porque se escribe sin comillas'],a:0}]})}
+  ]);
+})();
+</script></body></html>
