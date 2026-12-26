@@ -1,0 +1,730 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Laboratorio de Redes · Tema 5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Open+Sans:wght@400;600;700&family=Poppins:wght@600;700&display=swap">
+<style>
+:root{
+  --bg:#F4F6F8; --surface:#FFFFFF; --ink:#0E1B32; --muted:#55697C; --line:#C9D5DF;
+  --accent:#00B8CF; --accent-ink:#17627C; --chip:#DFF5F9; --warn:#C9741F; --warn-bg:#FCE6CC;
+  --bad:#C2412D; --bad-bg:#FBE1DC; --good:#1F8A5B; --good-bg:#DDF2E7;
+  --lamp:#FFC93C; --lamp-glow:rgba(255,201,60,.55); --lamp-off:#DCE3EA;
+  --l-app:#FBE3C4; --l-tcp:#CFEAF7; --l-ip:#D9EBD0; --l-eth:#E6DCF4;
+  --f-head:'Poppins',system-ui,sans-serif; --f-body:'Open Sans',system-ui,sans-serif; --f-mono:'IBM Plex Mono',ui-monospace,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0B1628; --surface:#12223A; --ink:#E6EEF6; --muted:#93A7BC; --line:#2A4362;
+  --accent:#2BD3EA; --accent-ink:#6FE3F2; --chip:#143553; --warn:#F0A961; --warn-bg:#4A3218;
+  --bad:#F37563; --bad-bg:#4A1E1A; --good:#43C88D; --good-bg:#163B2B;
+  --lamp:#FFD25A; --lamp-glow:rgba(255,210,90,.45); --lamp-off:#24384F;
+  --l-app:#5A3E1E; --l-tcp:#18405C; --l-ip:#27482D; --l-eth:#3B3059; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0B1628; --surface:#12223A; --ink:#E6EEF6; --muted:#93A7BC; --line:#2A4362;
+  --accent:#2BD3EA; --accent-ink:#6FE3F2; --chip:#143553; --warn:#F0A961; --warn-bg:#4A3218;
+  --bad:#F37563; --bad-bg:#4A1E1A; --good:#43C88D; --good-bg:#163B2B;
+  --lamp:#FFD25A; --lamp-glow:rgba(255,210,90,.45); --lamp-off:#24384F;
+  --l-app:#5A3E1E; --l-tcp:#18405C; --l-ip:#27482D; --l-eth:#3B3059; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:400 18px/1.5 var(--f-body)}
+.wrap{max-width:1240px;margin:0 auto;padding:20px 20px 48px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;border-top:6px solid var(--accent);padding-top:18px}
+.eyebrow{font:600 13px/1.2 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent-ink)}
+h1{font:700 clamp(28px,4vw,40px)/1.1 var(--f-head);margin:6px 0 0;text-wrap:balance}
+.speed{display:flex;align-items:center;gap:10px;font:600 15px var(--f-body);color:var(--muted)}
+nav.tabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin:20px 0 22px}
+.tab{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:12px 14px;background:var(--surface);border:2px solid var(--line);border-radius:10px;min-width:0}
+.tab b{font:600 17px/1.25 var(--f-head)}
+.tab span{font:600 12px var(--f-mono);color:var(--muted);letter-spacing:.03em}
+.tab[aria-selected="true"]{border-color:var(--accent);background:var(--chip)}
+.tab:focus-visible,.btn:focus-visible,.seg button:focus-visible,.bulb:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px clamp(16px,3vw,30px) 26px}
+.panel h2{font:700 clamp(24px,3vw,30px)/1.2 var(--f-head);margin:0;text-wrap:balance}
+.lead{color:var(--muted);margin:6px 0 18px;max-width:70ch}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.btn{all:unset;cursor:pointer;font:600 17px var(--f-head);padding:12px 20px;border-radius:10px;background:var(--ink);color:var(--surface);text-align:center}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn[disabled]{opacity:.4;cursor:default}
+.seg{display:inline-flex;border:2px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{all:unset;cursor:pointer;padding:10px 18px;font:600 16px var(--f-head)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+input[type=number],select{font:600 20px var(--f-mono);padding:8px 10px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:7.5em}
+select{width:auto}
+label.lbl{font:600 15px var(--f-body);color:var(--muted)}
+.note{background:var(--chip);border-radius:10px;padding:14px 18px;margin-top:18px;max-width:80ch}
+.note b{font-family:var(--f-head)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:860px){.grid2{grid-template-columns:1fr}}
+.svgbox{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.svgbox svg{display:block;width:100%;min-width:560px;height:auto}
+svg text{font-family:var(--f-body);fill:var(--ink)}
+.mono{font-family:var(--f-mono)}
+.log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;max-height:420px;overflow:auto}
+.log li{padding:10px 12px;border-left:4px solid var(--accent);background:var(--bg);border-radius:6px;font-size:16px}
+.log li.bad{border-color:var(--bad);background:var(--bad-bg)}
+.log li.good{border-color:var(--good);background:var(--good-bg)}
+.log li.warn{border-color:var(--warn);background:var(--warn-bg)}
+.side h3{font:600 15px var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--accent-ink);margin:0 0 10px}
+
+/* ===== Kit de actividades (clasificar, ordenar, test) ===== */
+.k-acts{margin:0 0 18px}
+.k-stage{min-height:120px}
+.k-msg{border-radius:12px;padding:12px 16px;background:var(--bg);border:2px solid var(--line);font-size:17px;margin:12px 0;min-height:52px}
+.k-msg.good{background:var(--good-bg);border-color:var(--good)}
+.k-msg.bad{background:var(--bad-bg);border-color:var(--bad)}
+.k-msg.warn{background:var(--warn-bg);border-color:var(--warn)}
+.k-msg b{font-family:var(--f-head)}
+.k-score{font:600 15px var(--f-mono);color:var(--muted);display:flex;gap:18px;flex-wrap:wrap}
+.k-score b{color:var(--ink)}
+.k-pool{display:flex;flex-wrap:wrap;gap:8px;padding:12px;border:2px dashed var(--line);border-radius:12px;min-height:64px;background:var(--bg);margin:10px 0 14px}
+.k-pool:empty::after{content:'¡Todas colocadas!';font:600 16px var(--f-head);color:var(--good);padding:8px}
+.k-chip{all:unset;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;padding:9px 13px;border-radius:10px;border:2px solid var(--line);background:var(--surface);font:600 16px/1.3 var(--f-body);max-width:100%;overflow-wrap:anywhere}
+.k-chip.sel{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent)}
+.k-chip.ok{background:var(--good-bg);border-color:var(--good);cursor:default}
+.k-chip.shake{animation:kshake .35s}
+.k-chip:focus-visible,.k-bucket:focus-visible,.k-opt:focus-visible,.k-oi:focus-visible,.k-tok:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.k-ghost{position:fixed;z-index:50;pointer-events:none;opacity:.92;transform:translate(-50%,-50%) scale(1.05);box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.k-buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px}
+.k-bucket{border:2px solid var(--line);border-radius:12px;padding:10px;background:var(--surface);min-height:120px;display:flex;flex-direction:column;gap:6px;cursor:pointer;min-width:0}
+.k-bucket.over{border-color:var(--accent);background:var(--chip)}
+.k-bucket.armed{border-style:dashed;border-color:var(--accent)}
+.k-bucket h4{margin:0 0 4px;font:700 17px/1.2 var(--f-head)}
+.k-bucket h4 small{display:block;font:600 12px var(--f-mono);color:var(--muted);letter-spacing:.03em;margin-top:2px}
+.k-bucket .k-chip{font-size:14px;padding:6px 9px}
+@keyframes kshake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.k-olist{list-style:none;margin:10px 0;padding:0;display:flex;flex-direction:column;gap:8px;max-width:860px}
+.k-oi{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--surface);cursor:pointer}
+.k-oi .n{font:700 18px var(--f-mono);color:var(--muted);min-width:1.6em;text-align:center}
+.k-oi .t{font:600 17px/1.35 var(--f-body)}
+.k-oi .t small{display:block;font-weight:400;color:var(--muted);font-size:14px}
+.k-oi .mv{display:flex;gap:4px}
+.k-oi .mv button{all:unset;cursor:pointer;width:38px;height:38px;border-radius:8px;border:2px solid var(--line);text-align:center;font:700 18px/34px var(--f-mono);background:var(--bg)}
+.k-oi.sel{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent)}
+.k-oi.ok{border-color:var(--good);background:var(--good-bg)}
+.k-oi.ko{border-color:var(--bad);background:var(--bad-bg)}
+.k-olabel{font:600 13px var(--f-mono);color:var(--accent-ink);text-transform:uppercase;letter-spacing:.06em}
+.k-q{max-width:900px}
+.k-q .qn{font:600 14px var(--f-mono);color:var(--muted)}
+.k-q .qt{font:700 clamp(20px,2.4vw,24px)/1.3 var(--f-head);margin:6px 0 14px;text-wrap:pretty}
+.k-q .qfig{margin:0 0 14px}
+.k-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px}
+.k-opt{all:unset;cursor:pointer;padding:14px 16px;border:2px solid var(--line);border-radius:10px;background:var(--surface);font:600 17px/1.35 var(--f-body)}
+.k-opt:hover{border-color:var(--accent)}
+.k-opt.ok{border-color:var(--good);background:var(--good-bg)}
+.k-opt.ko{border-color:var(--bad);background:var(--bad-bg)}
+.k-opt[disabled]{cursor:default}
+.k-bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:6px 0 12px;max-width:900px}
+.k-bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+.k-end{font:700 24px var(--f-head);margin:8px 0}
+.k-two{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px;align-items:start}
+.k-two.wide{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)}
+@media (max-width:900px){.k-two,.k-two.wide{grid-template-columns:minmax(0,1fr)}}
+.k-two>*{min-width:0}
+.k-tok{all:unset;cursor:pointer;font:700 clamp(18px,2.4vw,26px) var(--f-mono);padding:8px 12px;border-radius:8px;border:2px solid var(--line);background:var(--surface)}
+.k-tok.seen{background:var(--chip);border-color:var(--accent)}
+.k-tok.sel{box-shadow:0 0 0 3px var(--accent)}
+.k-toks{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.k-tbl{border-collapse:collapse;font-size:16px;width:100%}
+.k-tbl th,.k-tbl td{border:1px solid var(--line);padding:7px 9px;text-align:left}
+.k-tbl th{background:var(--bg);font:600 13px var(--f-mono);text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.k-tbl tr.hl td{background:var(--warn-bg)}
+.k-tbl tr.new td{background:var(--good-bg);animation:pop .4s}
+.k-tbl td.fk,.k-tbl td.pk{font-family:var(--f-mono);font-weight:700}
+.k-tbl td.fk button{all:unset;cursor:pointer;color:var(--accent-ink);text-decoration:underline;text-underline-offset:3px}
+.k-tbl td.chg{background:var(--good-bg);font-weight:700}
+.k-tblwrap{overflow-x:auto;border-radius:10px;border:1px solid var(--line);background:var(--surface)}
+.k-cap{font:700 16px var(--f-head);margin:14px 0 6px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.k-cap small{font:600 12px var(--f-mono);color:var(--muted)}
+.k-mission{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.k-mission li{padding:10px 12px;border-radius:8px;background:var(--bg);border-left:4px solid var(--line);font-size:16px}
+.k-mission li.cur{border-color:var(--accent);background:var(--chip)}
+.k-mission li.done{border-color:var(--good);background:var(--good-bg)}
+.k-mission li.done::before{content:'✓ ';font-weight:700;color:var(--good)}
+.k-term{background:#0C1220;color:#D8E1EA;border-radius:12px;padding:14px 16px;font:500 15px/1.5 var(--f-mono);min-height:340px;max-height:460px;overflow:auto;border:2px solid var(--line)}
+.k-term .pr{color:#7FE3A0}
+.k-term .ps{color:#7CC4FF}
+.k-term .er{color:#FF9C8C}
+.k-term .wn{color:#FFD27A}
+.k-term pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}
+.k-term .in{display:flex;gap:8px;align-items:center}
+.k-term input{all:unset;flex:1;min-width:0;color:#fff;caret-color:#7FE3A0}
+.k-chips2{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.k-chips2 button{all:unset;cursor:pointer;font:600 14px var(--f-mono);padding:6px 10px;border-radius:8px;border:2px solid var(--line);background:var(--bg)}
+.k-chips2 button:focus-visible{outline:3px solid var(--accent)}
+.k-dm{border:2px solid var(--line);border-radius:10px;background:var(--surface);font:400 15px var(--f-body);overflow:hidden}
+.k-dm .tb{background:var(--bg);padding:6px 10px;border-bottom:1px solid var(--line);font:600 14px var(--f-body)}
+.k-dm ul{list-style:none;margin:0;padding:4px 0 8px}
+.k-dm li{margin:0}
+.k-dm .cat,.k-dm .dev{all:unset;cursor:pointer;display:flex;gap:8px;align-items:center;padding:5px 10px;width:100%;box-sizing:border-box}
+.k-dm .dev{padding-left:34px}
+.k-dm .cat:hover,.k-dm .dev:hover{background:var(--chip)}
+.k-dm .dev.sel{background:var(--chip);outline:2px solid var(--accent);outline-offset:-2px}
+.k-dm .ic{width:18px;height:18px;flex:none}
+.k-dm .car{width:14px;font:700 13px var(--f-mono);color:var(--muted)}
+.k-props{border:2px solid var(--line);border-radius:10px;background:var(--surface)}
+.k-props .ptabs{display:flex;border-bottom:2px solid var(--line)}
+.k-props .ptabs button{all:unset;cursor:pointer;padding:8px 14px;font:600 15px var(--f-body)}
+.k-props .ptabs button[aria-pressed="true"]{background:var(--chip);box-shadow:inset 0 -3px 0 var(--accent)}
+.k-props .pbody{padding:14px 16px;font-size:16px;min-height:170px}
+.k-props .pbody .mono{background:var(--bg);padding:8px 10px;border-radius:6px;display:block;overflow-wrap:anywhere;margin-top:6px}
+.k-svgfig{border:1px solid var(--line);border-radius:12px;background:var(--bg);overflow:hidden}
+.k-svgfig svg{display:block;width:100%;height:auto}
+.seg.k-acts,.k-stage .seg{display:flex;flex-wrap:wrap;width:fit-content;max-width:100%}
+.k-q .qt b{color:var(--accent-ink)}
+.readouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:20px 0;max-width:900px}
+.ro{background:var(--bg);border-radius:10px;padding:10px 14px;min-width:0}
+.ro small{display:block;font:600 13px var(--f-mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.ro div{font:700 26px var(--f-mono);overflow-wrap:anywhere}
+.ro.big div{font-size:44px;line-height:1.1}
+.sum{font:600 20px var(--f-mono);margin:4px 0 0;color:var(--accent-ink);overflow-wrap:anywhere}
+.target{font:700 20px var(--f-head);padding:8px 14px;border-radius:8px;background:var(--warn-bg)}
+.target.ok{background:var(--good-bg);color:var(--good)}
+svg g[role=button]:focus{outline:none}svg g[role=button]:focus-visible .slot{stroke:var(--accent);stroke-width:5}
+.lbl{font:600 15px var(--f-body);color:var(--muted)}
+select{font:600 17px var(--f-body);padding:8px 10px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+
+select,label.lbl{max-width:100%;min-width:0}
+.hdr-note{font:600 14px var(--f-body);color:var(--muted)}
+
+.x-caso{border-left:5px solid var(--accent);background:var(--chip);border-radius:0 10px 10px 0;padding:12px 16px;margin:8px 0 14px;font-size:18px;max-width:820px}
+.x-ficha{border-collapse:collapse;width:100%;max-width:720px;margin:6px 0 14px}.x-ficha th,.x-ficha td{border:1px solid var(--line);padding:8px 12px;text-align:left;overflow-wrap:anywhere}.x-ficha th{background:var(--chip);width:38%}
+.x-ops{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+.x-ops button{all:unset;cursor:pointer;font:600 16px var(--f-body);padding:9px 14px;border:2px solid var(--line);border-radius:10px;background:var(--surface)}
+.x-ops button:focus-visible,.x-win button:focus-visible,.x-re button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.x-ops button[aria-pressed="true"]{border-color:var(--accent);background:var(--chip)}.x-ops button.ok{border-color:var(--good);background:var(--good-bg)}.x-ops button.ko{border-color:var(--bad);background:var(--bad-bg)}
+.x-win{border:2px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden;margin:8px 0 14px;max-width:900px}
+.x-win .cab{background:var(--chip);padding:8px 14px;font:600 15px var(--f-body);border-bottom:1px solid var(--line)}
+.x-win .cu{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr)}@media(max-width:640px){.x-win .cu{grid-template-columns:minmax(0,1fr)}}
+.x-win .nav{border-right:1px solid var(--line);padding:8px}.x-win .pa{padding:12px 14px;min-height:240px;min-width:0}@media(max-width:640px){.x-win .nav{border-right:0;border-bottom:1px solid var(--line)}}
+.x-win .nav button,.x-win .pa button.op{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;padding:8px 10px;border-radius:7px;font:500 16px var(--f-body)}
+.x-win .nav button:hover,.x-win .pa button.op:hover{background:var(--chip)}.x-win .nav button[aria-current="true"]{background:var(--chip);font-weight:700}
+.x-win .pa button.op{border:1px solid var(--line);margin-bottom:7px}.x-win .pa button.op.ok{border-color:var(--good);background:var(--good-bg)}.x-win .pa button.op.ko{border-color:var(--bad);background:var(--bad-bg)}
+.x-win h4{margin:2px 0 10px;font:600 19px var(--f-head)}.x-win .pa p{margin:4px 0 10px}
+.x-dos{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}@media(max-width:820px){.x-dos{grid-template-columns:minmax(0,1fr)}}
+.x-con{background:#0C0C0C;color:#E6E6E6;border-radius:10px;padding:12px 14px;font:500 15px/1.45 var(--f-mono);height:340px;overflow:auto;cursor:text}.x-con.ub{background:#300A24}.x-con.ub .lin span{color:#8AE234}
+.x-con pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}.x-con .lin{display:flex;flex-wrap:wrap;gap:0 8px}.x-con .lin span{white-space:pre}.x-con input{all:unset;flex:1;min-width:150px;color:#fff;caret-color:#fff;font:inherit}.x-con:focus-within{box-shadow:0 0 0 3px var(--accent)}
+.x-lista{list-style:none;margin:0 0 12px;padding:0}.x-lista li{padding:8px 10px;border:2px solid var(--line);border-radius:10px;margin-bottom:7px;font-size:15.5px;overflow-wrap:anywhere}.x-lista li.ok{border-color:var(--good);background:var(--good-bg)}.x-lista li.now{border-color:var(--accent)}
+.x-chu{font-size:15px;margin:10px 0 0}.x-chu code{display:block;margin:5px 0;overflow-wrap:anywhere;font:600 14px var(--f-mono)}
+.x-esc{border-radius:10px;border:2px solid var(--line);padding:26px 12px 12px 58px;background:#EDE7EC;color:#1c1c1c;position:relative;min-height:150px}.x-esc.os{background:#2B1226;color:#f2f2f2}.x-esc .b{position:absolute;left:0;right:0;top:0;height:18px;background:#111;border-radius:8px 8px 0 0}.x-esc .d{position:absolute;left:0;top:18px;bottom:0;width:44px;background:rgba(0,0,0,.45);border-radius:0 0 0 8px}.x-esc .v{background:#fff;border-radius:8px;padding:12px 14px;line-height:1.4}.x-esc.os .v{background:#383838}
+.x-dev{list-style:none;margin:0;padding:0}.x-dev .g{font:600 14px var(--f-body);color:var(--muted);padding:6px 6px 2px}
+.x-cola{width:100%;border-collapse:collapse}.x-cola td,.x-cola th{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;font-size:15.5px;overflow-wrap:anywhere}
+.x-fila{border:2px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:9px;max-width:820px}.x-fila .x-ops{margin:6px 0 2px}.x-fila.ok{border-color:var(--good);background:var(--good-bg)}.x-fila.ko{border-color:var(--bad);background:var(--bad-bg)}.x-fila .t{font-weight:600}
+.x-re{background:#0F4C8A;color:#fff;border-radius:10px;padding:24px 26px;margin:8px 0 14px;max-width:900px;min-height:330px}.x-re h4{font:400 28px var(--f-body);margin:0 0 16px}.x-re .m{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px}
+.x-re button{all:unset;box-sizing:border-box;cursor:pointer;background:#1F66AE;border:2px solid #6FA6DC;padding:12px 14px;font:600 17px var(--f-body)}.x-re button:hover{background:#2B79C9}.x-re button small{display:block;font:400 14px var(--f-body);margin-top:3px}.x-re button.at{border:0;background:none;padding:4px 0 12px;font-size:16px;text-decoration:underline}
+.x-form{max-width:820px}.x-form label{display:flex;gap:10px;align-items:center;padding:9px 12px;border:1px solid var(--line);border-radius:9px;margin-bottom:8px;flex-wrap:wrap;background:var(--surface)}.x-form input[type=checkbox]{width:20px;height:20px}
+.x-form select,.x-form input[type=text],.x-form input[type=number]{font:600 16px var(--f-mono);padding:6px 9px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);max-width:100%;box-sizing:border-box}.x-form input[type=number]{width:90px}.x-form input[type=text]{width:190px}
+.x-chk{list-style:none;padding:0;margin:10px 0 0;max-width:820px}.x-chk li{padding:4px 0}
+.k-score{margin-bottom:10px}
+
+.r-et{font:600 15px var(--f-body);margin-top:8px}
+.r-svg{display:block;width:100%;max-width:900px;height:auto;margin:6px 0 12px;border:2px solid var(--line);border-radius:12px;background:var(--surface)}
+.r-svg text{font-family:var(--f-body);fill:var(--ink);font-weight:600}.r-svg .sw{fill:#1F3A56}.r-svg .bl{fill:#fff}.r-svg .bx{fill:var(--chip);stroke:var(--line);stroke-width:2}
+.r-svg .pt{cursor:pointer;outline:none}.r-svg .pt rect.j{fill:#0E1A28;stroke:#8FA6BC;stroke-width:2}.r-svg .pt:hover rect.j,.r-svg .pt:focus-visible rect.j{stroke:#00C2E0;stroke-width:4}.r-svg .pt.on rect.j{fill:#00C2E0}
+.r-svg .cb{fill:none;stroke-width:6;stroke-linecap:round;opacity:.92}.r-svg .cb.mal{stroke-dasharray:9 7}
+.r-tab{border-collapse:collapse;margin:0 0 12px}.r-tab th,.r-tab td{border:1px solid var(--line);padding:6px 12px;text-align:left;font-size:16px}.r-tab th{background:var(--chip)}.r-tab tr.ok td{background:var(--good-bg)}.r-tab tr.ko td{background:var(--bad-bg)}
+.r-scroll{overflow-x:auto}
+
+.x-form label.r-ok{border-color:var(--good);background:var(--good-bg)}.x-form label.r-ko{border-color:var(--bad);background:var(--bad-bg)}
+.r-lab{min-width:190px;font-weight:600}.x-form input.r-ancho[type=text]{width:min(100%,430px)}
+.r-bits{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}.r-bits button{all:unset;box-sizing:border-box;cursor:pointer;width:78px;text-align:center;border:2px solid var(--line);border-radius:10px;padding:8px 4px;background:var(--surface);font:700 26px var(--f-mono)}.r-bits button small{display:block;font:500 14px var(--f-body);color:var(--muted)}.r-bits button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}.r-bits button[aria-pressed=true] small{color:#fff}.r-bits button:focus-visible,.r-paq button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.r-big{font:700 26px var(--f-mono);margin:4px 0 10px}
+.r-paq{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}.r-paq button{all:unset;cursor:pointer;min-width:58px;text-align:center;padding:10px 6px;border:2px solid var(--line);border-radius:10px;font:700 24px var(--f-mono);background:var(--surface)}.r-paq button small{display:block;font:500 13px var(--f-body);color:var(--muted)}.r-paq button[aria-pressed=true]{border-color:var(--bad);background:var(--bad-bg);text-decoration:line-through}.r-paq span{min-width:44px;text-align:center;padding:9px 4px;border-radius:9px;font:700 24px var(--f-mono);background:var(--good-bg);border:2px solid var(--good)}.r-paq span.no{background:var(--bad-bg);border-color:var(--bad)}
+.r-log{font:500 15px/1.5 var(--f-mono);border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--surface);max-width:820px;white-space:pre-wrap;overflow-wrap:anywhere;min-height:60px;margin:0 0 12px}
+.u-win{border:2px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}.u-win .cab{background:var(--chip);padding:9px 14px;font:600 16px var(--f-body);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;align-items:center}.u-win .cu{padding:12px 14px}.u-fila{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:10px;padding:11px 13px;flex-wrap:wrap}.u-fila .n{flex:1;font-weight:600;min-width:110px}
+.u-win button.u-b{all:unset;cursor:pointer;border:2px solid var(--line);border-radius:9px;padding:7px 12px;font:600 15px var(--f-body);background:var(--surface)}.u-win button.u-b[aria-pressed=true]{background:var(--chip);border-color:var(--accent)}.u-win button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}.u-win button.u-sw{all:unset;cursor:pointer;width:52px;height:28px;border-radius:20px;background:#8A97A5;position:relative}.u-win button.u-sw::after{content:"";position:absolute;width:22px;height:22px;border-radius:50%;background:#fff;top:3px;left:3px}.u-win button.u-sw[aria-checked=true]{background:#E95420}.u-win button.u-sw[aria-checked=true]::after{left:27px}
+.u-win .u-g{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.u-win .x-form label{padding:7px 10px}.u-win .r-lab{min-width:120px}
+.x-caso .mono,.k-msg .mono{overflow-wrap:anywhere;white-space:normal}
+.u-win .x-ficha th{width:50%;font-size:14.5px}
+</style></head><body>
+<div class="wrap">
+<header>
+  <div>
+    <div class="eyebrow">Tema 5 · Redes locales · SMR</div>
+    <h1>Laboratorio de Redes · Tema 5</h1>
+  </div>
+</header>
+<nav class="tabs" role="tablist" aria-label="Sesiones">
+  <button class="tab" role="tab" data-t="modelo"><b>Capas y MAC</b><span>Sesión 1 · TCP/IP, OSI, sobres y direcciones MAC</span></button>
+  <button class="tab" role="tab" data-t="ipv4"><b>IPv4 y máscara</b><span>Sesión 2 · Binario, red, difusión y clases</span></button>
+  <button class="tab" role="tab" data-t="ipv6"><b>IPv6, TCP y UDP</b><span>Sesión 3 · Direcciones nuevas y puertos</span></button>
+  <button class="tab" role="tab" data-t="protocolos"><b>Cuatro protocolos</b><span>Sesión 4 · ARP, ICMP, DHCP, DNS y adaptador</span></button>
+</nav>
+<section class="panel" id="p-modelo" role="tabpanel" hidden>
+  <h2>Capas y MAC</h2>
+  <div id="r-modelo"></div>
+</section>
+<section class="panel" id="p-ipv4" role="tabpanel" hidden>
+  <h2>IPv4 y máscara</h2>
+  <div id="r-ipv4"></div>
+</section>
+<section class="panel" id="p-ipv6" role="tabpanel" hidden>
+  <h2>IPv6, TCP y UDP</h2>
+  <div id="r-ipv6"></div>
+</section>
+<section class="panel" id="p-protocolos" role="tabpanel" hidden>
+  <h2>Cuatro protocolos</h2>
+  <div id="r-protocolos"></div>
+</section>
+</div>
+<script>
+
+/* ===== Kit de actividades ===== */
+const K=(function(){
+  const h=(tag,attrs={},...kids)=>{const e=document.createElement(tag);for(const k in attrs){if(k==='class')e.className=attrs[k];else if(k==='html')e.innerHTML=attrs[k];else if(k.startsWith('on'))e.addEventListener(k.slice(2),attrs[k]);else e.setAttribute(k,attrs[k])}kids.flat().forEach(c=>{if(c==null)return;e.append(c.nodeType?c:document.createTextNode(c))});return e};
+  const md=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`(.+?)`/g,'<span class="mono">$1</span>');
+  const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  function msg(el,cls,html){el.className='k-msg'+(cls?' '+cls:'');el.innerHTML=html}
+
+  // Selector de actividades dentro de una pestaña
+  function acts(root,list){
+    const seg=h('div',{class:'seg k-acts',role:'group','aria-label':'Actividad'});
+    const stage=h('div',{class:'k-stage'});
+    root.append(seg,stage);
+    const views=list.map(()=>null);
+    const btns=list.map((a,i)=>{const b=h('button',{'aria-pressed':i===0?'true':'false',onclick:()=>go(i)},a.label);seg.append(b);return b});
+    function go(i){btns.forEach((b,j)=>b.setAttribute('aria-pressed',j===i));views.forEach(v=>v&&(v.hidden=true));
+      if(!views[i]){views[i]=h('div');stage.append(views[i]);list[i].render(views[i])}views[i].hidden=false}
+    go(0);
+  }
+
+  // Clasificar: tocar ficha + tocar caja, o arrastrar
+  function sort(root,cfg){
+    root.append(h('p',{class:'lead',html:md(cfg.intro)}));
+    const score=h('div',{class:'k-score'});
+    const pool=h('div',{class:'k-pool','aria-label':'Fichas sin colocar'});
+    const m=h('div',{class:'k-msg',role:'status','aria-live':'polite'});
+    const grid=h('div',{class:'k-buckets'});
+    const bk={};
+    cfg.buckets.forEach(b=>{const el=h('div',{class:'k-bucket',tabindex:0,role:'button','aria-label':'Caja '+b.name,'data-b':b.id},h('h4',{html:md(b.name)+(b.sub?'<small>'+md(b.sub)+'</small>':'')}));
+      el.addEventListener('click',()=>{if(sel)drop(sel,b.id)});
+      el.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&sel){e.preventDefault();drop(sel,b.id)}});
+      bk[b.id]=el;grid.append(el)});
+    const row=h('div',{class:'row',style:'margin-top:14px'},
+      h('button',{class:'btn alt',onclick:reset},'Empezar de nuevo'),
+      h('button',{class:'btn alt',onclick:solve},'Ver solución'));
+    root.append(score,pool,m,grid,row);
+    let sel=null,ok=0,ko=0,chips=[];
+    const bname=id=>cfg.buckets.find(b=>b.id===id).name.replace(/\*\*/g,'');
+    function upd(){score.innerHTML=`<span>Colocadas: <b>${ok}/${cfg.items.length}</b></span><span>Fallos: <b>${ko}</b></span>`;
+      Object.values(bk).forEach(b=>b.classList.toggle('armed',!!sel))}
+    function pick(c){if(c.classList.contains('ok'))return;if(sel===c){c.classList.remove('sel');sel=null}else{sel&&sel.classList.remove('sel');sel=c;c.classList.add('sel');
+      msg(m,'','<b>'+md(c._it.t)+'</b>. Ahora toca la caja donde va (o arrástrala).')}upd()}
+    function drop(c,b){const it=c._it;c.classList.remove('sel');sel=null;
+      if(it.b===b||(Array.isArray(it.b)&&it.b.includes(b))){c.classList.add('ok');c.setAttribute('tabindex','-1');bk[b].append(c);ok++;
+        msg(m,'good','✓ <b>'+md(it.t)+'</b> → '+md(bname(b))+(it.why?'. '+md(it.why):''));
+        if(ok===cfg.items.length)msg(m,'good','<b>¡Completado!</b> '+ok+' fichas con '+ko+' fallo'+(ko===1?'':'s')+'. '+(it.why?md(it.why):''))}
+      else{ko++;c.classList.add('shake');setTimeout(()=>c.classList.remove('shake'),400);
+        msg(m,'bad','✗ <b>'+md(it.t)+'</b> no va en «'+md(bname(b))+'». '+(it.hint?md(it.hint):'Piénsalo otra vez.'))}
+      upd()}
+    function build(){pool.innerHTML='';Object.values(bk).forEach(b=>[...b.querySelectorAll('.k-chip')].forEach(c=>c.remove()));
+      chips=shuffle(cfg.items).map(it=>{const c=h('button',{class:'k-chip',type:'button',html:md(it.t)});c._it=it;
+        c.addEventListener('pointerdown',e=>startDrag(e,c));
+        c.addEventListener('click',e=>{if(c._dragged){c._dragged=false;return}pick(c)});
+        pool.append(c);return c});
+      ok=0;ko=0;sel=null;msg(m,'',cfg.start||'Toca una ficha y después la caja donde va. También puedes arrastrarla.');upd()}
+    function reset(){build()}
+    function solve(){chips.forEach(c=>{if(!c.classList.contains('ok')){const b=Array.isArray(c._it.b)?c._it.b[0]:c._it.b;c.classList.add('ok');c.classList.remove('sel');bk[b].append(c)}});sel=null;msg(m,'warn','Solución a la vista. Pulsa «Empezar de nuevo» para intentarlo sin ayuda.');upd()}
+    let dr=null;
+    function startDrag(e,c){if(c.classList.contains('ok')||e.button>0)return;dr={c,x:e.clientX,y:e.clientY,g:null,id:e.pointerId}}
+    window.addEventListener('pointermove',e=>{if(!dr||e.pointerId!==dr.id)return;
+      if(!dr.g){if(Math.hypot(e.clientX-dr.x,e.clientY-dr.y)<8)return;dr.g=dr.c.cloneNode(true);dr.g.classList.add('k-ghost');document.body.append(dr.g);dr.c.style.opacity=.35}
+      e.preventDefault();dr.g.style.left=e.clientX+'px';dr.g.style.top=e.clientY+'px';
+      Object.values(bk).forEach(b=>b.classList.remove('over'));const t=document.elementFromPoint(e.clientX,e.clientY);const b=t&&t.closest&&t.closest('.k-bucket');if(b&&grid.contains(b))b.classList.add('over')},{passive:false});
+    window.addEventListener('pointerup',e=>{if(!dr||e.pointerId!==dr.id)return;const d=dr;dr=null;if(!d.g)return;
+      d.g.remove();d.c.style.opacity='';d.c._dragged=true;setTimeout(()=>d.c._dragged=false,0);Object.values(bk).forEach(b=>b.classList.remove('over'));
+      const t=document.elementFromPoint(e.clientX,e.clientY);const b=t&&t.closest&&t.closest('.k-bucket');if(b&&grid.contains(b))drop(d.c,b.dataset.b)});
+    window.addEventListener('pointercancel',()=>{if(dr&&dr.g){dr.g.remove();dr.c.style.opacity=''}dr=null});
+    build();
+  }
+
+  // Ordenar
+  function order(root,cfg){
+    root.append(h('p',{class:'lead',html:md(cfg.intro)}));
+    if(cfg.top)root.append(h('div',{class:'k-olabel'},'▲ '+cfg.top));
+    const ol=h('ol',{class:'k-olist'});root.append(ol);
+    if(cfg.bottom)root.append(h('div',{class:'k-olabel'},'▼ '+cfg.bottom));
+    const m=h('div',{class:'k-msg',role:'status','aria-live':'polite'});
+    root.append(m,h('div',{class:'row'},h('button',{class:'btn',onclick:check},'Comprobar'),h('button',{class:'btn alt',onclick:()=>{cur=shuffleNotSorted();sel=-1;draw();msg(m,'','Ordena de nuevo.')}},'Mezclar'),h('button',{class:'btn alt',onclick:()=>{cur=cfg.items.map((_,i)=>i);sel=-1;draw(true);msg(m,'warn','Este es el orden correcto. Fíjate en las explicaciones en gris.')}},'Ver solución')));
+    let sel=-1,cur=shuffleNotSorted(),tries=0;
+    function shuffleNotSorted(){let a;do{a=shuffle(cfg.items.map((_,i)=>i))}while(a.every((v,i)=>v===i)&&a.length>1);return a}
+    function swap(i,j){if(j<0||j>=cur.length)return;[cur[i],cur[j]]=[cur[j],cur[i]];draw()}
+    function draw(showD){ol.innerHTML='';cur.forEach((v,i)=>{const it=cfg.items[v];
+      const li=h('li',{class:'k-oi'+(sel===i?' sel':''),tabindex:0},h('span',{class:'n'},String(i+1)),h('span',{class:'t',html:md(it.t)+(showD&&it.d?'<small>'+md(it.d)+'</small>':'')}),
+        h('span',{class:'mv'},h('button',{'aria-label':'Subir',onclick:e=>{e.stopPropagation();sel=-1;swap(i,i-1)}},'↑'),h('button',{'aria-label':'Bajar',onclick:e=>{e.stopPropagation();sel=-1;swap(i,i+1)}},'↓')));
+      li.addEventListener('click',()=>{if(sel<0){sel=i;draw()}else if(sel===i){sel=-1;draw()}else{const s=sel;sel=-1;swap(s,i)}});
+      ol.append(li)})}
+    function check(){tries++;let n=0;[...ol.children].forEach((li,i)=>{const good=cur[i]===i;if(good)n++;li.classList.add(good?'ok':'ko')});
+      if(n===cur.length){draw(true);[...ol.children].forEach(li=>li.classList.add('ok'));msg(m,'good','<b>¡Perfecto!</b> Todo en orden'+(tries>1?' (en '+tries+' intentos)':'')+'. '+(cfg.done?md(cfg.done):''))}
+      else msg(m,'bad',`<b>${n} de ${cur.length}</b> en su sitio (en verde). Mueve los rojos: toca uno y luego otro para intercambiarlos, o usa las flechas.`)}
+    draw();msg(m,'',cfg.start||'Toca un elemento y después otro para intercambiarlos, o usa las flechas ↑ ↓. Cuando acabes, pulsa «Comprobar».');
+  }
+
+  // Test de una pregunta cada vez
+  function quiz(root,cfg){
+    if(cfg.intro)root.append(h('p',{class:'lead',html:md(cfg.intro)}));
+    const box=h('div',{class:'k-q'});root.append(box);
+    let qs,i,ok,answered;
+    function start(){qs=(cfg.noShuffle?cfg.questions:shuffle(cfg.questions)).map(q=>{const o=q.o.map((t,j)=>({t,c:j===q.a}));return Object.assign({},q,{opts:cfg.fixed||q.fixed?o:shuffle(o)})});i=0;ok=0;draw()}
+    function draw(){box.innerHTML='';
+      if(i>=qs.length){box.append(h('div',{class:'k-end'},`Resultado: ${ok} de ${qs.length}`),h('p',{},ok===qs.length?'¡Todas bien!':ok>=qs.length*.7?'Muy bien. Repasa las que fallaste.':'Vuelve a intentarlo: lee bien la explicación de cada pregunta.'),h('button',{class:'btn',onclick:start},'Otra vez (en otro orden)'));return}
+      const q=qs[i];answered=false;
+      const bar=h('div',{class:'k-bar'},h('i',{style:`width:${i/qs.length*100}%`}));
+      const opts=h('div',{class:'k-opts'});const m=h('div',{class:'k-msg',role:'status','aria-live':'polite'},'Elige una respuesta.');
+      const next=h('button',{class:'btn',onclick:()=>{i++;draw()},hidden:''},i===qs.length-1?'Ver resultado':'Siguiente pregunta');
+      q.opts.forEach(o=>{const b=h('button',{class:'k-opt',html:md(o.t)});b.onclick=()=>{if(answered)return;answered=true;
+        if(o.c){ok++;b.classList.add('ok');msg(m,'good','✓ <b>Correcto.</b> '+md(q.why||''))}
+        else{b.classList.add('ko');[...opts.children].forEach((x,k)=>{if(q.opts[k].c)x.classList.add('ok')});msg(m,'bad','✗ <b>No.</b> '+md(q.why||''))}
+        [...opts.children].forEach(x=>x.setAttribute('disabled',''));next.hidden=false;next.focus()};opts.append(b)});
+      box.append(h('div',{class:'qn'},`Pregunta ${i+1} de ${qs.length} · aciertos: ${ok}`),bar,h('div',{class:'qt',html:md(q.q)}));
+      if(q.fig){const f=h('div',{class:'qfig'});q.fig(f);box.append(f)}
+      box.append(opts,m,next)}
+    start();
+  }
+  return {h,md,shuffle,msg,acts,sort,order,quiz};
+})();
+
+</script>
+<script>
+(function(){const tabs=[...document.querySelectorAll('.tab')];
+function show(id){if(!document.getElementById('p-'+id))id=tabs[0].dataset.t;tabs.forEach(t=>t.setAttribute('aria-selected',t.dataset.t===id));document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!=='p-'+id);try{history.replaceState(null,'','#'+id)}catch(e){}}
+tabs.forEach(t=>t.addEventListener('click',()=>show(t.dataset.t)));show((location.hash||'').slice(1));})();
+</script>
+<script>
+/* ================= Ejercicio de cálculo con casos al azar (T.calc) ================= */
+const T=(function(){
+  const {h,msg}=K;
+  const inp=(label,w,txt)=>h('input',{type:'text',inputmode:txt?'text':'decimal','aria-label':label,autocomplete:'off',style:`font:600 20px var(--f-mono);padding:8px 10px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:${w||'6em'}`});
+  const field=(label,el)=>h('label',{class:'lbl',style:'display:flex;flex-direction:column;gap:4px'},label,el);
+  const num=v=>parseFloat(String(v).replace(',','.'));
+  const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+  const pick=a=>a[Math.floor(Math.random()*a.length)];
+  // ejercicio aleatorio: cfg.intro, cfg.fields [{label,w}], cfg.make() -> {html, ans:[...], sol:'texto', eq:[fn]}
+  function calc(root,cfg){
+    root.append(h('p',{class:'lead',html:cfg.intro}));
+    const q=h('div',{class:'k-q'});root.append(q);
+    const ins=cfg.fields.map(f=>inp(f.label,f.w,f.text));
+    root.append(h('div',{class:'row',style:'gap:14px;align-items:end'},...ins.map((x,k)=>field(cfg.fields[k].label,x))));
+    const m=h('div',{class:'k-msg',role:'status','aria-live':'polite'}),sc=h('div',{class:'k-score'});
+    root.append(h('div',{class:'row',style:'margin-top:12px'},h('button',{class:'btn',onclick:chk},'Comprobar'),h('button',{class:'btn alt',onclick:sol},'Ver solución'),h('button',{class:'btn alt',onclick:nuevo},'Otro caso')),sc,m);
+    let C,ok=0,tot=0,done=false;
+    function nuevo(){C=cfg.make();done=false;q.innerHTML=C.html;ins.forEach(i=>{i.value='';i.style.borderColor=''});msg(m,'',cfg.start||'Calcula y pulsa «Comprobar».')}
+    function good(k,v){const f=cfg.fields[k];return f.text?String(v).trim().toUpperCase().replace(/\s+/g,'')===String(C.ans[k]).toUpperCase():num(v)===C.ans[k]}
+    function chk(){if(ins.some(i=>!i.value.trim())){msg(m,'warn','Rellena todas las casillas.');return}
+      let all=true;ins.forEach((i,k)=>{const g=good(k,i.value);i.style.borderColor=g?'var(--good)':'var(--bad)';if(!g)all=false});
+      if(!done){tot++;if(all)ok++;done=all}sc.innerHTML=`<span>Aciertos: <b>${ok}/${tot}</b></span>`;
+      msg(m,all?'good':'bad',all?'✓ <b>Correcto.</b> '+C.sol:'✗ Hay casillas mal (en rojo). Revisa el cálculo o pulsa «Ver solución».')}
+    function sol(){ins.forEach((i,k)=>{i.value=String(C.ans[k]);i.style.borderColor='var(--good)'});msg(m,'warn','Solución: '+C.sol);done=true}
+    nuevo();
+  }
+  return {calc,r,pick,num};
+})();
+
+/* ================= Utilidades de este tema ================= */
+const R5=(function(){
+  const {h,md,msg}=K;
+  const bolsa=l=>{let b=[];return ()=>{if(!b.length)b=K.shuffle(l);return b.pop()}};
+  const ficha=f=>h('table',{class:'x-ficha'},h('tbody',{},...f.map(([a,b])=>h('tr',{},h('th',{scope:'row'},a),h('td',{},b)))));
+  const aviso=()=>h('div',{class:'k-msg',role:'status','aria-live':'polite'});
+  // Elegir una respuesta en casos al azar: make() -> {f?, q?, ops?, r, por}
+  function elige(root,cfg){
+    const sc=h('div',{class:'k-score'}),box=h('div'),ops=h('div',{class:'x-ops',role:'group','aria-label':'Respuesta'}),m=aviso();
+    root.append(h('p',{class:'lead',html:md(cfg.intro)}),sc,box,ops,m,h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn',onclick:nuevo},cfg.otro||'Otro caso')));
+    let c,fin,ok=0,tot=0;
+    function nuevo(){fin=false;c=cfg.make();box.innerHTML='';if(c.q)box.append(h('div',{class:'x-caso',html:md(c.q)}));if(c.f)box.append(ficha(c.f));if(c.g)box.append(c.g);ops.innerHTML='';
+      (c.ops||cfg.ops).forEach(([k,t])=>ops.append(h('button',{type:'button','data-k':k,onclick:()=>resp(k)},t)));root.dataset.r=c.r;msg(m,'',cfg.start||'Lee el caso y elige.');marca()}
+    function resp(k){if(fin)return;fin=true;tot++;if(k===c.r)ok++;[...ops.children].forEach(b=>{if(b.dataset.k===c.r)b.classList.add('ok');else if(b.dataset.k===k)b.classList.add('ko')});msg(m,k===c.r?'good':'bad',(k===c.r?'✓ <b>Bien.</b> ':'✗ <b>No.</b> ')+md(c.por));marca()}
+    function marca(){sc.innerHTML=`<span>Aciertos: <b>${ok}/${tot}</b></span>`}
+    nuevo();
+  }
+  // Terminal: exec(linea) -> texto; prompt() -> texto
+  function term(cls,prompt,exec,et){
+    const con=h('div',{class:'x-con '+cls}),pr=h('span',{},''),inp=h('input',{type:'text','aria-label':et||'Escribe la orden',autocomplete:'off',autocapitalize:'off',spellcheck:'false'}),lin=h('div',{class:'lin'},pr,inp);let his=[],hi=0;
+    const out=t=>{lin.before(h('pre',{},t));con.scrollTop=con.scrollHeight};
+    con.append(lin);con.addEventListener('click',()=>{if(!String(getSelection()))inp.focus()});
+    inp.addEventListener('keydown',e=>{if(e.key==='Enter'){const v=inp.value;inp.value='';out(prompt()+v);if(v.trim()){his.push(v);hi=his.length;const o=exec(v.trim().replace(/\s+/g,' '));if(o)out(o)}pr.textContent=prompt();con.scrollTop=con.scrollHeight}
+      else if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();hi=Math.max(0,Math.min(his.length,hi+(e.key==='ArrowUp'?-1:1)));inp.value=his[hi]||''}});
+    return {con,out,limpia(){con.innerHTML='';con.append(lin);inp.value='';his=[];hi=0;pr.textContent=prompt()},inp};
+  }
+  // Varias preguntas de dos opciones a la vez: filas [[texto, true/false, por]]
+  function filas(caja,fi,a,b){const est=fi.map(()=>null);caja.innerHTML='';
+    const li=fi.map((f,i)=>{const mk=(t,v)=>h('button',{type:'button','aria-pressed':'false',onclick:e=>{est[i]=v;[...e.target.parentNode.children].forEach(x=>x.setAttribute('aria-pressed',x===e.target));d.className='x-fila';p.textContent=''}},t),p=h('div',{class:'por'}),d=h('div',{class:'x-fila'},h('div',{class:'t',html:md(f[0])}),h('div',{class:'x-ops'},mk(a,true),mk(b,false)),p);caja.append(d);return [d,p]});
+    return ()=>{if(est.includes(null))return null;let n=0;fi.forEach((f,i)=>{const g=est[i]===f[1];if(g)n++;li[i][0].className='x-fila '+(g?'ok':'ko');li[i][1].innerHTML=(g?'✓ ':'✗ ')+md(f[2])});return n===fi.length}}
+  // Varios datos por caso: campos [{n,ops:[[k,t]]}], make() -> {q, r:[k…], por}
+  function multi(root,cfg){
+    const sc=h('div',{class:'k-score'}),box=h('div'),fs=h('div'),m=aviso();let c,est,ok=0,tot=0,hecho;
+    root.append(h('p',{class:'lead',html:md(cfg.intro)}),sc,box,fs,h('div',{class:'row'},h('button',{class:'btn',onclick:chk},'Comprobar'),h('button',{class:'btn alt',onclick:nuevo},cfg.otro||'Otro caso')),m);
+    function nuevo(){c=cfg.make();est=cfg.campos.map(()=>null);hecho=false;root._r=c.r;box.innerHTML='';box.append(h('div',{class:'x-caso',html:md(c.q)}));if(c.g)box.append(c.g);fs.innerHTML='';
+      cfg.campos.forEach((f,i)=>{const g=h('div',{class:'x-ops',role:'group','aria-label':f.n,'data-f':i});f.ops.forEach(([k,t])=>g.append(h('button',{type:'button','data-k':k,'aria-pressed':'false',onclick:e=>{est[i]=k;[...g.children].forEach(b=>{b.className='';b.setAttribute('aria-pressed',b===e.target)})}},t)));fs.append(h('div',{class:'r-et'},f.n),g)});
+      msg(m,'','Elige uno de cada fila y pulsa «Comprobar».');pinta()}
+    function pinta(){sc.innerHTML=`<span>A la primera: <b>${ok}/${tot}</b></span>`}
+    function chk(){if(est.includes(null))return msg(m,'warn','Falta elegir en alguna fila.');let n=0;est.forEach((v,i)=>{const g=v===c.r[i];if(g)n++;[...fs.querySelectorAll('[data-f="'+i+'"] button')].forEach(b=>b.className=b.dataset.k===v?(g?'ok':'ko'):'')});
+      const t=n===est.length;if(!hecho){hecho=true;tot++;if(t)ok++;pinta()}msg(m,t?'good':'bad',t?'✓ <b>Bien.</b> '+md(c.por):'✗ Lo rojo está mal. '+(c.pista?md(c.pista):'Vuelve a leer el caso.'))}
+    nuevo();
+  }
+  const NS='http://www.w3.org/2000/svg';
+  const svg=(n,a={},...k)=>{const e=document.createElementNS(NS,n);for(const x in a)x.startsWith('on')?e.addEventListener(x.slice(2),a[x]):e.setAttribute(x,a[x]);k.flat(Infinity).forEach(c=>c!=null&&e.append(c));return e};
+  // Casillas para escribir: make() -> {q, f?, c:[{n, sol, ok(v)->true|texto}], por}
+  function campos(root,cfg){
+    const sc=h('div',{class:'k-score'}),box=h('div'),fo=h('div',{class:'x-form'}),m=aviso();let c,ins,ok=0,tot=0,hecho;
+    root.append(h('p',{class:'lead',html:md(cfg.intro)}),sc,box,fo,h('div',{class:'row'},h('button',{class:'btn',onclick:chk},'Comprobar'),h('button',{class:'btn alt',onclick:sol},'Ver solución'),h('button',{class:'btn alt',onclick:nuevo},cfg.otro||'Otro caso')),m);
+    function nuevo(){c=cfg.make();hecho=false;root._c=c;box.innerHTML='';if(c.q)box.append(h('div',{class:'x-caso',html:md(c.q)}));if(c.f)box.append(ficha(c.f));fo.innerHTML='';
+      ins=c.c.map(x=>{const i=h('input',{type:'text','aria-label':x.n,autocomplete:'off',autocapitalize:'off',spellcheck:'false',class:cfg.ancho?'r-ancho':''});i.addEventListener('keydown',e=>{if(e.key==='Enter')chk()});fo.append(h('label',{},h('span',{class:'r-lab'},x.n),i));return i});msg(m,'',cfg.start||'Escribe y pulsa «Comprobar».');pinta()}
+    function pinta(){sc.innerHTML=`<span>A la primera: <b>${ok}/${tot}</b></span>`}
+    function chk(){if(ins.some(i=>!i.value.trim()))return msg(m,'warn','Falta algo por escribir.');let av=[];ins.forEach((i,k)=>{const v=c.c[k].ok(i.value.trim().toLowerCase()),g=v===true;i.parentNode.className=g?'r-ok':'r-ko';if(!g)av.push(typeof v==='string'?v:'Revisa **'+c.c[k].n.toLowerCase()+'**.')});
+      const t=!av.length;if(!hecho){hecho=true;tot++;if(t)ok++;pinta()}msg(m,t?'good':'bad',t?'✓ <b>Bien.</b> '+md(c.por):'✗ '+md(av[0]))}
+    function sol(){if(!hecho){hecho=true;tot++;pinta()}ins.forEach((i,k)=>{i.value=c.c[k].sol;i.parentNode.className=''});msg(m,'warn','Solución. '+md(c.por))}
+    nuevo();
+  }
+  const NET={8:'255.0.0.0',16:'255.255.0.0',24:'255.255.255.0'};
+  const ip=(v)=>{const p=String(v).split('.');return p.length===4&&p.every(x=>/^\d{1,3}$/.test(x)&&+x<256)?p.map(Number):null};
+  const red=(a,b)=>a.map((x,i)=>i<b/8?x:0).join('.'),dif=(a,b)=>a.map((x,i)=>i<b/8?x:255).join('.');
+  const rot=(x,y,t,s,c='')=>{const e=svg('text',{x,y,'font-size':s,'text-anchor':'middle',class:c});e.textContent=t;return e};
+  return {bolsa,ficha,aviso,elige,term,filas,multi,svg,campos,NET,ip,red,dif,rot};
+})();
+/* ================= S1 · CAPAS Y MAC ================= */
+(function(){
+  const {acts,sort,order,quiz}=K,{pick,r}=T,{bolsa,elige,multi,svg,rot}=R5;
+  const OS=bolsa([['El cable de red está partido.','1','Es algo físico.'],['Un ratón se ha comido la fibra.','1','El medio está roto.'],['La clavija RJ45 no hace contacto.','1','Es el conector.'],
+    ['El switch manda la trama por la boca equivocada.','2','El switch trabaja con tramas y con MAC.'],['El router no deja entrar a un móvil por su MAC.','2','La MAC es una dirección de capa 2.'],['La tarjeta de red tiene una MAC repetida.','2','Las MAC son de capa 2.'],
+    ['Han puesto una IP de otra red.','3','Las IP son de capa 3.'],['La puerta de enlace está mal escrita.','3','Es la IP del router: capa 3.'],['El router no sabe por dónde se va a esa red.','3','Elegir el camino es cosa de la capa 3.'],
+    ['El cortafuegos tiene cerrado el puerto 443.','4','Los puertos son de la capa de transporte.'],['Se pierde un segmento y TCP lo repite.','4','TCP es de la capa de transporte.'],['El puerto 25 está bloqueado.','4','Los puertos son de capa 4.'],
+    ['El navegador dice que la página no existe: error 404.','7','El mensaje es de HTTP: la red ha funcionado.'],['El correo dice que la contraseña está mal.','7','Lo dice el programa de correo.'],['El DNS no traduce el nombre.','7','El DNS es un protocolo de aplicación.']]);
+  const N={p:'el PC',i:'la impresora',r:'el router',s:'el servidor'};
+  function dib(tr){const c={p:[110,'PC','192.168.1.10'],i:[350,'Impresora','192.168.1.30'],r:[620,'Router','192.168.1.1'],s:[990,'Servidor','en Internet']},a=c[tr[0]][0],b=c[tr[1]][0];
+    return svg('svg',{class:'r-svg',viewBox:'0 0 1100 230',role:'img','aria-label':'Tramo: de '+N[tr[0]]+' a '+N[tr[1]]},svg('defs',{},svg('marker',{id:'fl',viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:5,markerHeight:5,orient:'auto'},svg('path',{d:'M0 0L10 5L0 10z',fill:'#E07B2A'}))),
+      svg('rect',{x:12,y:12,width:710,height:206,rx:14,fill:'none',stroke:'#8FA6BC','stroke-width':2,'stroke-dasharray':'8 6'}),rot(130,38,'Tu red: 192.168.1.0',17),
+      svg('path',{d:`M${a} 105 Q${(a+b)/2} ${Math.abs(a-b)>300?30:55} ${b} 105`,fill:'none',stroke:'#E07B2A','stroke-width':6,'marker-end':'url(#fl)'}),
+      Object.values(c).map(([x,n,d])=>[svg('rect',{class:'bx',x:x-85,y:112,width:170,height:78,rx:9}),rot(x,145,n,21),rot(x,174,d,16)]))}
+  const VI=[['p','i','pi'],['i','p','ip'],['p','s','pr'],['p','s','rs'],['i','s','ir'],['i','s','rs']],vi=bolsa(VI);
+  function trama(){const [o,d,t]=vi(),lej=d==='s';
+    return {q:`**${N[o][0].toUpperCase()+N[o].slice(1)}** envía algo ${d==='i'?'a **la impresora**':'al **'+N[d].slice(3)+'**'}. Mira el **tramo naranja**: ¿qué lleva escrito la trama?`,g:dib(t),r:[d,t[0],t[1]],
+      por:!lej?'Están en la misma red: la MAC de destino es la del propio destinatario.':t[0]==='r'?`El router ha escrito una trama nueva: sale de **su** MAC. La IP de destino sigue siendo la misma.`:'El servidor está fuera: la IP es la suya, pero la MAC es la del **router**, que es el siguiente paso.'}}
+  const HX='0123456789ABCDEF',par=()=>pick([...HX])+pick([...HX]),OU=[['98-DA-C4','TP-Link'],['3C-52-82','Hewlett Packard'],['B8-27-EB','Raspberry Pi'],['08-00-27','VirtualBox'],['00-26-B9','Dell'],['00-1B-21','Intel']];
+  const km=bolsa(['f','f','a','a','d','n','n','n']);
+  function mac(){const k=km(),s=pick(['-','-',':']),j=a=>{const t=a.join(s);return s===':'?t.toLowerCase():t},fin=[par(),par(),par()];
+    if(k==='f'){const [o,m]=pick(OU);return {g:null,q:'**'+j([...o.split('-'),...fin])+'**',r:k,por:`La segunda cifra es **${o[1]}**. Las tres primeras parejas son de **${m}**.`}}
+    if(k==='a'){const c=pick(['2','6','A','E']);return {q:'**'+j([pick([...HX])+c,par(),par(),...fin])+'**',r:k,por:`La segunda cifra es **${c}**: 2, 6, A o E. No es la de fábrica.`}}
+    if(k==='d')return {q:'**'+j(Array(6).fill('FF'))+'**',r:k,por:'Todo F: es para todos los de la red.'};
+    const w=pick(['l','c','m','i']);if(w==='l'){const x=pick(['G','H','O','Z','T']);return {q:'**'+j(['3C',par(),pick([...HX])+x,...fin])+'**',r:k,por:`Lleva una **${x}**, y en hexadecimal no se pasa de la F.`}}
+    if(w==='c')return {q:'**'+j(['98','DA','C4',...fin.slice(1)])+'**',r:k,por:'Solo tiene cinco parejas. Son seis.'};
+    if(w==='m')return {q:'**'+j(['00','26','B9',...fin,par()])+'**',r:k,por:'Tiene siete parejas. Son seis.'};
+    return {q:`**192.168.${r(0,20)}.${r(2,250)}**`,r:k,por:'Son cuatro números con puntos: es una **IP**, no una MAC.'}}
+  acts(document.getElementById('r-modelo'),[
+    {label:'¿En qué capa?',render:el=>sort(el,{intro:'Pon cada cosa en su capa de **TCP/IP**.',buckets:[{id:'a',name:'Aplicación',sub:'¿Qué quiero?'},{id:'t',name:'Transporte',sub:'¿Para qué programa?'},{id:'i',name:'Internet',sub:'¿A qué equipo?'},{id:'r',name:'Acceso a la red',sub:'¿Al lado, por dónde?'}],items:[
+      {t:'HTTP',b:'a',why:'Es lo que pide el navegador.'},{t:'DNS',b:'a'},{t:'DHCP',b:'a',why:'Reparte direcciones IP, pero es un protocolo de aplicación.',hint:'Reparte IP, pero él mismo es un servicio, como el DNS.'},{t:'TCP',b:'t'},{t:'UDP',b:'t'},{t:'Un número de puerto',b:'t'},{t:'Una dirección IP',b:'i'},{t:'ICMP (el del ping)',b:'i'},{t:'Una dirección MAC',b:'r'},{t:'Ethernet',b:'r'},{t:'La Wi-Fi',b:'r'},{t:'El cable de red',b:'r'}]})},
+    {label:'¿De qué capa es la avería?',render:el=>elige(el,{intro:'El técnico habla con los números de **OSI**. ¿De qué capa es el problema?',ops:[['1','Capa 1'],['2','Capa 2'],['3','Capa 3'],['4','Capa 4'],['7','Capa 7']],make:()=>{const c=OS();return {q:c[0],r:c[1],por:c[2]}},otro:'Otra avería',start:'1 cable, 2 MAC, 3 IP, 4 puertos, 7 programa.'})},
+    {label:'Mete el mensaje en sobres',render:el=>order(el,{intro:'Pides una página web. Ordena lo que pasa en tu PC **al enviar**.',top:'Primero',bottom:'Lo último',items:[{t:'El navegador prepara los datos',d:'Aplicación'},{t:'Se añade el puerto: ya es un segmento',d:'Transporte'},{t:'Se añaden las IP: ya es un paquete',d:'Internet'},{t:'Se añaden las MAC: ya es una trama',d:'Acceso a la red'},{t:'Los bits salen por el cable o por el aire'}],done:'Datos, segmento, paquete, trama y bits. Al recibir es justo al revés.'})},
+    {label:'Rellena la trama',render:el=>multi(el,{intro:'La **IP** dice el destino final. La **MAC**, el siguiente paso.',campos:[{n:'IP de destino',ops:[['p','PC'],['i','Impresora'],['r','Router'],['s','Servidor']]},{n:'MAC de origen',ops:[['p','PC'],['i','Impresora'],['r','Router'],['s','Servidor']]},{n:'MAC de destino',ops:[['p','PC'],['i','Impresora'],['r','Router'],['s','Servidor']]}],make:()=>{const c=trama();if(c.r[2]==='s')c.por+=' Aquí el dibujo está resumido: de verdad hay muchos routers en medio y la trama se cambia en cada uno.';return c},otro:'Otro envío'})},
+    {label:'Lee la MAC',render:el=>elige(el,{intro:'¿Qué clase de dirección es?',ops:[['f','MAC de fábrica'],['a','MAC aleatoria'],['d','Difusión: para todos'],['n','No es una MAC']],make:mac,otro:'Otra dirección',start:'Cuenta las parejas, busca letras raras y mira la segunda cifra.'})},
+    {label:'Test',render:el=>quiz(el,{questions:[
+      {q:'¿Cuántas capas tiene el modelo **TCP/IP**?',o:['Cuatro','Siete','Cinco'],a:0},
+      {q:'¿Para qué se usa hoy el modelo **OSI**?',o:['Para explicar y hablar de redes','Para repartir direcciones IP','Para dar más velocidad'],a:0},
+      {q:'¿Qué capa decide **a qué equipo del mundo** va el mensaje?',o:['Internet','Transporte','Acceso a la red'],a:0},
+      {q:'¿Cómo se llama el sobre que lleva las **MAC**?',o:['Trama','Paquete','Segmento'],a:0},
+      {q:'¿Qué escribe la capa de **transporte** en su sobre?',o:['El puerto','La IP','La MAC'],a:0},
+      {q:'Abres una web. ¿De quién es la **MAC de destino** al salir de tu PC?',o:['Del router','Del servidor','Del navegador'],a:0},
+      {q:'Envías algo a la impresora de **tu misma red**. ¿De quién es la MAC de destino?',o:['De la impresora','De nadie: va a todos','Del router'],a:0},
+      {q:'¿Qué dicen las **tres primeras parejas** de una MAC?',o:['El fabricante','La red','La velocidad'],a:0},
+      {q:'¿Cuál **no puede** ser una MAC?',o:['98-DA-C4-3G-07-B2','FF-FF-FF-FF-FF-FF','08-00-27-4E-66-A1'],a:0},
+      {q:'La MAC de un móvil empieza por **D6**. ¿Qué te dice?',o:['Que es aleatoria','Que es de un PC','Que es falsa'],a:0},
+      {q:'Te llevas el portátil a otra red. ¿Qué **no** cambia?',o:['La MAC','La dirección IP','La puerta de enlace'],a:0},
+      {q:'Un técnico dice «es un problema de **capa 1**». ¿Qué mira?',o:['El cable','El navegador','La dirección IP'],a:0}]})}
+  ]);
+})();
+/* ================= S2 · IPv4 Y MÁSCARA ================= */
+(function(){
+  const {acts,quiz,h,md,msg}=K,{pick,r}=T,{bolsa,elige,multi,campos,aviso,NET,ip,red,dif}=R5;
+  const bin=n=>n.toString(2).padStart(8,'0'),suma=n=>[128,64,32,16,8,4,2,1].filter(v=>n&v).join(' + ')||'0';
+  const PF=b=>b===24?[pick([10,172,192]),r(16,31),r(0,40)]:b===16?[pick([10,172]),r(16,31)]:[10];
+  const base=b=>{const p=PF(b);if(p[0]===192)p[1]=168;return p};
+  // ---------- Interruptores ----------
+  function bits(root){let obj,v,fallo,ok=0,tot=0,fin;const V=[128,64,32,16,8,4,2,1],sc=h('div',{class:'k-score'}),q=h('div',{class:'x-caso'}),bs=h('div',{class:'r-bits',role:'group','aria-label':'Bits'}),su=h('div',{class:'r-big'}),m=aviso();
+    root.append(h('p',{class:'lead',html:md('Enciende los bits que hagan falta para escribir el número en **binario**.')}),sc,q,bs,su,h('div',{class:'row'},h('button',{class:'btn',onclick:chk},'Comprobar'),h('button',{class:'btn alt',onclick:nuevo},'Otro número')),m);
+    const sig=bolsa([192,168,10,37,255,224,128,172,16,100,5,254,77,240,31,200,64,143]);
+    V.forEach((x,i)=>bs.append(h('button',{type:'button','data-v':x,'aria-pressed':'false',onclick:e=>{v^=x;pinta()}},h('small',{},String(x)),h('b',{},'0'))));
+    function pinta(){[...bs.children].forEach((b,i)=>{const on=!!(v&V[i]);b.setAttribute('aria-pressed',on);b.lastChild.textContent=on?'1':'0'});su.textContent=suma(v)+(v&&!V.includes(v)?' = '+v:'')}
+    function marca(){sc.innerHTML=`<span>A la primera: <b>${ok}/${tot}</b></span>`}
+    function nuevo(){obj=sig();root._n=obj;v=0;fin=fallo=false;q.innerHTML=md(`Escribe el **${obj}**`);pinta();marca();msg(m,'','Empieza por la izquierda: ¿cabe el 128? Si cabe, enciéndelo y resta.')}
+    function chk(){if(v===obj){if(!fin){fin=true;tot++;if(!fallo)ok++;marca()}return msg(m,'good',`✓ <b>Bien.</b> ${obj} = ${bin(obj)}.`)}fallo=true;msg(m,'bad',v>obj?`✗ Te pasas: llevas ${v}.`:`✗ Te quedas corto: llevas ${v} y faltan ${obj-v}.`)}
+    nuevo()}
+  // ---------- ¿Se puede poner? ----------
+  const kv=bolsa(['ok','ok','ok','red','red','dif','dif','no','no','tr']);
+  function vale(){const k=kv(),b=pick(k==='tr'?[16,8]:[24,24,16]),p=base(b),m=NET[b];let a,x=k,por;
+    if(k==='red'){a=red([...p,0,0,0].slice(0,4),b);por='La parte del equipo es todo **0**: es el nombre de la red.'}
+    else if(k==='dif'){a=dif([...p,0,0,0].slice(0,4),b);por='La parte del equipo es todo **255**: es para hablar a todos.'}
+    else if(k==='no'){const q=[...p];while(q.length<4)q.push(r(1,250));q[r(1,3)]=r(256,320);a=q.join('.');por='Hay un número mayor que **255**.'}
+    else if(k==='tr'){x='ok';const f=pick([0,255]);a=[...p,...(b===8?[r(1,9),r(1,200)]:[r(1,200)]),f].join('.');por=`Acaba en ${f}, pero con esta máscara la parte del equipo es **${a.split('.').slice(b/8).join('.')}**, y no es todo ${f?'255':'ceros'}.`}
+    else{const q=[...p];while(q.length<4)q.push(r(1,250));a=q.join('.');por='Todos los números valen y la parte del equipo no es todo 0 ni todo 255.'}
+    return {f:[['Dirección',a],['Máscara',m+' (/'+b+')']],r:x,por}}
+  // ---------- ¿Misma red? ----------
+  function misma(){const b=pick([8,16,16,24,24]),p=base(b),n=b/8,a=[...p],k=pick(['s','s','n','n']);while(a.length<4)a.push(r(1,200));const c=[...a];
+    if(k==='s'){for(let i=n;i<4;i++)c[i]=1+(a[i]+r(5,40))%250}else{const i=n===1?0:pick([n-1,n-1,n===3?1:0]);if(i===0)c[0]=a[0]===10?11:10;else c[i]=i===1&&a[0]===172?16+(a[1]-16+3)%16:1+(a[i]+r(1,9))%200;c[3]=1+(a[3]+r(3,30))%250}
+    if(b===24&&k==='n'&&a[0]===192&&c[1]!==168)c[1]=168,c[2]=(a[2]+1)%200;
+    const A=a.slice(0,n).join('.'),C=c.slice(0,n).join('.');return {f:[['Equipo 1',a.join('.')],['Equipo 2',c.join('.')],['Máscara de los dos',NET[b]]],r:k,por:`Con esta máscara se compara${n>1?'n':''} ${['','el primer número','los dos primeros','los tres primeros'][n]}: **${A}** y **${C}**.`}}
+  // ---------- Completa ----------
+  function completa(){const b=pick([24,24,16,8]),p=base(b),a=[...p];while(a.length<4)a.push(r(2,240));const R=red(a,b).split('.'),D=dif(a,b).split('.'),P=[...R.slice(0,3),'1'],U=[...D.slice(0,3),'254'],F=(s,n)=>v=>v===s?true:!ip(v)?`**${n}**: escribe cuatro números con puntos, de 0 a 255.`:`**${n}**: cambia solo la parte del equipo. Con ${NET[b]}, la red es ${b===8?'el primer número':b===16?'los dos primeros números':'los tres primeros números'}.`;
+    const L=[['Dirección de red',R],['Primer equipo',P],['Último equipo',U],['Difusión',D]];return {f:[['Un equipo de la red',a.join('.')],['Máscara',NET[b]+' (/'+b+')']],c:L.map(([n,s])=>({n,sol:s.join('.'),ok:F(s.join('.'),n)})),por:`Caben **${b===24?'254':b===16?'65.534':'16.777.214'}** equipos.`}}
+  // ---------- Clase ----------
+  const CL=bolsa([['10.4.4.4','A','v'],['8.8.8.8','A','u'],['11.0.0.9','A','u'],['10.200.1.7','A','v'],['80.58.61.250','A','u'],['172.16.0.9','B','v'],['172.31.250.1','B','v'],['172.32.0.9','B','u'],['172.15.8.8','B','u'],['172.20.3.3','B','v'],['150.214.5.1','B','u'],['192.168.200.1','C','v'],['192.168.0.33','C','v'],['193.144.1.1','C','u'],['192.169.1.1','C','u'],['212.8.70.4','C','u']]);
+  function clase(){const [a,c,t]=CL(),n=+a.split('.')[0];return {q:`**${a}**`,r:[c,t],por:`El primer número es ${n}: ${c==='A'?'de 1 a 126':c==='B'?'de 128 a 191':'de 192 a 223'}. `+(t==='v'?'Está en un rango privado: no sale a Internet sin NAT.':/^172\./.test(a)?'Las privadas de clase B van del 172.**16** al 172.**31**: esta queda fuera.':/^192\.169/.test(a)?'La privada es la 192.**168**, no la 169.':'No está en ningún rango privado.')}}
+  // ---------- La impresora nueva ----------
+  function impresora(){const b=pick([24,24,16]),p=b===24?[192,168,r(10,60)]:[172,r(16,31)],g=[...p,...(b===24?[1]:[0,1])],x=b===24?p.join('.'):p.join('.')+'.0',o=[r(10,14),r(15,19),r(20,25)],D=[100,200];
+    const oc=o.map(n=>x+'.'+n);const libre=v=>{const a=ip(v);if(!a)return 'Eso no es una IP: cuatro números de 0 a 255, con puntos.';if(red(a,b)!==red(g,b))return `**${v}** es de otra red. Con ${NET[b]}, tiene que empezar por ${p.join('.')}.`;if(v===red(a,b))return 'Esa es la dirección de red.';if(v===dif(a,b))return 'Esa es la de difusión.';if(v===g.join('.'))return 'Esa es la del router: dos equipos con la misma IP.';if(oc.includes(v))return 'Esa ya la tiene otro equipo: conflicto de IP.';if(a[2]===g[2]&&a[3]>=D[0]&&a[3]<=D[1])return 'Está dentro de lo que reparte el DHCP: un día se la dará a un móvil.';return true};
+    let s=30;return {q:'Llega una impresora nueva y hay que ponerle la dirección **a mano**.',f:[['Router',g.join('.')+' /'+b],['Ya ocupadas',oc.join(', ')],['El DHCP reparte de',`${x}.${D[0]} a ${x}.${D[1]}`]],c:[{n:'Dirección IP',sol:x+'.'+s,ok:libre},{n:'Máscara',sol:NET[b],ok:v=>v===NET[b]||`La máscara de una /${b} es otra.`},{n:'Puerta de enlace',sol:g.join('.'),ok:v=>v===g.join('.')||'La puerta de enlace es la IP del **router**.'}],por:'Misma red, libre, y fuera de lo que reparte el DHCP. Apúntala en la tabla de direcciones.'}}
+  acts(document.getElementById('r-ipv4'),[
+    {label:'Interruptores',render:bits},
+    {label:'¿Se le puede poner a un equipo?',render:el=>elige(el,{intro:'Mira la dirección **y la máscara**.',ops:[['ok','Sí, vale'],['red','No: es la de red'],['dif','No: es la de difusión'],['no','No existe']],make:vale,otro:'Otra dirección',start:'¿Qué números son del equipo con esa máscara?'})},
+    {label:'¿Misma red?',render:el=>elige(el,{intro:'¿Se hablan **directamente** o necesitan un router?',ops:[['s','Misma red'],['n','Redes distintas']],make:misma,otro:'Otra pareja',start:'La máscara dice cuántos números tienes que comparar.'})},
+    {label:'Completa la red',render:el=>campos(el,{intro:'Te dan **un equipo y su máscara**. Saca el resto.',make:completa,otro:'Otra red'})},
+    {label:'Clase y tipo',render:el=>multi(el,{intro:'Di la **clase** y si es pública o privada.',campos:[{n:'Clase',ops:[['A','A'],['B','B'],['C','C']]},{n:'Tipo',ops:[['v','Privada'],['u','Pública']]}],make:clase,otro:'Otra dirección'})},
+    {label:'La impresora nueva',render:el=>campos(el,{intro:'Elige tú la dirección. **Hay muchas respuestas buenas.**',make:impresora,otro:'Otra oficina',start:'Cuatro cosas: misma red, que no esté cogida, fuera del DHCP y con su router.'})},
+    {label:'Test',render:el=>quiz(el,{questions:[
+      {q:'¿Cuántos bits tiene una dirección **IPv4**?',o:['32','48','128'],a:0},
+      {q:'¿Por qué ningún número de una IP pasa de **255**?',o:['Porque son 8 bits','Porque lo limita el router','Porque los demás son públicos'],a:0},
+      {q:'¿Qué hace la **máscara**?',o:['Separa la red del equipo','Oculta la IP a los demás equipos','Cambia la IP privada por la pública'],a:0},
+      {q:'¿Qué máscara es **/16**?',o:['255.255.0.0','255.0.0.0','255.255.255.0'],a:0},
+      {q:'¿Cuántos equipos caben en una red **/24**?',o:['254','256','255'],a:0},
+      {q:'Red de **192.168.30.77** con 255.255.255.0:',o:['192.168.30.0','192.168.0.0','192.168.30.1'],a:0},
+      {q:'Difusión de **172.18.5.60** con 255.255.0.0:',o:['172.18.255.255','172.18.5.255','172.255.255.255'],a:0},
+      {q:'10.20.1.10 y 10.20.2.10 se ven **sin router**. ¿Qué máscara llevan?',o:['255.255.0.0','255.255.255.0','255.255.255.255'],a:0},
+      {q:'¿De qué clase es **150.10.3.4**?',o:['B','A','C'],a:0},
+      {q:'¿Cuál es **privada**?',o:['172.20.1.1','172.40.1.1','192.169.1.1'],a:0},
+      {q:'¿Qué es **127.0.0.1**?',o:['Tu propio equipo','El router de la red','El servidor de nombres'],a:0},
+      {q:'¿Qué hace la **NAT** del router?',o:['Cambia la IP privada por la pública','Reparte direcciones a los que se van conectando','Bloquea a los equipos que no conoce'],a:0}]})}
+  ]);
+})();
+/* ================= S3 · IPv6, TCP Y UDP ================= */
+(function(){
+  const {acts,sort,quiz,h,md,msg}=K,{pick,r}=T,{bolsa,elige,campos,aviso}=R5;
+  const HX=[...'0123456789abcdef'],cif=n=>{let s=pick(HX.slice(1));while(s.length<n)s+=pick(HX);return s};
+  // Forma corta con una sola «::» en la fila de ceros más larga (la primera si empatan)
+  function corta(g){let b=-1,l=0;for(let i=0;i<8;){let j=i;while(j<8&&g[j]==='0')j++;if(j-i>l&&j-i>1){b=i;l=j-i}i=Math.max(j,i+1)}return b<0?g.join(':'):g.slice(0,b).join(':')+'::'+g.slice(b+l).join(':')}
+  function abre(v){if(!/^[0-9a-f:]+$/.test(v)||/:::/.test(v)||(v.match(/::/g)||[]).length>1)return null;let p;if(v.includes('::')){const [a,b]=v.split('::').map(x=>x?x.split(':'):[]);const n=8-a.length-b.length;if(n<1)return null;p=[...a,...Array(n).fill('0'),...b]}else p=v.split(':');if(p.length!==8||p.some(x=>!/^[0-9a-f]{1,4}$/.test(x)))return null;return p.map(x=>x.replace(/^0+(?=.)/,''))}
+  const larga=g=>g.map(x=>x.padStart(4,'0')).join(':');
+  function dir(){const ini=pick([['2001','db8'],['fe80','0'],['fd'+cif(2),cif(2)],['2a02',cif(4)]]),g=[...ini];const c=pick([[0,0,0,0,0,1],[0,0,0,0,1,1],[0,0,1,0,0,1].slice(0,6),[0,0,0,1,0,1],[1,0,0,0,0,1],[0,1,0,0,0,1]]);c.forEach(x=>g.push(x?cif(r(1,4)):'0'));return g}
+  function acorta(){const g=dir(),s=corta(g);return {q:'`'+larga(g)+'`',c:[{n:'Más corta posible',sol:s,ok:v=>{if(v===s)return true;const a=abre(v);if((v.match(/::/g)||[]).length>1)return 'Hay más de un **::**. Solo puede salir una vez.';if(!a)return 'Eso no es una IPv6 bien escrita. Cuenta los grupos.';if(a.join()!==g.join())return 'Esa es **otra** dirección. ¿Has quitado un cero de la derecha o un grupo de más?';if(/(^|:)0[0-9a-f]/.test(v))return 'Es la misma, pero todavía hay **ceros a la izquierda**.';if(!v.includes('::'))return 'Es la misma. Falta cambiar la fila de ceros por **::**.';return 'Es la misma, pero no la más corta: usa **::** en la fila de ceros **más larga** (la primera, si empatan).'}}],por:'Queda `'+s+'`.'}}
+  function alarga(){const g=pick([()=>dir(),()=>dir(),()=>['0','0','0','0','0','0','0','1'],()=>['fe80','0','0','0','0','0','0',cif(r(1,3))]])(),s=larga(g);return {q:'`'+corta(g)+'`',c:[{n:'Entera',sol:s,ok:v=>{if(v===s)return true;const p=v.split(':');if(v.includes('::'))return 'Todavía hay un **::**. Cámbialo por grupos **0000**.';if(p.length!==8)return `Has puesto ${p.length} grupos y tienen que ser **ocho**.`;if(p.some(x=>x.length!==4))return 'Cada grupo lleva **cuatro** cifras: rellena con ceros por la izquierda.';return 'Hay algún grupo cambiado. Los ceros se añaden por la **izquierda** y los grupos nuevos van donde estaba **::**.'}}],por:'El **::** eran '+(8-corta(g).split(':').filter(Boolean).length)+' grupos a cero.'}}
+  const TI=bolsa(['g','g','g','l','l','u','m','y']);
+  function tipo(){const k=TI(),c=()=>cif(r(1,4)),a={g:()=>pick(['2001:720:','2a02:','2a0c:','2607:'])+c()+'::'+c(),l:()=>'fe80::'+c()+':'+c(),u:()=>'fd'+cif(2)+':'+c()+'::'+c(),m:()=>pick(['ff02::1','ff02::2','ff02::fb','ff05::2']),y:()=>'::1'}[k]();
+    return {q:'`'+a+'`',r:k,por:{g:'Empieza por **2 o 3**: vale en todo Internet.',l:'Empieza por **fe80**: se la pone el equipo solo y no sale de su red.',u:'Empieza por **fd**: es para uso interno, como una privada.',m:'Empieza por **ff**: es para un grupo de equipos.',y:'Es la 127.0.0.1 de IPv6.'}[k]}}
+  const PU={22:['ssh','SSH: manejar un servidor'],25:['smtp','SMTP: enviar correo'],53:['dns','DNS: traducir nombres'],80:['http','HTTP: web sin cifrar'],143:['imap','IMAP: leer el correo'],443:['https','HTTPS: web cifrada'],3389:['rdp','Escritorio remoto']};
+  const pu=bolsa(Object.keys(PU)),MO=[['Un cliente quiere que su tienda se vea **con candado**.',443],['El técnico va a entrar por **SSH** a un servidor Linux.',22],['El jefe quiere manejar su Windows **a distancia**.',3389],['El programa de correo tiene que **leer** el buzón.',143],['Los equipos no **traducen los nombres**: el cortafuegos lo corta.',53],['Una cámara antigua tiene una web **sin candado**.',80],['El servidor de correo tiene que **enviar** a otros servidores.',25]],mo=bolsa(MO);
+  function puerto(){const ot=n=>{const o=K.shuffle(Object.keys(PU).filter(x=>+x!==+n)).slice(0,3);return K.shuffle([String(n),...o])};
+    if(Math.random()<.5){const [q,n]=mo();return {q:q+' ¿Qué puerto abres?',ops:ot(n).map(x=>[x,x]),r:String(n),por:`**${n}** es ${PU[n][1]}.`}}
+    const n=pu(),u=n==='53';return {q:'En una lista de conexiones sale esta línea. ¿Qué está usando?',f:[['Protocolo',u?'UDP':'TCP'],['Dirección local','192.168.1.10:'+r(49200,65000)],['Dirección remota',pick(['142.250.200.68','80.58.61.250','20.40.7.9'])+':'+n]],ops:ot(n).map(x=>[x,PU[x][1]]),r:n,por:`Se mira el puerto **remoto**: ${n}. El tuyo es uno cualquiera, alto y libre.`}}
+  // ---------- Pierde paquetes ----------
+  const PA=['PEDIDO','SEGURO','MARTES','CAMION','PUERTA'],pal=bolsa(PA);
+  const MI=[['TCP y nada perdido','Envía por **TCP** sin perder nada.',(p,n)=>p==='t'&&n===0],['TCP con dos perdidos','Envía por **TCP** y pierde **dos**.',(p,n)=>p==='t'&&n===2],['UDP con dos perdidos','Lo mismo por **UDP**: pierde **dos**.',(p,n)=>p==='u'&&n===2]];
+  function pierde(root){let w,x,p,hechas=[];const li=h('ul',{class:'x-lista'}),q=h('div',{class:'x-caso'}),ps=h('div',{class:'x-ops',role:'group','aria-label':'Protocolo'}),pk=h('div',{class:'r-paq',role:'group','aria-label':'Trozos'}),lo=h('div',{class:'r-log','aria-live':'polite'}),re=h('div',{class:'r-paq'}),m=aviso();
+    root.append(h('p',{class:'lead',html:md('Un mensaje va en **seis trozos**. Pulsa los que quieras que se **pierdan** por el camino y envía.')}),li,q,ps,pk,h('div',{class:'row',style:'margin-bottom:12px'},h('button',{class:'btn',onclick:env},'Enviar'),h('button',{class:'btn alt',onclick:nuevo},'Otra palabra')),lo,h('div',{class:'r-et'},'Lo que le llega al otro'),re,m);
+    [['t','Por TCP'],['u','Por UDP']].forEach(([k,t])=>ps.append(h('button',{type:'button','data-k':k,onclick:()=>{p=k;pinta()}},t)));
+    function nuevo(){w=pal();x=new Set();p=p||'t';lo.textContent='Todavía no has enviado nada.';re.innerHTML='';pinta();msg(m,'','Haz los tres encargos y compara.')}
+    function pinta(){q.innerHTML=md('Mensaje: **'+w+'**');[...ps.children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===p));pk.innerHTML='';[...w].forEach((c,i)=>pk.append(h('button',{type:'button','data-i':i,'aria-pressed':String(x.has(i)),'aria-label':`Trozo ${i+1}: ${c}`,onclick:()=>{x.has(i)?x.delete(i):x.add(i);pinta()}},h('small',{},String(i+1)),c)));li.innerHTML='';MI.forEach((k,i)=>li.append(h('li',{class:hechas[i]?'ok':'',html:(hechas[i]?'✓ ':'○ ')+md(k[1])})))}
+    function env(){const L=[],n=x.size;let v=0;if(p==='t'){L.push('→ SYN: ¿hablamos?','← SYN-ACK: sí, ¿y tú?','→ ACK: venga');v=3}
+      [...w].forEach((c,i)=>{L.push(`→ Trozo ${i+1}: ${c}${x.has(i)?'   ✗ perdido':''}`);v++});
+      if(p==='t'){if(n){L.push(`← Me falta${n>1?'n':''}: ${[...x].sort((a,b)=>a-b).map(i=>i+1).join(', ')}`);v++;[...x].sort((a,b)=>a-b).forEach(i=>{L.push(`→ Trozo ${i+1}: ${w[i]} (repetido)`);v++})}L.push('← Recibido todo');v++}
+      lo.textContent=L.join('\n');re.innerHTML='';[...w].forEach((c,i)=>{const no=p==='u'&&x.has(i);re.append(h('span',{class:no?'no':''},no?'·':c))});MI.forEach((k,i)=>{if(k[2](p,n))hechas[i]=true});pinta();
+      msg(m,hechas.filter(Boolean).length===3?'good':'',(p==='t'?`Con TCP ha llegado **todo**, con ${v} envíos.`:n?`Con UDP han sido solo ${v} envíos, pero hay **huecos** y nadie ha avisado.`:`Con UDP, ${v} envíos y ha llegado entero. **Esta vez** ha habido suerte.`).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')+(hechas.filter(Boolean).length===3?' <b>✓ Los tres encargos, hechos.</b>':''))}
+    nuevo()}
+  acts(document.getElementById('r-ipv6'),[
+    {label:'Acorta la dirección',render:el=>campos(el,{intro:'Quita los ceros de la izquierda y usa **::** una vez.',make:acorta,ancho:1,otro:'Otra dirección'})},
+    {label:'Alárgala',render:el=>campos(el,{intro:'Al revés: escríbela **entera**, ocho grupos de cuatro cifras.',make:alarga,ancho:1,otro:'Otra dirección'})},
+    {label:'¿Qué tipo de IPv6 es?',render:el=>elige(el,{intro:'Mira **cómo empieza**.',ops:[['g','Global'],['l','De enlace local'],['u','Local única'],['m','Multidifusión'],['y','Tu propio equipo']],make:tipo,otro:'Otra dirección',start:'2 o 3, fe80, fd, ff o ::1.'})},
+    {label:'¿Qué puerto?',render:el=>elige(el,{intro:'El **puerto** dice para qué programa es.',make:puerto,otro:'Otro caso'})},
+    {label:'¿TCP o UDP?',render:el=>sort(el,{intro:'¿Qué es peor: que **falte** algo o que **llegue tarde**?',buckets:[{id:'t',name:'TCP',sub:'Que no falte nada'},{id:'u',name:'UDP',sub:'Que no llegue tarde'}],items:[{t:'Descargar un programa',b:'t',why:'Si falta un trozo, no se instala.'},{t:'Una videollamada',b:'u',why:'Un trozo de hace dos segundos ya no sirve.'},{t:'Enviar un correo',b:'t'},{t:'La posición de los jugadores en una partida en línea',b:'u',why:'Dentro de un momento llega la siguiente.'},{t:'Entrar por SSH a un servidor',b:'t',why:'Cada letra que escribes tiene que llegar, y en orden.'},{t:'Pedir una dirección por DHCP',b:'u',why:'Todavía no tiene IP: no puede ni saludar.',hint:'Aún no tienes dirección. ¿Podrías hacer los tres pasos del saludo?'},{t:'Copiar un contrato al servidor',b:'t'},{t:'Una pregunta corta al DNS',b:'u',why:'Si se pierde, se pregunta otra vez y ya está.'},{t:'La voz en una llamada por Internet',b:'u'},{t:'Leer el correo con IMAP',b:'t'}]})},
+    {label:'Pierde trozos',render:pierde},
+    {label:'Test',render:el=>quiz(el,{questions:[
+      {q:'¿Cuántos bits tiene una dirección **IPv6**?',o:['128','64','32'],a:0},
+      {q:'¿Por qué se inventó **IPv6**?',o:['Se acababan las IPv4','Las IPv4 iban demasiado lentas','Las IPv4 no servían para la Wi-Fi'],a:0},
+      {q:'¿Cuántas veces puede salir **::** en una dirección?',o:['Una','Dos','Las que quieras'],a:0},
+      {q:'¿Cómo se acorta el grupo **0a40**?',o:['a40','a4','0a4'],a:0},
+      {q:'En `ipconfig` sale una **fe80**. ¿Qué es?',o:['Una IPv6 normal, solo para tu red','La dirección con la que sales a todo Internet','Un aviso de que ha fallado el DHCP'],a:0},
+      {q:'¿Qué **no existe** en IPv6?',o:['La difusión','La multidifusión','Las direcciones de grupo'],a:0},
+      {q:'¿Qué es la **doble pila**?',o:['Tener IPv4 e IPv6 a la vez','Tener dos tarjetas de red en el mismo equipo','Tener dos servidores de nombres'],a:0},
+      {q:'¿Qué puerto usa una web **cifrada**?',o:['443','80','22'],a:0},
+      {q:'¿Para qué sirve un **puerto**?',o:['Para saber a qué programa va','Para saber en qué red está el equipo','Para saber qué fabricante hizo la tarjeta'],a:0},
+      {q:'¿Qué hace **TCP** si se pierde un trozo?',o:['Lo repite','Sigue sin avisar','Corta la conexión'],a:0},
+      {q:'¿En qué orden va el **saludo de TCP**?',o:['SYN, SYN-ACK, ACK','ACK, SYN, SYN-ACK','SYN, ACK, SYN-ACK'],a:0},
+      {q:'¿Por qué una llamada usa **UDP**?',o:['Un trozo tarde ya no sirve','La voz no puede ir por TCP','UDP no pierde nunca ningún trozo'],a:0}]})}
+  ]);
+})();
+/* ================= S4 · CUATRO PROTOCOLOS ================= */
+(function(){
+  const {acts,order,quiz,h,md,msg}=K,{pick,r}=T,{bolsa,elige,ficha,aviso,term,NET,ip,red}=R5;
+  const PR=bolsa([['El PC sabe la IP de la impresora y necesita su **MAC**.','arp','De IP a MAC, preguntando a todos.'],['Tu equipo pregunta: «¿quién tiene la 192.168.1.30?».','arp','Es la pregunta de ARP, y va a toda la red.'],['Dos equipos tienen la misma IP y contestan los dos a la misma pregunta.','arp','La pregunta «¿quién tiene…?» es de ARP.'],
+    ['Te conectas a la Wi-Fi y te dan **IP, máscara, router y DNS**.','dhcp','Es quien reparte la configuración.'],['La impresora recibe siempre la **.30** por una reserva del router.','dhcp','Las reservas se hacen en el servidor DHCP.'],['Tu dirección empieza por **169.254**: alguien no ha contestado.','dhcp','Nadie ha contestado a la petición de dirección.'],
+    ['Escribes un **nombre** y hay que saber la IP.','dns','De nombre a IP.'],['`nslookup www.google.com` devuelve dos direcciones.','dns','nslookup pregunta al DNS.'],['8.8.8.8 contesta, pero ningún **nombre** funciona.','dns','Falla quien traduce los nombres.'],
+    ['Haces **ping** y te contestan.','icmp','El ping es un mensaje de ICMP.'],['Sale «Host de destino inaccesible».','icmp','Es un aviso de la red: ICMP.'],['`tracert` enseña los routers por los que pasas.','icmp','Los routers avisan con ICMP.']]);
+  const OR=bolsa([['Ver mi **IP**','ipconfig','ip a'],['Ver la **puerta de enlace**','ipconfig','ip route'],['Ver qué **DNS** uso','ipconfig /all','resolvectl status'],['Ver la **tabla ARP**','arp -a','ip neigh'],['Ver los **routers** del camino','tracert','traceroute'],['Mandar **cuatro pings** y parar','ping 8.8.8.8','ping -c 4 8.8.8.8']]);
+  const TW=['ipconfig','ipconfig /all','arp -a','tracert','ping 8.8.8.8'],TU=['ip a','ip route','resolvectl status','ip neigh','traceroute','ping -c 4 8.8.8.8'];
+  function orden(){const [q,w,u]=OR(),s=pick(['w','u','u']),ok=s==='w'?w:u,ot=K.shuffle((s==='w'?TW:TU).filter(x=>x!==ok&&!(ok==='ipconfig'&&x==='ipconfig /all'))).slice(0,3),l=K.shuffle([ok,...ot]);return {q:q+(s==='w'?', en **Windows**.':', en **Ubuntu**.'),ops:l.map(x=>[x,x]),r:ok,por:`En Windows, \`${w}\`; en Ubuntu, \`${u}\`.`}}
+  // ---------- Haz de servidor DHCP ----------
+  const hx=()=>Array.from({length:3},()=>pick(['1','2','3','4','5','7','8','9'])+pick([...'0123456789ABCDEF'])).join('-');
+  const kd=bolsa(['nuevo','nuevo','nuevo','res','ren','lleno']);
+  function dhcp(){const k=kd(),b='192.168.'+r(10,40)+'.',R=[100,104],L=[100,101,102,103,104],resM='A4-BB-6D-'+hx(),yo=k==='res'?resM:pick(['3C-52-82-','98-DA-C4-','F0-18-98-'])+hx(),oc=K.shuffle(L).slice(0,k==='lleno'?5:r(2,3)).sort();
+    const T0=oc.map(n=>[b+n,k==='ren'&&n===oc[0]?yo:'DC-A6-32-'+hx()]);if(k==='ren')T0.splice(0,1,[b+oc[0],yo]);const lib=L.filter(n=>!oc.includes(n)),ok=k==='res'?b+30:k==='ren'?b+oc[0]:k==='lleno'?'no':b+pick(lib);
+    const ops=k==='nuevo'?[ok,b+oc[0],b+1,b+30]:k==='res'?[ok,...(lib.length?[b+lib[0]]:[]),b+oc[0],b+1]:k==='ren'?[ok,...(lib.length?[b+lib[0]]:[]),b+30,b+1]:[b+oc[1],b+30,b+1];
+    const g=h('div',{class:'r-scroll'},h('table',{class:'r-tab'},h('tbody',{},h('tr',{},h('th',{},'Dirección'),h('th',{},'La tiene')),h('tr',{},h('td',{},b+1),h('td',{},'El router')),h('tr',{},h('td',{},b+30),h('td',{},'Reservada para '+resM)),...L.map(n=>{const t=T0.find(x=>x[0]===b+n);return h('tr',{},h('td',{},b+n),h('td',{},t?'Dada a '+t[1]:'Libre'))}))));
+    return {q:`Llega un «¿alguien da direcciones?» de la MAC **${yo}**.`,g,ops:[...K.shuffle(ops).map(x=>[x,x]),['no','Ninguna: no quedan']],r:ok,por:{nuevo:'Estaba libre y dentro de lo que se reparte.',res:'Esa MAC tiene una **reserva**: siempre la misma.',ren:'Ya la tenía: se le **renueva** la suya.',lleno:'Están todas dadas y la .30 es de otro. Ese equipo se quedará con una **169.254**.'}[k]}}
+  // ---------- ¿Qué dato está mal? ----------
+  const km=bolsa(['ip','ip','mas','pe','pe','dns','ok','dup']);
+  function dato(){const k=km(),x=r(10,60),b='192.168.'+x+'.',n=r(20,90);let I=b+n,M='255.255.255.0',G=b+1,D=pick(['8.8.8.8','1.1.1.1',b+1]),por,s;
+    if(k==='ip'){I=`192.168.${x+pick([1,2,10])}.${n}`;por=`La IP es de otra red: tiene que empezar por ${b.slice(0,-1)}.`;s='No llega ni al router.'}
+    if(k==='dup'){I=b+1;por='Es la misma IP que el **router**: conflicto.';s='La red va a ratos, y no solo a él.'}
+    if(k==='mas'){M='255.255.255.255';por='Con 255.255.255.255 no queda nada para el equipo: está **solo** en su red.';s='No llega a ningún vecino.'}
+    if(k==='pe'){G=pick([`192.168.${x+1}.1`,b+200]);por='El router es el '+b+'1. '+(G.startsWith(b)?'Ahí no hay ningún router.':'Además, esa puerta de enlace es de otra red.');s='Imprime, pero no hay Internet.'}
+    if(k==='dns'){D=b+77;por='En esa dirección no hay ningún DNS.';s='8.8.8.8 contesta. Los nombres, no.'}
+    if(k==='ok'){por='Los cuatro datos son buenos.';s='Todo funciona. Solo quiere que lo revises.'}
+    return {q:`El router es el **${b}1**, con máscara 255.255.255.0. El cliente dice: «${s}»`,f:[['Dirección IP',I],['Máscara',M],['Puerta de enlace',G],['DNS',D]],r:k==='dup'?'ip':k,por}}
+  // ---------- Ubuntu a mano ----------
+  function ubuntu(root){let C,A,on,E,dlg,sec,h1,OKs;const li=h('ul',{class:'x-lista'}),win=h('div',{class:'u-win'}),m=aviso(),t=term('ub',()=>'alumno@ubuntu:~$ ',exec,'Orden de Ubuntu'),en=h('div',{class:'x-caso'});
+    root.append(h('p',{class:'lead',html:md('Pon la red **a mano** en Ubuntu 24.04 y compruébalo en la terminal.')}),en,li,h('div',{class:'x-dos'},t.con,win),m,h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn alt',onclick:nuevo},'Otro encargo')),h('div',{class:'x-chu'},'Órdenes que funcionan aquí:',...['ip a','ip route','resolvectl status','ping -c 4 8.8.8.8','ping -c 4 www.google.com','clear'].map(x=>h('code',{},x))));
+    function nuevo(){const x=r(10,60),b='192.168.'+x+'.';E={ip:b+r(20,90),mask:'255.255.255.0',gw:b+1,dns:pick(['8.8.8.8','1.1.1.1','9.9.9.9'])};root._e=E;C={auto:true,dauto:true,ip:'',mask:'',gw:'',dns:''};h1={ip:b+r(100,180),mask:'255.255.255.0',gw:b+1,dns:b+1};A={...h1};on=true;dlg=false;sec='det';OKs=[false,false,false,false];t.limpia();
+      en.innerHTML=md(`Este equipo va a ser un servidor: ponle siempre la **${E.ip}**. Máscara **${E.mask}**, router **${E.gw}** y DNS **${E.dns}**.`);pinta();msg(m,'','Empieza en la terminal: `ip a`.'.replace(/`(.+?)`/,'<code>$1</code>'))}
+    const bien=a=>a&&a.ip===E.ip&&a.mask===E.mask&&a.gw===E.gw&&a.dns===E.dns;
+    function pinta(){li.innerHTML='';const T1=['Mirar la dirección de antes: ip a','Poner los datos a mano y aplicar','Apagar y encender la conexión','Comprobar un nombre: ping -c 4 www.google.com'],now=OKs.indexOf(false);T1.forEach((x,i)=>li.append(h('li',{class:OKs[i]?'ok':i===now?'now':''},(OKs[i]?'✓ ':'○ ')+x)));win.innerHTML='';
+      if(!dlg){win.append(h('div',{class:'cab'},'Configuración · Red'),h('div',{class:'cu'},h('div',{class:'u-fila'},h('span',{class:'n'},'Cableada',h('br'),h('small',{},on?'Conectada, 1000 Mb/s':'Apagada')),h('button',{type:'button',class:'u-sw',role:'switch','aria-checked':String(on),'aria-label':'Conexión cableada',onclick:sw}),h('button',{type:'button',class:'u-b','aria-label':'Ajustes de la conexión',onclick:()=>{dlg=true;sec='det';pinta()}},'⚙'))));return}
+      const cu=h('div',{class:'cu'}),bt=(t,p,f)=>h('button',{type:'button',class:'u-b','aria-pressed':String(p),onclick:f},t),W={...C};
+      win.append(h('div',{class:'cab'},h('button',{type:'button',class:'u-b',onclick:()=>{dlg=false;pinta()}},'Cancelar'),'Cableada',h('button',{type:'button',class:'u-b',onclick:apl},'Aplicar')),cu);
+      cu.append(h('div',{class:'u-g'},bt('Detalles',sec==='det',()=>{sec='det';pinta()}),bt('IPv4',sec==='v4',()=>{sec='v4';pinta()})));
+      if(sec==='det'){cu.append(on?ficha([['Dirección IPv4',A.ip],['Ruta predeterminada',A.gw],['DNS',A.dns]]):h('p',{},'La conexión está apagada.'));return}
+      cu.append(h('div',{class:'r-et'},'Método IPv4'),h('div',{class:'u-g'},bt('Automático (DHCP)',C.auto,()=>{lee();C.auto=true;pinta()}),bt('Manual',!C.auto,()=>{lee();C.auto=false;pinta()})));const fo=h('div',{class:'x-form'}),f=(k,n)=>fo.append(h('label',{},h('span',{class:'r-lab'},n),h('input',{type:'text','data-k':k,value:C[k],'aria-label':n,autocomplete:'off',spellcheck:'false'})));
+      if(!C.auto){f('ip','Dirección');f('mask','Máscara de red');f('gw','Puerta de enlace')}cu.append(fo,h('div',{class:'u-g'},h('span',{},'DNS automático'),h('button',{type:'button',class:'u-sw',role:'switch','aria-checked':String(C.dauto),'aria-label':'DNS automático',onclick:()=>{lee();C.dauto=!C.dauto;pinta()}})));if(!C.dauto){const g=h('div',{class:'x-form'});g.append(h('label',{},h('span',{class:'r-lab'},'DNS'),h('input',{type:'text','data-k':'dns',value:C.dns,'aria-label':'DNS',autocomplete:'off',spellcheck:'false'})));cu.append(g)}}
+    function lee(){win.querySelectorAll('input[data-k]').forEach(i=>C[i.dataset.k]=i.value.trim())}
+    function apl(){lee();if(!C.auto){for(const [k,n] of [['ip','la dirección'],['mask','la máscara'],['gw','la puerta de enlace']])if(!ip(C[k]))return msg(m,'bad','✗ Ubuntu no te deja aplicar: revisa <b>'+n+'</b>. Son cuatro números de 0 a 255.')}if(!C.dauto&&!ip(C.dns))return msg(m,'bad','✗ Revisa el <b>DNS</b>.');dlg=false;const a=sig();
+      if(bien(a)){OKs[1]=true;msg(m,'warn','Guardado. Pero mira la terminal: <code>ip a</code> todavía da la dirección de antes.')}else msg(m,'warn',C.auto?'Guardado en automático: el DHCP seguirá eligiendo la dirección.':C.dauto?'Guardado, pero el DNS sigue en automático.':a.gw!==E.gw&&C.ip===E.ip?'Guardado. ¿Seguro que ese es el router?':'Guardado, pero no son los datos del encargo. Repásalos.');pinta()}
+    const sig=()=>({ip:C.auto?h1.ip:C.ip,mask:C.auto?h1.mask:C.mask,gw:C.auto?h1.gw:C.gw,dns:C.dauto?(C.auto?h1.dns:''):C.dns});
+    function sw(){on=!on;if(on){A=sig();if(bien(A)&&OKs[1]){OKs[2]=true;msg(m,'good','Ahora sí ha cogido los datos nuevos. Compruébalo en la terminal.')}else msg(m,'','Conexión encendida.')}else msg(m,'','Conexión apagada.');pinta()}
+    const pre=a=>a.split('.').reduce((n,x)=>n+(+x).toString(2).replace(/0/g,'').length,0);
+    const vec=a=>{const p=ip(A.ip),q=ip(a),k=ip(A.mask);return p.every((x,i)=>(x&k[i])===(q[i]&k[i]))},sale=()=>on&&A.gw===E.gw&&vec(E.gw)&&vec(A.gw);
+    function exec(l){const c=l.toLowerCase();if(c==='clear'){t.limpia();return ''}if(c==='ip a'||c==='ip addr'){if(!OKs[0]){OKs[0]=true;pinta();msg(m,'','Esa es la del DHCP. Ahora abre los ajustes con la rueda.')}return '1: lo: <LOOPBACK,UP,LOWER_UP>\n    inet 127.0.0.1/8 scope host lo\n2: enp0s3: <BROADCAST,MULTICAST'+(on?',UP,LOWER_UP>\n    inet '+A.ip+'/'+pre(A.mask)+' scope global enp0s3':'>')}
+      if(c==='ip route')return on?`default via ${A.gw} dev enp0s3`:'';if(c==='resolvectl status'||c==='resolvectl')return on?'Link 2 (enp0s3)\n    Current Scopes: DNS\n       DNS Servers: '+(A.dns||'(ninguno)'):'Link 2 (enp0s3)\n    Current Scopes: none';
+      const g=c.match(/^ping( -c (\d))? (\S+)$/);if(g){if(!g[2])return 'Sin -c no para nunca. Usa: ping -c 4 '+g[3];const d=g[3],n=+g[2],nom=/[a-z]/.test(d);if(!on)return nom?`ping: ${d}: Fallo temporal en la resolución del nombre`:'ping: connect: La red es inaccesible';
+        const dn=['8.8.8.8','1.1.1.1','9.9.9.9',E.gw].includes(A.dns);if(nom&&(!sale()||!dn))return `ping: ${d}: Fallo temporal en la resolución del nombre`;const a=nom?'142.250.200.68':d;if(!ip(a))return `ping: ${d}: Nombre o servicio desconocido`;const ve=vec(a),lle=ve?[E.gw,A.ip].includes(a):sale();
+        if(nom&&bien(A)&&OKs[2]){OKs[3]=true;pinta();msg(m,'good','✓ <b>Encargo terminado.</b> Dirección fija, con Internet y con nombres. Apúntala en la tabla de direcciones.')}
+        return lle?`PING ${d} (${a}) 56(84) bytes of data.\n`+Array.from({length:Math.min(n,4)},(_,i)=>`64 bytes from ${a}: icmp_seq=${i+1} ttl=${ve?64:116} time=${ve?'0.4':r(9,14)+'.'+r(0,9)} ms`).join('\n')+`\n\n${n} packets transmitted, ${n} received, 0% packet loss`:`PING ${d} (${a}) 56(84) bytes of data.\nFrom ${A.ip} icmp_seq=1 Destination Host Unreachable\n\n${n} packets transmitted, 0 received, 100% packet loss`}
+      return `${l.split(' ')[0]}: orden no encontrada. Mira la lista de abajo.`}
+    nuevo()}
+  acts(document.getElementById('r-protocolos'),[
+    {label:'¿Quién trabaja?',render:el=>elige(el,{intro:'¿Qué protocolo es el que actúa?',ops:[['arp','ARP'],['icmp','ICMP'],['dhcp','DHCP'],['dns','DNS']],make:()=>{const c=PR();return {q:c[0],r:c[1],por:c[2]}},otro:'Otra situación'})},
+    {label:'Pide una dirección',render:el=>order(el,{intro:'Acabas de enchufar un PC. Ordena la conversación.',top:'Primero',bottom:'Lo último',items:[{t:'Descubrir: «¿Alguien da direcciones?»',d:'PC → a todos'},{t:'Oferta: «Te doy la .57»',d:'Servidor → PC'},{t:'Solicitud: «Quiero esa»',d:'PC → servidor'},{t:'Confirmación: «Tuya, con máscara, router y DNS»',d:'Servidor → PC'},{t:'El PC ya puede abrir una web'}],done:'Pregunta, oferta, solicitud y confirmación.'})},
+    {label:'Haz de servidor DHCP',render:el=>elige(el,{intro:'Reparte de la **.100 a la .104**. Mira la tabla y decide qué dirección das.',make:dhcp,otro:'Otra petición',start:'Tres preguntas: ¿tiene reserva?, ¿ya tenía una?, ¿cuál está libre?'})},
+    {label:'¿Qué dato está mal?',render:el=>elige(el,{intro:'Compara los cuatro datos con lo que sabes de la red.',ops:[['ip','La IP'],['mas','La máscara'],['pe','La puerta de enlace'],['dns','El DNS'],['ok','Nada: está bien']],make:dato,otro:'Otro equipo'})},
+    {label:'Ubuntu a mano',render:ubuntu},
+    {label:'¿Qué orden es?',render:el=>elige(el,{intro:'Lo mismo se mira con órdenes distintas en cada sistema.',make:orden,otro:'Otra orden'})},
+    {label:'Test',render:el=>quiz(el,{questions:[
+      {q:'¿Qué averigua **ARP**?',o:['La MAC de una IP','La IP de un nombre','El camino hasta una web'],a:0},
+      {q:'¿Hasta dónde llega una pregunta de **ARP**?',o:['Hasta el final de tu red','Hasta el servidor de la web','Hasta la operadora'],a:0},
+      {q:'La impresora va a ratos desde que alguien puso una IP a mano. ¿Qué sospechas?',o:['Hay dos equipos con la misma IP','El DNS está mal escrito en la impresora','La máscara de la impresora es de clase A'],a:0},
+      {q:'¿Qué protocolo usa `ping`?',o:['ICMP','DHCP','ARP'],a:0},
+      {q:'En `tracert`, la fila 4 son asteriscos y las demás llegan. ¿Qué pasa?',o:['Ese router no contesta, nada más','La red está cortada justo en ese punto','Falta la puerta de enlace'],a:0},
+      {q:'¿Cuál es el **primer** mensaje del DHCP?',o:['Descubrir','Solicitud','Oferta'],a:0},
+      {q:'¿Por qué el primer mensaje del DHCP va **a todos**?',o:['Aún no sabe quién reparte','Así responde el que esté más cerca','Porque los demás también quieren dirección'],a:0},
+      {q:'¿Qué es una **reserva** en el DHCP?',o:['Dar siempre la misma IP a una MAC','Guardar direcciones por si acaso','Apuntar los equipos que no pueden entrar'],a:0},
+      {q:'Con tu DNS no sale el nombre y con `nslookup nombre 8.8.8.8` sí. ¿Qué falla?',o:['Tu DNS','Tu cable','Tu puerta de enlace'],a:0},
+      {q:'¿Qué puerta de enlace puede llevar **192.168.10.5** con 255.255.255.0?',o:['192.168.10.1','192.168.1.1','10.168.10.1'],a:0},
+      {q:'¿Con qué orden ves la **puerta de enlace** en Ubuntu?',o:['ip route','ip neigh','ipconfig'],a:0},
+      {q:'Cambias la IP en Ubuntu, pulsas **Aplicar** y sigue la de antes. ¿Qué falta?',o:['Apagar y encender la conexión','Reiniciar el router y volver a escribirla','Instalar otra vez el controlador'],a:0}]})}
+  ]);
+})();
+</script></body></html>
